@@ -203,3 +203,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Park It Anyway City (codex)
 - Added [[Park It Anyway City]], archived [[Sundae Loop]], updated [[index]] and [[Park It Anyway Build Order]]. Browser prototype verified separately from Studio.
+
+## [2026-12-21] update | Apex Tower (codex)
+- Added [[Apex Tower]], updated [[Park It Anyway City]] and [[index]]. Recorded Studio tests and browser changes.

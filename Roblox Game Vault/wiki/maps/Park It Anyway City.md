@@ -8,7 +8,7 @@ updated: 2026-12-21
 ---
 # Park It Anyway City
 
-The developer wants an explorable city with driftable blocks and flinging street furniture. This replaces [[Sundae Loop]] as the design direction for [[Park It Anyway Build Order]]. No central wordmark or ocean. Lobby remains deferred. No change to the active Studio place.
+The developer wants an explorable city with driftable blocks and flinging street furniture. This replaces [[Sundae Loop]] as the design direction for [[Park It Anyway Build Order]]. No central wordmark or ocean. [[Apex Tower]] is the first Studio block. The browser preview starts in the garage, available again with 6. It omits the original crowd props. The original GLB below predates this revision.
 
 ![[60 Games/Park It Anyway/City/Skyline.png]]
 
@@ -24,7 +24,7 @@ WASD or arrows drive, Shift drifts, Space pushes nearby objects, R resets. Selec
 4. Freight. Accelerate at the wedge behind the containers and clear the crates.
 5. Slalom lot. Slide down the rows and try a second pass after the street props reset.
 
-The preview has 16 blocks, 20 marked gaps and 578 movable objects including 100 cars and 43 hard-hat dummies. Flight and bounce are deliberately exaggerated. Props pass through scenery after launch and return after six seconds when clear. Vehicles and street objects use approximate collision volumes. Buildings and the distant skyline are scenic. Impact.png is staged artwork in the same geometry.
+The original map has 16 blocks, 20 marked gaps and 578 movable objects. The revised browser preview has 535 movable objects. Flight and bounce are deliberately exaggerated. Props pass through scenery after launch and return after six seconds when clear. Vehicles and street objects use approximate collision volumes. Buildings and the distant skyline are scenic. Impact.png is staged artwork in the original geometry.
 
 ## Studio handoff
 

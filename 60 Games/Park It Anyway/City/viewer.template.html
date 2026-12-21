@@ -14,26 +14,30 @@ b{color:#ffd060;margin-left:12px}b:first-child{margin-left:0}
 #pad{display:none}button{background:#152743cc;color:white;border:1px solid #fffd;border-radius:13px;font:700 14px system-ui;height:53px;min-width:53px;padding:0 13px}button:active{background:#ff5344}
 @media(max-width:1050px){#guide{left:12px;transform:none}}
 @media(pointer:coarse),(max-width:800px){#guide{display:none}#pad{display:flex;position:fixed;bottom:12px;left:10px;right:10px;justify-content:space-between;gap:4px;flex-wrap:wrap}#status{bottom:87px;right:10px}#info{top:10px;left:10px}#radar{right:10px;top:10px;min-width:104px}button{min-width:37px;padding:0 9px}}
+#info,#status{background:linear-gradient(100deg,#101a2bed,#1d2943da);border-radius:4px;border-left:4px solid #ffc434}
+#radar{width:min(17vw,155px);border-radius:50%;border:2px solid #fff8}
+#guide{font-size:12px;border-radius:6px;background:#0b1325cc}
+body:not(.ready)>div:not(#loading),body:not(.ready)>canvas{visibility:hidden}
+#loading{line-height:1.6;max-width:470px}
 </style>
 <canvas id="screen"></canvas>
 <div id="info"><small>Park It Anyway &nbsp; / &nbsp; Drive test</small><br><strong id="district">Central Avenue</strong><div id="pulse"></div><small id="spring">Spring ready</small></div>
 <canvas id="radar" width="360" height="360"></canvas>
 <div id="status"><strong id="speed">0</strong> studs/s &nbsp; · &nbsp; <span id="hits">0</span> launched</div>
-<div id="guide"><b>WASD</b> drive <b>Shift</b> drift <b>Space</b> spring <b>R</b> reset <b>1–5</b> jump to district</div>
+<div id="guide"><b>WASD</b> drive <b>Shift</b> drift <b>Space</b> spring <b>R</b> reset <b>1–5</b> districts <b>6</b> garage</div>
 <div id="pad"><span><button data-k="KeyA">◀</button> <button data-k="KeyD">▶</button></span><button data-k="KeyR">↺</button><button data-k="ShiftLeft">Drift</button><button data-k="Space">Spring</button><span><button data-k="KeyS">▼</button> <button data-k="KeyW">▲</button></span></div>
-<div id="loading">Loading the city…</div>
+<div id="loading">Open Drive City.html in Edge or Chrome to drive. File previews that block JavaScript cannot start the city.</div>
+<script>document.getElementById('loading').textContent='Starting WebGL…';window.addEventListener('error',()=>{const el=document.getElementById('loading');if(el)el.textContent='This preview could not run. Open the original file directly in Edge or Chrome with graphics acceleration enabled.'})</script>
 <script>/*THREE*/</script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
 const T=THREE, world=new T.Scene(), camera=new T.PerspectiveCamera(64,1,.25,1470)
 const keys=new Set(), sin=Math.sin, cos=Math.cos, PI=Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
-const starts=[[18,-210,0],[0,0,PI/4],[-42,-390,-PI/2],[262,390,-PI/2],[-390,248,0]]
+const starts=[[18,-210,0],[0,0,PI/4],[-42,-390,-PI/2],[262,390,-PI/2],[-390,248,0],[119,100,PI]]
 const clock=()=>performance.now()/1000
 async function main(){
- const raw=Uint8Array.from(atob('CITYDATA'),c=>c.charCodeAt(0))
- const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
- const city=await new Response(stream).json()
+ const city=CITYDATA
  const renderer=new T.WebGLRenderer({canvas:$('screen'),antialias:true,powerPreference:'high-performance'})
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
  renderer.shadowMap.enabled=true
@@ -73,6 +77,25 @@ async function main(){
    world.add(m);return m
  }
  city.static.forEach(add)
+ // Approximate the Studio tower from its local part transforms. The street here belongs to the earlier driving sandbox.
+ const parts=new Map()
+ for(const p of city.tower){
+    const k=p[10]+' '+(p[6]>.35?'glass':'solid')
+    if(!parts.has(k))parts.set(k,[])
+    parts.get(k).push(p)
+ }
+ for(const [k,rows] of parts){
+    const geometry=k.startsWith('Cylinder')?new T.CylinderGeometry(.5,.5,1,32).rotateZ(Math.PI/2):k.startsWith('Ball')?new T.SphereGeometry(.5,12,8):new T.BoxGeometry()
+    const glass=k.endsWith('glass')
+    const inst=new T.InstancedMesh(geometry,new T.MeshLambertMaterial({transparent:glass,opacity:glass?.32:1}),rows.length)
+    rows.forEach((p,i)=>{
+       const [X,Y,Z,a,b,c,d,e,f,g,h,j]=p[3]
+       const matrix=new T.Matrix4().set(a,b,c,X+130,-g,-h,-j,130-Z,d,e,f,Y,0,0,0,1)
+       inst.setMatrixAt(i,matrix.scale(new T.Vector3(...p[2])))
+       inst.setColorAt(i,new T.Color('#'+p[4]))
+    })
+    inst.castShadow=!glass;inst.receiveShadow=true;world.add(inst)
+ }
  const truck=add('truck'),props=[]
  const batches={}
  for(const [key] of city.nodes){
@@ -105,10 +128,10 @@ async function main(){
    ;[x,y,dir]=starts[i];view=dir;z=.44;vx=vy=vz=steer=tilt=charge=impact=zoom=lean=0;air=false;tracks.count=0;trail=0
    for(const p of props)if(p.age>=0)restore(p)
  }
- reset()
+ reset(5)
  function press(k){
     if(k==='KeyR')reset()
-    if(/^Digit[1-5]$/.test(k))reset(Number(k.at(-1))-1)
+    if(/^Digit[1-6]$/.test(k))reset(Number(k.at(-1))-1)
    if(k==='Space'&&charge<=0){charge=1;ring.position.set(x,y,z+1);impact=.48}
     keys.add(k)
  }
@@ -240,6 +263,7 @@ async function main(){
  if(location.hash==='#test'){
     function run(dt,n){for(let i=0;i<n;i++)step(dt)}
     const check=(ok,label)=>{if(!ok)throw Error(label)}
+    keys.add('KeyW');run(1/120,228);check(y<0,'garage exit');reset()
     keys.add('KeyW');run(1/120,114);press('Space');run(1/120,42)
     check(hits>0,'no spring launch');check(y>-168,'truck did not move')
     reset(2);run(1/120,246);check(z>20,'garage approach')
@@ -256,7 +280,7 @@ async function main(){
    while(left>=1/120){step(1/120);left-=1/120}
    draw();requestAnimationFrame(loop)
  }
- $('loading').remove();loop()
+ draw();document.body.classList.add('ready');$('loading').remove();loop()
 }
 main().catch(err=>{document.title='FAIL '+err.message; $('loading').textContent='City preview could not start. Use a recent WebGL 2 browser. '+err.message;console.error(err)})
 </script></html>
