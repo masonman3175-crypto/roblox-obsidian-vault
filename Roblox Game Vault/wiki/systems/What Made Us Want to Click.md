@@ -2,7 +2,9 @@
 type: system
 owner: shared
 status: idea
-sources: []
+sources:
+  - https://create.roblox.com/docs/production/promotion/ads-manager
+  - https://devforum.roblox.com/t/ads-manager-updates-home-search-combined-new-benchmarks-and-sunsetting-the-classic-flow/4084863/1
 updated: 2026-12-20
 ---
 
@@ -52,8 +54,51 @@ Source is one developer's spoken reactions to one six-by-four Roblox Home screen
 
 [[Stretch a Cat Playtest]] stays available as a low-cost timing experiment. It got a “cute” reaction from this viewer. For the next pitch, favor a satisfying action under pressure with a visible consequence. The two zombie reactions are related evidence from one person. The repeated preference is worth testing and cannot predict platform demand.
 
-**One controlled comparison (unverified).** Show the same view of a player spinning in a chair, sweeping a cartoon minigun across a packed doorway as the front row tumbles back. In one version the chair is on a fortified rooftop. In the second it is a barber chair and the barber is still trying to finish a haircut. Keep the framing, size of the crowd and weapon identical. Show the art without titles first. Try “Hold the Roof” and “Defend My Fade” afterward. On the barber version, surviving a wave finishes another part of the cut.
+**Follow-up correction.** The developer passed on Defend My Fade. Changing what the player defended left the same game underneath. The useful part was putting an extreme situation next to a satisfying action. In the next pitch, removing the absurd part should change how the player plays.
 
-Ask which card they would open alone right now, allowing “neither.” Then ask what they think the first five seconds would feel like. Record the first choice before asking about production cost, audience size or multiplayer. If people remember the haircut but can't describe the action, simplify the joke. If both versions sound fun, a small playable test decides whether they want another wave.
+## Second round in screen order
+
+Another 24 cards from the same developer on December 20. Names follow the visible labels where speech transcription differed. The rows capture impressions and imagined play. No conclusions about what the games actually deliver. The 48 reactions come from one person. Some titles also appear in the earlier general Home survey.
+
+| # | Card | What the picture showed | What landed or got in the way |
+| ---: | --- | --- | --- |
+| 1 | +1 Drink Water for Treasure | Tiny straw versus a huge whirlpool | Draining the ocean sounded fun after some thought. The beginner looked powerless. Likely scroll past. |
+| 2 | Symphony Orchestra Simulator | Tearful violinist mid-solo | Cinematic and distinct. Imagined button pressing sounded dull. |
+| 3 | Criminal Simulator | Sleeping target and watch at gunpoint | The framing felt uncomfortable. Unclear why stealing the item would matter. |
+| 4 | Ghost Driver | Cockpit between cars in a brightly streaked tunnel | Immediately imagined the satisfaction of weaving through traffic. The name added little. |
+| 5 | Steal a Santa Egg | A festive egg under a security camera | Seasonal substitution felt too familiar. |
+| 6 | Throw a Seed | A blocky rainbow explosion with enormous odds text | The explosion was compelling. The generic title and implausible odds diluted it. |
+| 7 | Steel Crossfire | A giant robot in a city | Unclear whether the player controls it, fights it or destroys the city. |
+| 8 | Climb The Leaderboard | A character hanging below thousands of ranks | Progress looked like work before any action was clear. |
+| 9 | Backflip for Animals | A dotted jump path ending at a pet | Flips sounded fun. The viewer suspected a button press and luck would decide everything. |
+| 10 | +1 Jutsu Evolution | Two power states with huge numbers | Enjoyed the fantasy. What can that power actually do? |
+| 11 | Sunrise on The Reaping | Illustrated archer and landscape | Momentary curiosity about what the game even was. Little intent to play. |
+| 12 | Pixel Arena | First-person pair of blocky guns | Could imagine the spray. Expected a familiar free-for-all. |
+| 13 | Worm Evolution | Giant worm bursting through rock | Being the thing that eats the world was appealing. Controls remained a mystery. |
+| 14 | Steal A Sanrio Egg | Familiar character beside a matching egg | Potential fandom appeal, little mechanical surprise. |
+| 15 | Horror One Block | A lone block opposite an enormous creature | Expected slow building and a familiar challenge with little reward. |
+| 16 | Build a Company | One garment versus a full factory | The moving production line sounded satisfying. No specific new twist was apparent. |
+| 17 | +1 Crush The Floor! | Side-by-side avatar sizes | Transformation felt generic. The pictured floor was still intact. |
+| 18 | Build an Office! | First-person copier and stacks of paper | The viewpoint caught attention. The imagined task felt like a job. |
+| 19 | Fish Evolve | Flat cartoon fish and food | Evolution had potential. The presentation felt generic and unfinished to the viewer. |
+| 20 | Pinkie Promise | Dark portrait with a horror label | The picture didn't sell the promised emotion. |
+| 21 | Adopt Me! | Pet popping out of a gift | Existing familiarity dominated. Little information about a new game's appeal. |
+| 22 | Potato Empire | Tractor harvesting rows of crops | Clearing an entire field in one pass sounded satisfying. The potato theme mattered less. |
+| 23 | +1 Samurai Adventure | First-person swords, Ronin and Shogun labels | Specific rank names gave progression an identity and atmosphere. |
+| 24 | Mad Chihuahua | A lineup of little dogs | Could see the subject. No clear sense of what the player does. |
+
+## What held up across both rounds
+
+- **The minigun and the tractor belong together.** One sweep visibly changes a whole area. That makes a much broader design brief than zombies. The car adds another pleasure, slipping through a gap you picked yourself.
+- **The best kind of uncertainty is about the outcome.** Will I fit? Can I hit both? Steel Crossfire and Mad Chihuahua left the viewer trying to identify their role. A whale towering over the swimmer made the role clear.
+- **Separate three questions.** Does the image interrupt scrolling? Does it sound fun once explained? Is there a choice worth mastering? The violinist, ocean straw and backflip expose different failures.
+- **Put power in the first attempt.** The “noob” straw, distant rank and unlikely jackpot made the fun look unavailable. Give everyone a strong first move. Let skill change how far it goes.
+- **Let the joke create the control.** If deleting the funny premise still leaves exactly the same controls, decisions and consequences, rethink the idea.
+
+For the next comparison see [[Three Games Worth Testing]]. Let “none” be a valid choice before asking for explanations.
+
+## Separate fact check on ad prices
+
+I found no documented title surcharge for “+1”, “Steal” or “Egg”. Roblox describes [automated bidding](https://create.roblox.com/docs/production/promotion/ads-manager) and explains that some campaign goals can cost more per play. Its [Home and Search update](https://devforum.roblox.com/t/ads-manager-updates-home-search-combined-new-benchmarks-and-sunsetting-the-classic-flow/4084863/1) says advertisers could burn through budgets bidding on popular search terms in the old flow. Buying a keyword and naming a game are different decisions. The stronger reason here to avoid a generic name is that the viewer assumed they had played it already.
 
 Related · [[First Playtest Protocol]] · [[Thumbnail promise matches the first minute]]

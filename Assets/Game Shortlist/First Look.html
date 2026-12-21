@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First look · Roblox game concepts</title>
+<style>
+*{box-sizing:border-box}body{background:#121417;color:#f5f6fa;font:16px/1.5 system-ui;margin:0}main{max-width:1210px;margin:10vh auto;padding:22px}h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.04em;margin:0}p{color:#bfc6d4}section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0 20px}button{font:inherit;cursor:pointer;background:#242931;border:0;color:inherit;border-radius:12px;padding:10px 16px}section button{padding:0;text-align:left;overflow:hidden}button:focus-visible,button:hover{outline:3px solid #bce8ff}button.chosen{outline:4px solid #95f6bf}img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}b,span{display:block;padding:10px 13px}span{padding-top:0;color:#d1d7df}button[hidden],span[hidden]{display:none}footer{margin-top:40px;font-size:13px;color:#adb6c4}@media(max-width:700px){main{margin:0 auto}section{grid-template-columns:1fr;max-width:310px;margin:18px auto;gap:12px}b{padding:5px 10px}}
+</style>
+<main><h1>Which would you open first?</h1>
+<p id="promptLine" aria-live="polite">Imagine scrolling Home alone. Pick one on instinct.</p>
+<section></section>
+<button id="skip">I'd keep scrolling</button>
+<button id="reveal" hidden>Show the pitches</button>
+<button id="reset" hidden>Shuffle and start over</button>
+<footer>Concept art · This page saves and sends nothing.</footer></main>
+<script>
+const items=[
+['boomerang','Demolition Boomerang','Slice a tower. Run sideways before the boomerang comes back to cut through a second building on the catch.'],
+['parking','Park It Anyway','Launch a bus sideways. Tap to fold it into a tiny spot. Mistime it and you can spring off the next car for a trick shot.'],
+['selfie','Last Second Selfies','Slide into the shot as a giant wave rolls in. Snap the closest possible selfie and dive clear. Try to catch the flying bus in the frame.']
+]
+const get=id=>document.getElementById(id)
+const row=document.querySelector('section')
+for(let i=items.length-1;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1))
+ const swap=items[i]
+ items[i]=items[j]
+ items[j]=swap
+}
+function pick(button){
+ document.querySelectorAll('button').forEach(el=>el.classList.remove('chosen'))
+ button.classList.add('chosen')
+ get('promptLine').textContent=button===get('skip')?'What was missing from all three?':'Before the reveal, say what you expect your first move to do.'
+ get('reveal').hidden=false
+}
+items.forEach(([file,name,pitch],index)=>{
+ const tile=document.createElement('button')
+ tile.innerHTML='<img alt="Concept '+(index+1)+'" src="2026-12-20-'+file+'.png"><b>Option '+(index+1)+'</b><span hidden></span>'
+ tile.onclick=()=>pick(tile)
+ row.append(tile)
+})
+get('skip').onclick=()=>pick(get('skip'))
+get('reveal').onclick=()=>{
+ Array.from(row.children).forEach((tile,i)=>{
+  tile.querySelector('b').textContent=items[i][1]
+  const story=tile.querySelector('span')
+  story.textContent=items[i][2]
+  story.hidden=false
+  tile.disabled=true
+ })
+ get('reveal').hidden=get('skip').hidden=true
+ get('reset').hidden=false
+ get('promptLine').textContent='Did the game you imagined match the pitch? Would you still choose it?'
+}
+get('reset').onclick=()=>location.reload()
+</script></html>

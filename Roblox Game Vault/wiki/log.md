@@ -177,3 +177,7 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-20] query | What Made Us Want to Click (codex)
 - Compared 24 first impressions in [[What Made Us Want to Click]], linked from [[Roblox Home and Repeat Play]], [[Stretch a Cat Playtest]] and [[index]].
+
+## [2026-12-20] query | Second Home round and game shortlist (codex)
+- Added the second 24 reactions and ad pricing check to [[What Made Us Want to Click]]. Updated [[Roblox Home and Repeat Play]] and [[index]].
+- Added [[Three Games Worth Testing]] with independent reviews and three original thumbnail concepts.
