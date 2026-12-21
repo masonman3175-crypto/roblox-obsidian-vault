@@ -184,3 +184,7 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-20] update | Park It Anyway (codex)
 - Recorded blind click order and play preference in [[Three Games Worth Testing]]. Added [[Park It Anyway]] and updated [[index]].
+
+## [2026-12-20] query | Park It Anyway mechanics and logistics (codex)
+- Added [[Park It Anyway Build Order]], [[Park It Anyway Driving and Impact Feel]] and [[Park It Anyway Flying Cars and Dodges]].
+- Updated [[Park It Anyway]] and [[index]]. The free-drive crossing test precedes the optional relay.

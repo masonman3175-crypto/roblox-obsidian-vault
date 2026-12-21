@@ -39,6 +39,9 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Overcast Rowhouse Street]] - overcast haze, brick rowhouses, power lines, street cover (idea)
 
 ## Systems
+- [[Park It Anyway Build Order]] - priority sequence, team split, free-drive layout and test gates (planned)
+- [[Park It Anyway Driving and Impact Feel]] - handling, parking geometry, impact timing, camera and audio priorities (planned)
+- [[Park It Anyway Flying Cars and Dodges]] - shared destruction, safe crossings, dodge timing, ownership and resets (planned)
 - [[Park It Anyway]] - preferred pitch after the blind test, drift into a gap to launch both rows of cars (idea)
 - [[What Made Us Want to Click]] - 48 first impressions across two rounds and a check on title keywords and ad costs (idea)
 - [[Three Games Worth Testing]] - 14 pitches reviewed, three illustrated finalists and tests for a second attempt (idea)

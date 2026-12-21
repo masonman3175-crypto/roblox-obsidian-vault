@@ -8,6 +8,8 @@ updated: 2026-12-20
 
 # Park It Anyway
 
+**Start with [[Park It Anyway Build Order]].** The updated free-drive plan lets multiple drivers use open bays in one lot. A few clearly marked cars can cross another driver's route. The gold taxi relay below is an optional later mode. See [[Park It Anyway Driving and Impact Feel]] and [[Park It Anyway Flying Cars and Dodges]] for the current mechanics and tests.
+
 **Drift a bus sideways into a space made for a scooter. Let go. Both rows of cars go flying and you drive away with the spot.**
 
 Revised after the developer's blind test in [[Three Games Worth Testing]]. This is a proposed solo-first arcade driving game. All tuning, feasibility and retention predictions are (unverified). The first test is whether a precise hit feels better than a glorious miss.
@@ -35,7 +37,7 @@ Each run starts with the full spring effect. Alternate short easy gaps, angled r
 
 **Progression after the driving works.** Earn vehicle sidegrades through driving challenges. A short ice cream truck turns sharply, a bus reaches farther and a limo can sweep the widest row but needs a better angle. Try a free tuning tree with tradeoffs such as quick drift recovery versus stronger launch, or acceleration versus top speed. Let players swap setups freely. Keep friend challenges on equal specs. Sell cosmetics such as paint, tire trails or horn sounds only if players want them.
 
-## Multiplayer without a queue
+## Earlier multiplayer pitch for a later relay mode
 
 Start with a friendly **tandem run**. Drive the same small lot together, with separate marked bays and no collisions between players. A clean hit sends a distinctive gold taxi across the middle ramp toward a partner's lane. They can time a spring release to volley it through a rooftop goal. Either player can start the chain. A miss rolls harmlessly into a return chute. Both keep their individual scores. Solo players get a banked return off a backboard for the same trick.
 
