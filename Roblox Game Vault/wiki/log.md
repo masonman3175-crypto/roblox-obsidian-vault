@@ -181,3 +181,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 ## [2026-12-20] query | Second Home round and game shortlist (codex)
 - Added the second 24 reactions and ad pricing check to [[What Made Us Want to Click]]. Updated [[Roblox Home and Repeat Play]] and [[index]].
 - Added [[Three Games Worth Testing]] with independent reviews and three original thumbnail concepts.
+
+## [2026-12-20] update | Park It Anyway (codex)
+- Recorded blind click order and play preference in [[Three Games Worth Testing]]. Added [[Park It Anyway]] and updated [[index]].

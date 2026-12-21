@@ -12,7 +12,17 @@ updated: 2026-12-20
 
 # Three Games Worth Testing
 
-**My first build would be Demolition Boomerang.** One throw, two chances to do something clever. Park It Anyway has the clearest visual joke. Last Second Selfies is the wildcard because a great attempt leaves you with a funny picture of your own.
+**Current pick after developer feedback — [[Park It Anyway]].** The revised idea uses Joyride-style drifting and rewards a perfect park with the biggest launch. The pitches and rankings below preserve the original blind test.
+
+## Developer blind test
+
+| Click order | What sold the card | Reaction after the pitch |
+| --- | --- | --- |
+| 1. Last Second Selfies | Smiling at a giant wave suggested danger, humor and a real risk decision | Expected to ride or escape the tsunami and watch it hit the city. Waiting for a shutter felt passive. If revisited, make riding the wave the action and capture the selfie automatically. |
+| 2. Park It Anyway | Why squeeze a school bus into that spot? | First choice to play. Keep drifting and sending cars flying. Make successful parking more satisfying than failure. Test the spring against a simpler drift release. |
+| 3. Demolition Boomerang | Generic-looking thrower, little visible destruction and distracting AI artifacts | A city-wide chain reaction sounded satisfying after explanation. The return mechanic, shared targets, city reset and phone performance raised doubts. If revisited, test one small resettable skyline per player and compare scores on the same layout. |
+
+One user's choice, no live traffic data. Keep the original First Look page unchanged so the old comparison remains reproducible.
 
 ## First impression test
 
@@ -91,7 +101,7 @@ Two additional brainstorm ideas were cut before judging. [Drift & Smash](https:/
 
 [You are Tsunami](https://www.roblox.com/games/74121035891937/You-are-Tsunami) also exists. [Boomerang Snipe 3D](https://hostpanel.cc/khu/boomerang-snipe-3d) already pairs a boomerang with breakable bricks. The part worth testing here is deliberately changing your catch position **after** the first impact to rescue a bad throw. Without that, drop the idea.
 
-## Smallest next decision
+## Original test protocol
 
 Use [[First Playtest Protocol]]. Start each player alone. After two attempts, stay quiet and observe a voluntary third. Record which move changed and why. Give a miss the same fast reset as a win. Do not build shops, persistent economies or extra maps until the first scene earns another attempt.
 
