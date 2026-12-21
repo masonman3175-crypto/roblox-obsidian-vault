@@ -7,6 +7,25 @@ updated: 2026-12-21
 ---
 # Apex Tower
 
+## Developer review · 2026-12-21
+
+**Lobby only. The current design was rejected.** The request was to start with the skyscraper. The surrounding street build went beyond that scope. Gather the developer's answers about the lobby and agree on a layout before the next Studio pass. Preserve existing work until a change is requested.
+
+### Lobby requirements and rejected details
+
+- Players need a way to physically reach and use the space. The L camera preview leaves the avatar in the truck. Decide where players spawn, how they enter and return, and how they get into a car.
+- Reconsider the whole rooftop layout. The ice cream truck display, monument-like structure on top and tuning kiosk have no clear reason to be there. Do not carry them into the next design by default. The developer also disliked the bench and overall presentation.
+- Check the dark railing trim and bench for intersecting or flickering surfaces. Inspect at avatar height, at a distance and while moving. Reject visible clipping, flicker and seats that cannot be used.
+- Ask about architecture, mood, focal point, what players do together, how upgrades work and how driving starts. A lobby needs to work without developer hotkeys. Existing screenshots below document the rejected version.
+
+### Deferred defects and city feedback
+
+- The road appears to sink into the baseplate. Skid marks, road and baseplate visually compete at nearly the same height. Inspect actual elevations before diagnosing. Use one consistent driving surface and test decals, skid trails and intersection seams in motion.
+- Three buildings repeat the same stripe treatment. Vary silhouettes, facade depth and window patterns. Show furnished interiors behind selected windows or use convincing shallow sets to avoid empty boxes.
+- The tram should run continuously during normal play so the city feels occupied. Trees can stay stylized but need more natural silhouettes, branching and variation.
+- The 01 SERVICE and 02 TYRES labels suggest destinations that do not exist. Drop them unless there is a real, clearly identified player activity.
+- Keep these as later observations. No street, transit, storefront or landscape work is currently requested.
+
 First Studio block for [[Park It Anyway City]]. In ultimate msyteru (106330967670341), Workspace.ApexTower at (720,0,620). This is an isolated block on the original baseplate. The other Blender districts are separate. The current direction is tighter streets, distinct buildings, no giant ground lettering. Revisit the separate parking structure and market before using either. Leave crowd gameplay out of the city for now.
 
 ![[60 Games/Park It Anyway/Apex/TowerWide.png]]

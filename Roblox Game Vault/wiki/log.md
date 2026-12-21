@@ -206,3 +206,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Apex Tower (codex)
 - Added [[Apex Tower]], updated [[Park It Anyway City]] and [[index]]. Recorded Studio tests and browser changes.
+
+## [2026-12-21] update | Lobby design review (codex)
+- Recorded developer feedback in [[Apex Tower]] and updated [[index]]. Lobby design questions come first. City work is deferred.

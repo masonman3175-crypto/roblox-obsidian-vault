@@ -27,7 +27,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Map VFX Library]] - map particle effects: burn barrels, sparks, vent steam, leaves, lamp dust, flies, moths, player fog (building)
 
 ## Maps
-- [[Apex Tower]] - Studio rooftop showroom, city overlook and garage launch test (building)
+- [[Apex Tower]] - rejected prototype, lobby redesign feedback and deferred city issues (building)
 - [[Park It Anyway City]] - 16-block city, offline drive preview and street prop placement (building)
 - [[Sundae Loop]] - archived island lot (dropped)
 - [[Main Street Block]] - hood warfare 1.2 map: street, rowhouses, alleys, landmarks, grime, real oaks + old cars, decal graffiti (building)
