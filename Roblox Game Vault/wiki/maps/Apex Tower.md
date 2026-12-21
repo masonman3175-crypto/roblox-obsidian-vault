@@ -7,6 +7,8 @@ updated: 2026-12-21
 ---
 # Apex Tower
 
+See [[Rooftop Lobby Brief]] for the developer's questionnaire answers and proposed replacement layout. The build below is historical.
+
 ## Developer review · 2026-12-21
 
 **Lobby only. The current design was rejected.** The request was to start with the skyscraper. The surrounding street build went beyond that scope. Gather the developer's answers about the lobby and agree on a layout before the next Studio pass. Preserve existing work until a change is requested.

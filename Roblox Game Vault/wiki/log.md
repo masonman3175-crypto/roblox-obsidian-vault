@@ -209,3 +209,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Lobby design review (codex)
 - Recorded developer feedback in [[Apex Tower]] and updated [[index]]. Lobby design questions come first. City work is deferred.
+
+## [2026-12-21] query | Rooftop lobby direction (codex)
+- Added [[Rooftop Lobby Brief]] and linked it from [[Apex Tower]] and [[index]]. Separated confirmed preferences from proposals and deferred features.
