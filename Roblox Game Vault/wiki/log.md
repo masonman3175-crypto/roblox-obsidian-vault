@@ -197,3 +197,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Park It Anyway approved tools (codex)
 - Narrowed [[Park It Anyway Asset Library]] and [[index]] to the developer's picks. Added [[Park It Anyway - Install Approved Tools]].
+
+## [2026-12-21] update | Sundae Loop (codex)
+- Added [[Sundae Loop]] and updated [[index]]. Separate Blender map prototype with ground anchors and previews.

@@ -27,6 +27,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Map VFX Library]] - map particle effects: burn barrels, sparks, vent steam, leaves, lamp dust, flies, moths, player fog (building)
 
 ## Maps
+- [[Sundae Loop]] - Park It Anyway island lot, Blender source, vehicle fit and trial steps (building)
 - [[Main Street Block]] - hood warfare 1.2 map: street, rowhouses, alleys, landmarks, grime, real oaks + old cars, decal graffiti (building)
 - [[Graffiti Style]] - real spray-paint look, tag name list, 13 original pieces in game, layered over tag walls (building)
 - [[Lighting And Atmosphere]] - Overcast + Night presets (switchable module), sodium streetlights, porch lights, alley lights, lit windows (building)
