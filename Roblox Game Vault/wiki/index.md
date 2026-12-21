@@ -39,6 +39,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Overcast Rowhouse Street]] - overcast haze, brick rowhouses, power lines, street cover (idea)
 
 ## Systems
+- [[What Made Us Want to Click]] - one developer's reactions to 24 thumbnails and a test for whether a visual joke adds appeal (idea)
 - [[Roblox Home and Repeat Play]] - 84 Home cards, comparable games, discovery signals and the all-ages launch path (idea)
 - [[Stretch a Cat Playtest]] - two thumbnail sketches, a one-button rescue prototype plan, test criteria and cosmetic sales math (idea)
 - [[Private Sessions And Zombie Opening]] -10s snapshot queues, house intro/pistol, hooded infected, camera/crouch/tap fixes; live private transport acceptance pending (building)

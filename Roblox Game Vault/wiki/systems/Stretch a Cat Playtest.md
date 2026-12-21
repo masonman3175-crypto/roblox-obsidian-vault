@@ -17,6 +17,8 @@ updated: 2026-12-20
 
 # Stretch a Cat Playtest
 
+**Pitch feedback, Dec 20.** The developer found the cat cute but felt little urge to try it. Keep this as an alternative. See [[What Made Us Want to Click]] for the next comparison.
+
 **Hold to stretch across a gap. Release when your paws reach the roof. A rescued kitten runs across your back and curls up at home.**
 
 This is a concept to test from zero. The working title, demand, timings and prices are (unverified). No game, ads or products are live. Research and publishing requirements are in [[Roblox Home and Repeat Play]].

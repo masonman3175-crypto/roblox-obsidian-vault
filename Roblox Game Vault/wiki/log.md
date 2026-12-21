@@ -174,3 +174,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 ## [2026-12-20] query | Roblox Home and Repeat Play (codex)
 - Added [[Roblox Home and Repeat Play]] with a four-screenshot review, listing comparisons and current discovery and audience requirements.
 - Added [[Stretch a Cat Playtest]] and two original thumbnail sketches. Updated [[index]]. No game changes.
+
+## [2026-12-20] query | What Made Us Want to Click (codex)
+- Compared 24 first impressions in [[What Made Us Want to Click]], linked from [[Roblox Home and Repeat Play]], [[Stretch a Cat Playtest]] and [[index]].

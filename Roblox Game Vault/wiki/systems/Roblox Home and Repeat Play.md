@@ -26,7 +26,7 @@ updated: 2026-12-20
 
 # Roblox Home and Repeat Play
 
-**Spend the first build on the moment someone would click to try.** Before making a second map, watch a stranger finish that moment and decide whether to go again. For this team I would test [[Stretch a Cat Playtest]] first.
+**Spend the first build on the moment someone would click to try.** Before making a second map, watch a stranger finish that moment and decide whether to go again. Our first pitch was [[Stretch a Cat Playtest]]. The follow-up in [[What Made Us Want to Click]] points toward a solo-friendly swarm defense pitch for this developer.
 
 ## What showed up on our Home screen
 
