@@ -70,6 +70,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Pink Sniper Skin]] - full themed skin on a stock sniper (idea)
 
 ## Tools
+- [[Park It Anyway Asset Library]] - licensed icon, input, VFX and vehicle sources plus Studio tools (planned)
 - [[Park It Anyway Audio and Tooling]] - sedan sound auditions, blind listening test and repo choices (planned)
 - [[Obsidian Vault Sync]] - actual open vault, Git routine and local-note recovery (building)
 - [[Weapon Build Archive]] - Blender models/rigs/FBXs, import/polish sources and historical evidence (building)

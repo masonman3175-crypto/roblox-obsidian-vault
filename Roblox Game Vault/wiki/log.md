@@ -191,3 +191,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-20] query | Park It Anyway Audio and Tooling (codex)
 - Added [[Park It Anyway Audio and Tooling]] and updated [[index]]. Linked the offline impact test and four Creator Store candidates.
+
+## [2026-12-21] query | Park It Anyway Asset Library (codex)
+- Added [[Park It Anyway Asset Library]] and updated [[index]]. Included a three-effect trial and license notes.
