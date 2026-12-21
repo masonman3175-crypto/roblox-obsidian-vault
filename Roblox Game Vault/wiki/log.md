@@ -200,3 +200,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Sundae Loop (codex)
 - Added [[Sundae Loop]] and updated [[index]]. Separate Blender map prototype with ground anchors and previews.
+
+## [2026-12-21] update | Park It Anyway City (codex)
+- Added [[Park It Anyway City]], archived [[Sundae Loop]], updated [[index]] and [[Park It Anyway Build Order]]. Browser prototype verified separately from Studio.

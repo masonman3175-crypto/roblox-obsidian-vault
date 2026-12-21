@@ -52,7 +52,7 @@ Agree on a saved test layout, units, target ID, reset version and timestamps bef
 
 ## The first lot
 
-Draw the collision layout before dressing it. Use an open oval with the bays on the outside and a straight sightline across the middle. Place the first bay one easy turn from the start. Put the second at an angle and the third beside a ramp. Put a marked crossing on the long side, away from all turn-ins, spawn, boost exits and gear menus. A small lot may only support slow traffic past the crossing. Measure before scaling.
+Use [[Park It Anyway City]] as the layout direction. Begin with a downtown block and an obvious parking gap, then branch into the market, service alleys, garage and freight yard. Give drivers multiple exits and lines through each area. Put any marked airborne crossing away from spawn, turn-ins, boost exits and gear menus. Keep a clear bypass and check warning time at speed.
 
 | Place | Function | What to avoid |
 | --- | --- | --- |

@@ -1,11 +1,13 @@
 ---
 type: map
 owner: shared
-status: building
+status: dropped
 sources: []
 updated: 2026-12-21
 ---
 # Sundae Loop
+
+Archived layout. The developer selected an open city direction. See [[Park It Anyway City]] instead of building this loop.
 
 Original Blender test lot for [[Park It Anyway Build Order]]. The island and oversized sundae are a proposed visual theme. No Studio edits, imports, uploads or playable map switch yet.
 

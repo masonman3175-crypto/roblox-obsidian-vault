@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Park It Anyway · City drive</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none}body{margin:0;overflow:hidden;background:#19283a;color:white;font:600 14px system-ui,sans-serif}
+#screen{position:fixed;inset:0;width:100%;height:100%;z-index:-1}#info,#guide,#radar,#status{position:fixed;background:#101c32df;box-shadow:0 4px 18px #12213a29;border-radius:14px;padding:13px 17px}
+#info{top:20px;left:20px}#guide{bottom:20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px}
+#radar{right:20px;top:20px;padding:7px;width:min(22vw,200px);height:auto}
+#status{bottom:20px;right:20px}strong{font-size:21px;letter-spacing:-.6px}small{color:#86eee1;letter-spacing:1.3px;text-transform:uppercase;font-size:10px}#pulse{margin-top:5px;height:4px;background:#ffcd48;border-radius:8px;transform-origin:left}
+b{color:#ffd060;margin-left:12px}b:first-child{margin-left:0}
+#loading{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#17223b;padding:20px;border-radius:12px}
+#pad{display:none}button{background:#152743cc;color:white;border:1px solid #fffd;border-radius:13px;font:700 14px system-ui;height:53px;min-width:53px;padding:0 13px}button:active{background:#ff5344}
+@media(max-width:1050px){#guide{left:12px;transform:none}}
+@media(pointer:coarse),(max-width:800px){#guide{display:none}#pad{display:flex;position:fixed;bottom:12px;left:10px;right:10px;justify-content:space-between;gap:4px;flex-wrap:wrap}#status{bottom:87px;right:10px}#info{top:10px;left:10px}#radar{right:10px;top:10px;min-width:104px}button{min-width:37px;padding:0 9px}}
+</style>
+<canvas id="screen"></canvas>
+<div id="info"><small>Park It Anyway &nbsp; / &nbsp; Drive test</small><br><strong id="district">Central Avenue</strong><div id="pulse"></div><small id="spring">Spring ready</small></div>
+<canvas id="radar" width="360" height="360"></canvas>
+<div id="status"><strong id="speed">0</strong> studs/s &nbsp; · &nbsp; <span id="hits">0</span> launched</div>
+<div id="guide"><b>WASD</b> drive <b>Shift</b> drift <b>Space</b> spring <b>R</b> reset <b>1–5</b> jump to district</div>
+<div id="pad"><span><button data-k="KeyA">◀</button> <button data-k="KeyD">▶</button></span><button data-k="KeyR">↺</button><button data-k="ShiftLeft">Drift</button><button data-k="Space">Spring</button><span><button data-k="KeyS">▼</button> <button data-k="KeyW">▲</button></span></div>
+<div id="loading">Loading the city…</div>
+<script>/*THREE*/</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const T=THREE, world=new T.Scene(), camera=new T.PerspectiveCamera(64,1,.25,1470)
+const keys=new Set(), sin=Math.sin, cos=Math.cos, PI=Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+const starts=[[18,-210,0],[0,0,PI/4],[-42,-390,-PI/2],[262,390,-PI/2],[-390,248,0]]
+const clock=()=>performance.now()/1000
+async function main(){
+ const raw=Uint8Array.from(atob('CITYDATA'),c=>c.charCodeAt(0))
+ const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const city=await new Response(stream).json()
+ const renderer=new T.WebGLRenderer({canvas:$('screen'),antialias:true,powerPreference:'high-performance'})
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFSoftShadowMap
+ function size(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+ size();addEventListener('resize',size)
+ camera.up.set(0,0,1)
+ world.background=new T.Color(0x95d6fc)
+ world.fog=new T.FogExp2(0xafdafa,.00175)
+ const sky=new T.HemisphereLight(0xe0f4ff,0xe3dccd,1.92)
+ sky.position.set(0,0,1);world.add(sky)
+ const sun=new T.DirectionalLight(0xffe5bd,2.05)
+ sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-215,right:215,bottom:-215,top:215,near:8,far:900})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00027;sun.shadow.normalBias=.14
+ world.add(sun,sun.target)
+ const geos={},mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ for(const [key,buf] of Object.entries(city.meshes)){
+   const bytes=Uint8Array.from(atob(buf),x=>x.charCodeAt(0)),dv=new DataView(bytes.buffer)
+   const n=bytes.length/39, pos=new Float32Array(n*9), col=new Float32Array(n*9)
+   const color=new T.Color()
+   for(let i=0;i<n;i++){
+     let off=i*39
+     for(let j=0;j<9;j++)pos[i*9+j]=dv.getFloat32(off+j*4,true)
+     color.setRGB(bytes[off+36]/255,bytes[off+37]/255,bytes[off+38]/255,T.SRGBColorSpace)
+     for(let j=0;j<3;j++)color.toArray(col,i*9+j*3)
+   }
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.BufferAttribute(pos,3))
+   geo.setAttribute('color',new T.BufferAttribute(col,3));geo.computeVertexNormals()
+   geos[key]=geo
+ }
+ function add(key){
+   const m=new T.Mesh(geos[key],mat)
+   m.castShadow=m.receiveShadow=true
+   world.add(m);return m
+ }
+ city.static.forEach(add)
+ const truck=add('truck'),props=[]
+ const batches={}
+ for(const [key] of city.nodes){
+   if(batches[key])continue
+   const inst=new T.InstancedMesh(geos[key],mat,city.nodes.filter(n=>n[0]===key).length)
+   inst.castShadow=inst.receiveShadow=true;inst.frustumCulled=false;world.add(inst)
+   batches[key]={inst,i:0}
+ }
+ for(const [key,x,y,z,a] of city.nodes){
+   const batch=batches[key]
+   const ob=new T.Object3D()
+   ob.position.set(x,y,z);ob.rotation.z=a
+   const id=batch.i++
+   const update=()=>{ob.updateMatrix();batch.inst.setMatrixAt(id,ob.matrix);batch.inst.instanceMatrix.needsUpdate=true}
+   update()
+   const radius=key.startsWith('car')?4.1:key==='news'?4:key==='bench'?3.3:key==='parasol'?3:1.45
+   props.push({key,x,y,z,a,ob,update,radius,age:-1})
+ }
+ let x,y,z,vx,vy,vz,dir,view,steer,tilt,charge,impact,hits=0,elapsed=0,zoom,lean,air=false
+ const tracks=new T.InstancedMesh(new T.PlaneGeometry(.76,2.3),new T.MeshBasicMaterial({color:0x20222d}),320)
+ const line=new T.Object3D()
+ tracks.frustumCulled=false;tracks.count=0;world.add(tracks)
+ let lastTrack=0,trail=0
+ const ring=new T.Mesh(new T.RingGeometry(.94,1,56), new T.MeshBasicMaterial({color:0x4effe5,transparent:true,side:T.DoubleSide,opacity:.8}))
+ world.add(ring)
+ function restore(p){
+    p.age=-1;p.ob.rotation.set(0,0,p.a);p.ob.position.set(p.x,p.y,p.z);p.ob.scale.setScalar(1);p.update()
+ }
+ function reset(i=0){
+   ;[x,y,dir]=starts[i];view=dir;z=.44;vx=vy=vz=steer=tilt=charge=impact=zoom=lean=0;air=false;tracks.count=0;trail=0
+   for(const p of props)if(p.age>=0)restore(p)
+ }
+ reset()
+ function press(k){
+    if(k==='KeyR')reset()
+    if(/^Digit[1-5]$/.test(k))reset(Number(k.at(-1))-1)
+   if(k==='Space'&&charge<=0){charge=1;ring.position.set(x,y,z+1);impact=.48}
+    keys.add(k)
+ }
+ addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))e.preventDefault();if(!e.repeat)press(e.code)})
+ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear())
+ for(const button of document.querySelectorAll('button')){
+    button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);press(button.dataset.k)}
+    button.onlostpointercapture=()=>keys.delete(button.dataset.k)
+ }
+ const down=(a,b)=>keys.has(a)||keys.has(b)
+ function level(X,Y,alt){
+    if(Math.abs(X-130)<35&&Math.abs(Y+390)<75&&alt>18)return 24.15
+    for(const [cx,cy,len,w,sign,high] of city.ramps)
+        if(Math.abs(Y-cy)<w/2&&Math.abs(X-cx)<=len/2)return .24+(.5-sign*(X-cx)/len)*(high-.24)
+    return .43
+ }
+ function step(dt){
+   elapsed+=dt;charge=Math.max(0,charge-dt*1.35);impact=Math.max(0,impact-5*dt)
+   const v=Math.hypot(vx,vy),gas=Number(down('KeyW','ArrowUp'))-Number(down('KeyS','ArrowDown'))
+   const drift=down('ShiftLeft','ShiftRight')
+   steer+=(Number(down('KeyA','ArrowLeft'))-Number(down('KeyD','ArrowRight'))-steer)*(1-Math.exp(-11*dt))
+   const forward=-vx*sin(dir)+vy*cos(dir)
+   dir+=steer*(forward<-.1?-1:1)*clamp(v/18,0,1)*(3.17-1.44*Math.min(1,v/115))*(drift?1.26:1)*dt*(air?.21:1)
+   const fx=-sin(dir),fy=cos(dir),dx=fy,dy=-fx
+   const slide=vx*dx+vy*dy
+   if(!air){
+     const k=slide*(1-Math.exp(-(drift?1.65:9)*dt))
+     const accel=(gas===0?0:gas*forward<0?122:gas>0?85:50)*gas
+     vx+=(fx*accel-vx*(gas?.26:1.4))*dt-dx*k
+     vy+=(fy*accel-vy*(gas?.26:1.4))*dt-dy*k
+     const cap=Math.max(1,Math.hypot(vx,vy)/(forward<0&&gas<0?42:115))
+     vx/=cap;vy/=cap
+   }
+   x+=vx*dt;y+=vy*dt
+   if(Math.abs(x)>570){x=clamp(x,-570,570);vx*=-.3}
+   if(Math.abs(y)>570){y=clamp(y,-570,570);vy*=-.3}
+   for(const [cx,cy,w,d,low,high] of city.walls){
+     const ux=x-cx,uy=y-cy,ex=w/2+5-Math.abs(ux),ey=d/2+5-Math.abs(uy)
+     if(ex<0||ey<0||z>=high||z+8<low)continue
+     if(ex<ey){x+=Math.sign(ux||1)*ex;vx=Math.sign(ux||1)*Math.abs(vx)*.19}
+     else {y+=Math.sign(uy||1)*ey;vy=Math.sign(uy||1)*Math.abs(vy)*.19}
+   }
+   const floor=level(x,y,z)
+   if(floor-z>3){x-=vx*dt;y-=vy*dt;vx*=-.24;vy*=-.24}
+   else{
+      if(!air && z-floor>.6)air=true
+      if(air){vz-=105*dt;z+=vz*dt;if(z<=floor){air=false;z=floor;vz=0;impact=.35}}
+      else{vz=(floor-z)/dt;z=floor}
+   }
+   const incline=(level(x+fx*2,y+fy*2,z)-level(x-fx*2,y-fy*2,z))/4
+   tilt+=(clamp(air?vz*.006:incline,-.36,.36)-tilt)*(1-Math.exp(-12*dt))
+   lean+=(clamp(-slide*.004,-.14,.14)-lean)*(1-Math.exp(-8*dt))
+   if(!air&&v>22&&Math.abs(slide)>13&&elapsed-lastTrack>1.4/v){
+       lastTrack=elapsed
+       for(const s of [-1,1]){
+          line.position.set(x-4*fx+s*dx*3,y-4*fy+s*dy*3,z<1?.51:z+.2)
+          line.rotation.z=Math.atan2(-vx,vy);line.updateMatrix()
+          tracks.setMatrixAt(trail++%320,line.matrix);tracks.count=Math.min(320,trail)
+       }
+       tracks.instanceMatrix.needsUpdate=true
+   }
+   for(const p of props){
+      if(p.age<0){
+        const sx=p.x-x,sy=p.y-y
+        if(Math.abs(sx)>32||Math.abs(sy)>32||z>6)continue
+        const lateral=sx*dx+sy*dy,along=sx*fx+sy*fy
+        const blast=charge>.78&&Math.abs(lateral)<25&&Math.abs(along)<14
+        if(!blast&&(v<5||Math.abs(lateral)>3.45+p.radius||Math.abs(along)>6.3+p.radius))continue
+        if(blast&&city.walls.some(([X,Y,w,d])=>Math.abs(x+sx*.5-X)<w/2&&Math.abs(y+sy*.5-Y)<d/2))continue
+        const power=blast?1:clamp(v/105,.12,1)
+        const side=Math.sign(lateral||1)
+        p.age=0;p.vx=vx*.59+dx*side*power*(blast?55:24);p.vy=vy*.59+dy*side*power*(blast?55:24)
+        p.vz=(blast?80:62)*power+6;p.spin=side*(3+power*5)
+        hits++;impact=Math.max(impact,.82*power)
+        if(!blast){vx*=.93;vy*=.93}
+      }else{
+        const o=p.ob;p.age+=dt
+        if(p.age<2.6){
+          p.vz-=106*dt;o.position.x+=p.vx*dt;o.position.y+=p.vy*dt;o.position.z+=p.vz*dt
+          if(o.position.z<1.3&&p.vz<0){p.vz=-p.vz*.37;p.vx*=.72;p.vy*=.72;p.spin*=.68;o.position.z=1.3}
+          o.rotation.x+=p.spin*dt*.61;o.rotation.y+=p.spin*dt;o.rotation.z+=p.spin*dt*.56
+        }
+        if(p.age>2.6)o.scale.setScalar(clamp((3.2-p.age)/.6,0,1))
+        if(p.age>6&&Math.hypot(p.x-x,p.y-y)>42)restore(p)
+        else if(p.age<3.25)p.update()
+      }
+   }
+   const desired=dir-clamp(Math.atan2(slide,Math.max(25,forward)),-.76,.76)*.6
+   view+=Math.atan2(sin(desired-view),cos(desired-view))*(1-Math.exp(-6*dt))
+   zoom+=(v/115-zoom)*(1-Math.exp(-6*dt))
+ }
+ const radar=$('radar').getContext('2d')
+ function map(){
+   let g=radar
+   g.save();g.clearRect(0,0,360,360);g.translate(180,180);g.scale(.303,-.303)
+   g.fillStyle='#546682';g.fillRect(-574,-574,1148,1148)
+   g.fillStyle='#152138'
+   for(let [X,Y,w,h] of city.walls)g.fillRect(X-w/2,Y-h/2,w,h)
+   g.fillStyle='#3a996d';g.fillRect(-468,-208,156,156)
+   g.fillStyle='#f5af46';for(let [X,Y,w,h] of city.ramps)g.fillRect(X-w/2,Y-h/2,w,h)
+   g.fillStyle='#44ebd6';for(let [X,_,Z] of city.bays)g.fillRect(X-8,-Z-8,16,16)
+   g.translate(x,y);g.rotate(dir)
+   g.beginPath();g.moveTo(0,42);g.lineTo(-26,-31);g.lineTo(0,-20);g.lineTo(26,-31);g.closePath()
+   g.strokeStyle='#09172e';g.lineWidth=10;g.stroke();g.fillStyle='white';g.fill();g.restore()
+ }
+ function draw(){
+   truck.position.set(x,y,z+.1);truck.rotation.set(tilt,lean,dir,'ZXY')
+   let pulse=clamp((1-charge)*4.5,0,1)
+   ring.visible=pulse<1;ring.material.opacity=1-pulse;ring.scale.setScalar(2+26*pulse)
+   truck.scale.set(1+impact*.12,1-impact*.09,1-impact*.09)
+   const dist=30+zoom*5
+   let back=dist
+   for(let i=4;i<=dist;i+=2){
+      let tx=x+sin(view)*i,ty=y-cos(view)*i
+      if(city.walls.some(([X,Y,w,d,lo,hi])=>hi>z+8&&Math.abs(tx-X)<w/2+2&&Math.abs(ty-Y)<d/2+2)){back=i-2;break}
+   }
+   camera.position.set(x+sin(view)*back,y-cos(view)*back,z+14+(dist-back)*.15+impact*.6)
+   if(z<12&&Math.abs(x-130)<39&&Math.abs(y+390)<95)camera.position.z=Math.min(19,camera.position.z)
+   camera.lookAt(x-sin(view)*32,y+cos(view)*32,z+3.5+tilt*15)
+   camera.fov=60+zoom*9+impact*3;camera.updateProjectionMatrix()
+   sun.position.set(Math.round(x/5)*5-150,Math.round(y/5)*5-188,347)
+   sun.target.position.set(Math.round(x/5)*5,Math.round(y/5)*5,0)
+   $('district').textContent=y>290?(x>230?'Freight yard':x<-235?'Slalom lot':'North End'):y<-295&&x>0&&x<265?'Sky garage':x<-257&&y<0?'Fountain Park':x<0&&x>-260&&y>40?'Market Square':Math.abs(y)<46?'Metro Junction':x>32&&y>0?'Crown District':'Central Avenue'
+   $('hits').textContent=hits;$('speed').textContent=Math.round(Math.hypot(vx,vy))
+   $('pulse').style.transform='scaleX('+(1-charge)+')'
+   $('spring').textContent=charge>0?'Recharging':'Spring ready'
+   map();renderer.render(world,camera)
+ }
+ if(location.hash==='#test'){
+    function run(dt,n){for(let i=0;i<n;i++)step(dt)}
+    const check=(ok,label)=>{if(!ok)throw Error(label)}
+    keys.add('KeyW');run(1/120,114);press('Space');run(1/120,42)
+    check(hits>0,'no spring launch');check(y>-168,'truck did not move')
+    reset(2);run(1/120,246);check(z>20,'garage approach')
+    reset(3);run(1/120,230);check(z>3,'freight lift')
+    reset(1);run(1/120,200);check(x< -60&&y>60,'market shortcut')
+    reset();keys.add('KeyD');keys.add('ShiftLeft');run(1/120,90);check(dir<-.45&&x>24,'drift turn')
+    keys.clear();reset();hits=0;draw()
+    document.title='PASS '+city.nodes.length+' props '+city.bays.length+' gaps'
+    return
+ }
+ let last=clock(),left=0
+ function loop(){
+   const now=clock();left+=Math.min(.1,now-last);last=now
+   while(left>=1/120){step(1/120);left-=1/120}
+   draw();requestAnimationFrame(loop)
+ }
+ $('loading').remove();loop()
+}
+main().catch(err=>{document.title='FAIL '+err.message; $('loading').textContent='City preview could not start. Use a recent WebGL 2 browser. '+err.message;console.error(err)})
+</script></html>
