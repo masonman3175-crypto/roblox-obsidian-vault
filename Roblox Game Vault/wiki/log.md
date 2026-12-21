@@ -194,3 +194,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] query | Park It Anyway Asset Library (codex)
 - Added [[Park It Anyway Asset Library]] and updated [[index]]. Included a three-effect trial and license notes.
+
+## [2026-12-21] update | Park It Anyway approved tools (codex)
+- Narrowed [[Park It Anyway Asset Library]] and [[index]] to the developer's picks. Added [[Park It Anyway - Install Approved Tools]].
