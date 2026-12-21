@@ -170,3 +170,7 @@ Recent: `grep "^## \[" log.md | tail -5`
 - New [[Private Sessions And Zombie Opening]], immutable research/asset record and full18-source/test/rollback archive; updated design/index/hub/queue/stance notes, devlog/tasks/session handoff.
 - Real partial Duos10s intro, all cinematic stages/audio, one pistol, orbit/crouch/tap checks, owned-house fixtures, authoritative NPC kill and12-damage/blocked-wall tests pass.
 - Full isolated rollback and executable copy rollback pass. Studio preview is labelled; real private teleport/2-4-player/multi-device acceptance still pending.
+
+## [2026-12-20] query | Roblox Home and Repeat Play (codex)
+- Added [[Roblox Home and Repeat Play]] with a four-screenshot review, listing comparisons and current discovery and audience requirements.
+- Added [[Stretch a Cat Playtest]] and two original thumbnail sketches. Updated [[index]]. No game changes.

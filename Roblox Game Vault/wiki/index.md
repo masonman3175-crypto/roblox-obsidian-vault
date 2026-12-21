@@ -1,7 +1,7 @@
 ---
 type: index
 owner: shared
-updated: 2026-10-17
+updated: 2026-12-20
 ---
 
 # Wiki Index
@@ -39,6 +39,8 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Overcast Rowhouse Street]] - overcast haze, brick rowhouses, power lines, street cover (idea)
 
 ## Systems
+- [[Roblox Home and Repeat Play]] - 84 Home cards, comparable games, discovery signals and the all-ages launch path (idea)
+- [[Stretch a Cat Playtest]] - two thumbnail sketches, a one-button rescue prototype plan, test criteria and cosmetic sales math (idea)
 - [[Private Sessions And Zombie Opening]] -10s snapshot queues, house intro/pistol, hooded infected, camera/crouch/tap fixes; live private transport acceptance pending (building)
 - [[Slide Animation And Two-Handed Hold]] - rig-compatible slide animation, stable ground transition and five two-handed weapon holds (shipped)
 - [[Third Person Combat]] - third person only: shoulder cam, mouse lock, aim pose synced to all, guns fire from the barrel, all 5 guns on Claude system (shipped)
