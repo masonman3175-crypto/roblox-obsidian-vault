@@ -89,6 +89,7 @@ return function()
 			local s = r:VectorToObjectSpace(k) -- the kit only holds quarter turns
 			p.Size *= Vector3.new(math.abs(s.X), math.abs(s.Y), math.abs(s.Z))
 			p.CFrame = CFrame.new(p.Position * k) * r
+			if sz < 0.5 or p.Name == "CityGlow" or src.Parent == detailed and p.Size.Y < 20 then p.CastShadow = false end -- the wall behind already throws it
 		end end
 		m:PivotTo(cf)
 		m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
@@ -143,7 +144,7 @@ return function()
 			for _, s in parts do if #s >= 3 then table.insert(lands, s) end end
 		end
 	end
-	-- space to the curb for the side a-b: wide on streets, narrow in alleys, nil = no fronts here
+	-- space to the curb for the side a-b: wide on streets, narrow in alleys
 	local function setback(a, b)
 		local m = (a + b) / 2
 		if math.abs(a.X - b.X) > 0.1 and math.abs(a.Y - b.Y) > 0.1 then return WALK end
@@ -190,6 +191,10 @@ return function()
 						local size = Vector3.new(q[3] * 2 * k, 110 * sy, q[2] - q[1])
 						local c = cf * CFrame.new(0, 55 * sy, (q[1] + q[2]) / 2)
 						part("Collider", c, size, city.Colliders.Big) wall(c, size)
+						-- dark roof inside the white edge
+						local half = (4.6 + (33 - q[2]) / 64 * 26.4) * k - 1.5
+						local top = part("Trim", cf * CFrame.new(0, 122 * sy + 0.1, (q[1] + q[2]) / 2 + 0.75), Vector3.new(half * 2, 0.4, q[2] - q[1] - (if q[1] < -30 then 3 else 0)), root, "5D6270")
+						top.CanCollide, top.CanQuery, top.CastShadow = false, false, false
 					end
 				end
 			end
@@ -279,7 +284,7 @@ return function()
 	local N, S, E = CFrame.Angles(0, math.pi, 0), CFrame.identity, CFrame.Angles(0, math.pi / 2, 0)
 	-- the shop floor of the model is sunk into what it stands on: nobody needs a shop door up there
 	local function flat(k, x, y, z, face, w, d, sy, out)
-		local cf = CFrame.new(x, y - 16.5 * sy, z) * face
+		local cf = CFrame.new(x, y - math.min(16.5 * sy, 15.8), z) * face
 		local m = put(kit[k], cf, w / KINDS[k][1] * 0.997, sy, d / 50)
 		paint(m, k, cf.Position)
 		if out then sideFront(m, k, cf, w, d, sy, out) end
@@ -287,8 +292,8 @@ return function()
 		part("Collider", c, size, city.Colliders.Big) wall(c, size)
 	end
 	local X = Vector3.xAxis
-	flat("TenTan", -22, 34, 447, N, 37, 38, 1.05, -X) flat("TenRed", 116, 34, 447, N, 39, 38, 1) flat("CastSage", 152, 34, 447, N, 33, 38, 0.95, X) flat("ModernBlue", 16, 34, 447, N, 38, 38, 0.9)
-	flat("CastCream", -22, 34, 543.5, S, 37, 35, 1, -X) flat("Ochre", 16, 34, 543.5, S, 34, 35, 1.1) flat("TenPlum", 116, 34, 543.5, S, 39, 35, 0.9) flat("TenTan", 152, 34, 543.5, S, 33, 35, 1, X)
+	flat("TenTan", -21, 34, 447, N, 35, 38, 1.05, -X) flat("TenRed", 116, 34, 447, N, 39, 38, 1) flat("CastSage", 151, 34, 447, N, 31, 38, 0.95, X) flat("ModernBlue", 16, 34, 447, N, 38, 38, 0.9)
+	flat("CastCream", -21, 34, 543.5, S, 35, 35, 1, -X) flat("Ochre", 16, 34, 543.5, S, 34, 35, 1.1) flat("TenPlum", 116, 34, 543.5, S, 39, 35, 0.9) flat("TenTan", 151, 34, 543.5, S, 31, 35, 1, X)
 	local LEG, SLAB = "B9B4A8", "D8CDB8"
 	local function leg(x, z, y0, y1)
 		part("Collider", CFrame.new(x, (y0 + y1) / 2, z), Vector3.new(3, y1 - y0, 3), city.Colliders.Big, LEG)
@@ -309,8 +314,8 @@ return function()
 	end
 	deck(275, 411, 355, 501, 37, 53)
 	for _, z in { 413.5, 456, 499 } do leg(277.5, z, 18, 37) leg(352.5, z, 18, 37) end
-	flat("CastCream", 295.5, 53, 437, N, 39, 38, 0.95, -X) flat("TenPlum", 334.5, 53, 437, N, 39, 38, 1.1)
-	flat("TenTan", 295.5, 53, 475, S, 39, 38, 1.1, -X) flat("ModernBlue", 334.5, 53, 475, S, 39, 38, 1)
+	flat("CastCream", 296.75, 53, 437, N, 36.5, 38, 0.95, -X) flat("TenPlum", 334.5, 53, 437, N, 39, 38, 1.1)
+	flat("TenTan", 296.75, 53, 475, S, 36.5, 38, 1.1, -X) flat("ModernBlue", 334.5, 53, 475, S, 39, 38, 1)
 	deck(430, 460, 477, 574, 40, 56)
 	for _, z in { 462, 499, 547, 572 } do leg(432, z, 21, 40) leg(475, z, 21, 40) end
 	flat("TenPlum", 450, 56, 480, E, 38, 38, 0.9) flat("CastSage", 450, 56, 518, E, 38, 38, 1.05) flat("ShopRecords", 450, 56, 555, E, 36, 38, 1.15)

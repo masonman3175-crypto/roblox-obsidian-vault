@@ -121,3 +121,17 @@ The models are built by the Blender scripts in `City Kit/source/build`. `CityKit
 - Build scripts in `ServerStorage.CityKitLite`: `Streets3` (ground and paint, also `Blocks()` and `InRoad()` for placing things) and `Levels3` (hill, raised road, rail, fence, skyline). **Do not run the old `BuildCity` or `BuildProps`: they bring the old map back.**
 - Streaming radius is 1500 and the skyline always loads, so the lobby sees the whole city. Not tested on a phone.
 - Backups: `ServerStorage.Backups`, `BeforeRemap_2026-12-22` and `BeforePlan3_2026-12-22`.
+
+### Phase 2, buildings: built (2026-12-22)
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Buildings brownstone row.jpg]]
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Buildings car park.jpg]]
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Buildings mall.jpg]]
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Buildings from the lobby.jpg]]
+- 165 new houses along every street, alley and the diagonal, 3 pointed corner buildings, gardens inside the big blocks. The older houses stayed.
+- **Six paint jobs:** all light kit buildings share one colour sheet, so `City Kit/source/palettes.js` makes five more sheets and a building changes colour by swapping its `TextureID`. No new meshes.
+- **Corners:** houses at street corners repeat their front on the side street, so no blank walls there. Some older corner houses still have plain sides.
+- **On top:** flats on the four mall roofs. The car park and the arcade got a closed upper parking floor on legs with flats on it, and both roofs below stay drivable. The shop floor of those models is sunk out of sight.
+- **Detailed brownstones:** five `Nyc*` houses right outside the garage. They are 18,000 to 30,000 triangles each against about 1,000 for the light ones, so keep them few.
+- Removed: the old boardwalk jump at x -149, it pointed at houses.
+- Script: `ServerStorage.CityKitLite.Buildings3` (source in `City Kit/source/luau`). It replaces its own output and updates `StreetWalls`. Backup: `BeforeBuildings3_2026-12-22`.
+- Speed on this PC: 60 fps everywhere driven. Heaviest view is down the diagonal, about 612,000 triangles. Not tested on a phone.

@@ -36,7 +36,7 @@ updated: 2026-12-22
 ## What works now (2026-12-22)
 - **Smash runs:** the first smash or park starts a 26 s clock. Every hit pops a "+50" that stacks into a chain with a multiplier. Kiosks, scaffolds, water towers and soda tanks break or explode and set each other off. See [[Park It Anyway - Interactive Street]].
 - **Parking** is now the bonus: drift into a glowing space, both neighbour cars launch, more time and coins. See [[Park It Anyway - Parking Loop]].
-- **Map is being rebuilt (street plan 3):** the roads are done, most blocks are still empty. See the last part of [[Park It Anyway - City Look]]. The old four blocks with a drive-through mall, a park, a car park, rooftops and a boardwalk with a big wheel. Five launch ramps, none on a street. See [[Park It Anyway - City Look]].
+- **Map is being rebuilt (street plan 3):** the roads and buildings are done, traffic, people and street props on the new streets come next. See the last part of [[Park It Anyway - City Look]]. The old four blocks with a drive-through mall, a park, a car park, rooftops and a boardwalk with a big wheel. Five launch ramps, none on a street. See [[Park It Anyway - City Look]].
 - **Shop:** loot crates (earned coins only, odds shown, pity), 6 cars, paint, drift clouds, outlines, auras. **Your Ride** shows it all on the car and sells upgrades for that car only. **Settings:** music, effects, city and menu volume, shake, motion, pop-ups. Goals is still a placeholder.
 - Rooftop lobby, loading screen, GO DRIFT into the garage. Driving back into the garage returns you to the lobby.
 - Smashable street, traffic and people, same for every player. See [[Park It Anyway - Interactive Street]].
