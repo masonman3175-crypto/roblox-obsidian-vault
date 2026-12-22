@@ -1,14 +1,22 @@
 # To do | Park It Anyway
 
-Cade's list, 2026-12-22, given after place version 128. Tick things off here. Rule from earlier rounds: **a few at a time, look at the work before reporting.** **UI is first (Cade, 2026-12-22). Do not start before he is back and says go.** The order after that is Claude's suggestion.
+Cade's list, 2026-12-22, given after place version 128. Tick things off here. Rule from earlier rounds: **a few at a time, look at the work before reporting.** **UI is first (Cade, 2026-12-22).** The order after that is Claude's suggestion.
 
-## 1. UI (first priority)
-- [ ] **Take out the AI look:** the hanging disco ball, star, ice cream, smoke and flower pictures round the menus, and the other generated images. He meant small moving things like particles or snow, not pictures.
-- [ ] **Goals menu:** make a real one (the button is already in the lobby).
-- [ ] **Settings:** too many. Only Music and Sound effects.
+## 1. UI (started 2026-12-22, his go, from his screenshots)
+**Likes, keep:** purple haze and blur behind menus, the window gradient idea, particles, coins, the X, menu sounds, speedometer, Play button, timer, the +300 list on the side, paint cards behind a crate.
+- [ ] **Out:** hanging star, disco ball, ice cream cone, swirls, flower garland. Everywhere.
+- [ ] **Colour:** too dark purple, reads as a vibe coded website. More pink and blue, pastel, cartoon. Corners a little less round. More animation.
+- [ ] **Your Ride:** no Play button. Upgrades overhauled and moved to their own stand. Bigger, matching icons. 15K, not 15,000. New upgrade sound.
+- [ ] **Shop:** cars only from crates, unowned ones as a silhouette. Basic cars gone (done by another session). Car and paint icons redone. Drift: more kinds than fruit, winter ones, galaxy and gold redone. Outlines and auras shown on a car silhouette.
+- [ ] **Crates:** one per kind of thing, cars included. Design in ChatGPT, build in Blender, opening animation with real build-up.
+- [ ] **Settings:** slides out from the side, tilted, no solid window. Music, sound effects (city sounds inside it), menu clicks, camera shake. Title and gear smaller, headings left. Ten music options, no synthwave: pastel pink and blue, cartoon.
+- [ ] **Driving screen:** say what the x5 and its bar mean without words, balance the top, tidy the side list, results pieces fly in and out one by one, no Enter key chip.
+- [ ] **Play in the lobby** gets you there faster than walking.
+- [ ] **Goals:** keep the button for now. The real menu comes later.
 
 ## 2. Clean up
 - [ ] **Clipping:** the garage, the stands, and a good number of spots in the city, also round the Ferris wheel. Find them with a script that looks for walls on the same line and pieces poking through each other, then look at each one. Cade can send screenshots of any he sees.
+- [ ] **Garage drive-out clips again** (Cade, 2026-12-22: write it down, not now).
 - [ ] **Way back to the lobby:** when you drive around with no round running, show a waypoint to the garage.
 
 ## 3. Parking
