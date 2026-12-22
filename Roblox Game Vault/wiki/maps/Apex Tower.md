@@ -9,6 +9,10 @@ updated: 2026-12-21
 
 See [[Rooftop Lobby Brief]] for the developer's questionnaire answers and proposed replacement layout. The build below is historical.
 
+> **Rebuilt 2026-12-21.** The tower now matches the Sky Garden roof: cream stepped shaft, bronze trim, arched windows, garage podium. GO DRIFT on the roof puts you in your truck in the garage. See [[Park It Anyway - Sky Garden Lobby]]. Everything below is history.
+
+![[60 Games/Park It Anyway/Sky Garden/screenshots/play-tower-night.jpg]]
+
 ## Developer review · 2026-12-21
 
 **Lobby only. The current design was rejected.** The request was to start with the skyscraper. The surrounding street build went beyond that scope. Gather the developer's answers about the lobby and agree on a layout before the next Studio pass. Preserve existing work until a change is requested.

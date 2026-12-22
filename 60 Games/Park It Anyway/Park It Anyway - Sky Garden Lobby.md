@@ -4,6 +4,29 @@ Claude, 2026-12-21. Brief: [[Park It Anyway - Build Sky Garden Lobby]]. Place "u
 
 ![[60 Games/Park It Anyway/Sky Garden/screenshots/play-spawn.jpg]]
 
+## Update: matching tower, working GO DRIFT, day cycle (same day, later)
+![[60 Games/Park It Anyway/Sky Garden/screenshots/play-tower-night.jpg]]
+
+| Asked for | Now |
+| --- | --- |
+| Tower matches the lobby | Cream and bronze stepped tower with arched windows and a garage podium. The old dark neon shaft is gone. |
+| Better loading screen | A real screenshot of the roof. The bar counts lobby meshes that have downloaded. No forced wait. |
+| Leaderboard | Back wall, top 8 best scores. Live servers save all time scores. Studio shows "THIS SERVER" and never saves. |
+| More ambience | Drifting clouds, mist at the roof edge, dust by day, fireflies at night, more petals, a small flock of birds. |
+| GO DRIFT works | Walk through the arch and you are in your truck in the garage. H goes back to the roof, T goes to the sedan test lot. |
+| Sunset and night | Tuned looks for day, sunset, dusk and night, on a 15 minute day shared by everyone. Windows light up at sunset. |
+
+![[60 Games/Park It Anyway/Sky Garden/screenshots/play-night.jpg]]
+
+**Where:** `ApexTower.Tower`, `Services.DriftGateService`, `Services.LeaderboardService`, `Controllers.TravelController`, `Controllers.SkyController`, `Joyride.SkyProfiles` (colours), `Config.Sky` (day length, amounts), `Config.Lobby.Drive`.
+**Freeze the time while building:** number attribute `HoldClock` on Lighting. **Hold the loading screen:** attribute `HoldLoading` on Workspace. Remove both after.
+**Rollback:** `ServerStorage.Backups["ApexTower_Before_Matching_2026-12-21"]`, see its README.
+
+**Tested:** solo loop (arch, drive out at 112 studs/s, test lot, 1500 points on the board, back to the roof), two real clients (own trucks, one driving or leaving does not move the other, same time of day), driving-only mode, 60 fps solo with 197 draw calls and 190k triangles on Cade's PC. Loading took 1.5 to 2.1 s solo, about 4 s with two clients.
+**Not verified:** saving scores on a live server, phone or gamepad (driving is keyboard only), low-end devices. The two-client run showed about 15 fps per window with both clients and the server on one PC.
+
+The sections below describe the first build. Where they disagree, this update wins.
+
 ## What you should see
 Press Play. The loading card shows for about 1.5 to 3 seconds, then you are standing on the roof as your own avatar. CARS is on the left, the overlook is ahead, EFFECTS and GO DRIFT are on the right. Turn left for the cherry tree and cafe. Walk to the rail, sit on any bench.
 

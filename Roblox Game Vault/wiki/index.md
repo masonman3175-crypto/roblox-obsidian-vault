@@ -28,7 +28,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 
 ## Maps
 - [[Rooftop Lobby Brief]] - developer answers, walkable roof (built as [[Park It Anyway - Sky Garden Lobby]]) and planned garage departure flow (building)
-- [[Apex Tower]] - rejected prototype, lobby redesign feedback and deferred city issues (building)
+- [[Apex Tower]] - cream stepped tower under the Sky Garden roof, plus the rejected prototype history (building)
 - [[Park It Anyway City]] - 16-block city, offline drive preview and street prop placement (building)
 - [[Sundae Loop]] - archived island lot (dropped)
 - [[Main Street Block]] - hood warfare 1.2 map: street, rowhouses, alleys, landmarks, grime, real oaks + old cars, decal graffiti (building)
