@@ -1,19 +1,19 @@
-# Park It Anyway | Rooftop UI plan
+# Park It Anyway | Interface
 
-The focal point on arrival is the view. Keep the center open and let one bright Play button lead. Use the chunky shapes, ink outlines and layered colors from the vault’s Rhos cartoon reference and Custom Shop UI. Borrow checkers from racing flags and the pink and blue of the truck. Use the existing Gvesster assets via UIKit and ShopCatalog.
+The current direction is light white lettering, soft gray secondary text, translucent charcoal and thin white edges. The same shapes, type weights and hover response carry from the rooftop to the road. Keep the 3D world colorful. Only open garage panels blur the view. The older Controls, Effects and Dock captures are historical.
 
-| Entry | View and action |
-| --- | --- |
-| Play | Walk directly to the GO DRIFT arch. Movement can interrupt the walk. |
-| Cars | Rotating truck preview, equipped smoke and Go Drift. Show only the truck we can actually drive. No invented prices, stats or locked filler. |
-| Effects | Six illustrated drift smoke cards with color samples. Preserve ownership, actual prices, equip, tip and purchase handling. |
-| Controls | Quick reference for the current keyboard controls. |
-| Close | One modal at a time. Dismiss from the corner or with Back. Restore the rooftop on exit. |
+## Screens
 
-Keep the existing driving shortcuts, travel and scoring. No extra currencies, permanent offers, reward timers or settings until there is a system behind them. Validate at normal size and narrow view widths. Check mode changes, modal stacking, icons, truck framing and return to the roof.
+- [[Arrival.png]] shows the existing preload progress and Continue fallback with updated typography. No extra loading delay.
+- [[Lobby.png]] shows Garage and Play. Both Play actions walk the avatar toward the arch, leaving the existing trip and garage cinematic in charge. The approach uses a walking path around the stands. Player movement can interrupt it.
+- [[Garage.png]] shows the actual vehicle preview. [[Smoke.png]] shows the existing cosmetic choices under Garage → Smoke color, also accessible with B on the roof. Plain color labels replace flavor names. No new products or entitlement changes.
+- [[Slide.png]] shows the analog dial, immediate digital speed, drive state and active keys. The dial uses the existing forward-speed conversion. D, N and R describe motion. Drift follows the vehicle's drift state.
+- The bottom strip shows Drive, Drift, Reset and Roof. The existing T shortcut is still available. Touch hides keyboard hints and keeps the reset and roof actions. Mobile driving controls are outside this change.
 
 ## Studio handoff
 
-In StarterPlayerScripts.Joyride.Controllers, MenuController connects the UI to the current catalog and Rooftop builds the dock, headers and truck preview. Roll back by restoring MenuController from ServerStorage.Backups.MenuBeforeDock_20261221 and removing Rooftop. No change to the physical stands, catalog, price lookup, shop service or driving code.
+In ultimate msyteru, see StarterPlayerScripts.Joyride.Controllers. Glass owns shared styling. Dashboard owns the dial, score plate and live hints. HUDController updates instrumentation. TravelController keeps the existing remotes and DriveOutController handoff. Rooftop and MenuController own the dock and garage. ReplicatedFirst.LobbyLoading draws before the other modules are ready, so its color and font values are local.
 
-Verified Play from spawn, garage departure, return via Roof, Controls and six effect images in Client Play. Simulated 390 x 740 available layout space in a temporary client clone. Narrow shop reflows into two columns. No real device or purchase test. Manual movement or obstacles may interrupt the walk and show a reminder. Studio still reports the existing EditableMesh restriction on driving, so the parts truck is used.
+ServerStorage.Backups has the previous sources with suffix _BeforeGlassUI_20261221. For the earlier pre-dial version use _BeforeSpeedo_20261221 for HUDController, TravelController, Rooftop and MenuController. Preserve newer edits to shared files before reverting. Only remove modules once no scripts reference them.
+
+[[2026-12-21]] records the playtest.

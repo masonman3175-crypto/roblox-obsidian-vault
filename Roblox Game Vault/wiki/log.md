@@ -242,3 +242,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | City look pass (claude)
 - Added [[Park It Anyway - City Look]]. Updated [[index]], [[2026-12-21]], [[START HERE - Park It Anyway]] and [[Park It Anyway - Interactive Street]].
+
+## [2026-12-21] update | Minimal driving interface (codex)
+- Updated [[2026-12-21]] and [[Rooftop UI Plan]] with current Studio captures, navigation and test coverage.
