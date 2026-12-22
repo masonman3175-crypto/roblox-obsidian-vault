@@ -1,19 +1,21 @@
 # Park It Anyway | Interface
 
-The current direction is light white lettering, soft gray secondary text, translucent charcoal and thin white edges. The same shapes, type weights and hover response carry from the rooftop to the road. Keep the 3D world colorful. Only open garage panels blur the view. The older Controls, Effects and Dock captures are historical.
+The current direction is thin white type, subtle gray labels, tight corners and narrow edges that change brightness across the surface. Keep the 3D world colorful. The Apple reference is about light and translucency. It is not a list of buttons to add.
 
-## Screens
+## Current screens
 
-- [[Arrival.png]] shows the existing preload progress and Continue fallback with updated typography. No extra loading delay.
-- [[Lobby.png]] shows Garage and Play. Both Play actions walk the avatar toward the arch, leaving the existing trip and garage cinematic in charge. The approach uses a walking path around the stands. Player movement can interrupt it.
-- [[Garage.png]] shows the actual vehicle preview. [[Smoke.png]] shows the existing cosmetic choices under Garage → Smoke color, also accessible with B on the roof. Plain color labels replace flavor names. No new products or entitlement changes.
-- [[Slide.png]] shows the analog dial, immediate digital speed, drive state and active keys. The dial uses the existing forward-speed conversion. D, N and R describe motion. Drift follows the vehicle's drift state.
-- The bottom strip shows Drive, Drift, Reset and Roof. The existing T shortcut is still available. Touch hides keyboard hints and keeps the reset and roof actions. Mobile driving controls are outside this change.
+- [[Arrival.png]] shows the rooftop loading card. Its simple progress bar inspired the speed line. The loader has its own owner, so read the live Studio version before editing.
+- [[Lobby.png]] shows two separate controls, Garage and Play. Play walks to the existing arch around the stands. The trip and cinematic still belong to the existing controllers.
+- [[Garage.png]] shows the truck. [[Smoke.png]] shows existing cosmetic options reached from Garage or B on the roof. MenuFocus softens the world while a modal is open and clears when it closes.
+- [[SpeedLine.png]] and [[Slide.png]] show the only permanent bottom display while driving. The number uses the existing absolute forward speed in MPH. A white line smoothly fills a gray track from zero to the configured maximum. The score appears above only once it is nonzero. No dial, gear, key guide or on-screen reset and return buttons. The keyboard shortcuts still work. No new garage return trigger or tutorial was added.
+- [[DarkView.png]] is a temporary dark lighting test. Controls, Effects and Dock images predate this revision.
+
+## Glass and testing
+
+Glass uses a gradient on the edge, a second gradient on the translucent surface, and a soft shadow. Roblox's [UIBlur beta](https://devforum.roblox.com/t/studio-beta-uiblur/5025072) is gated to Studio and created at runtime. The instance existed but the tint test did not show local blur in this Studio session. The road uses the translucent fallback without global blur. The garage and color list also have real background blur via Lighting.MenuFocus.
+
+In Studio Play, checked Play, Garage, color list, close, drive-out, standstill, acceleration, drifting and a dark lighting preview. Simulated frame sizes 320×650, 650×320 and 1920×1080 passed center and bounds checks. Tested zero, reverse, full and over-range speed values against the bar. No physical phone or purchase test.
 
 ## Studio handoff
 
-In ultimate msyteru, see StarterPlayerScripts.Joyride.Controllers. Glass owns shared styling. Dashboard owns the dial, score plate and live hints. HUDController updates instrumentation. TravelController keeps the existing remotes and DriveOutController handoff. Rooftop and MenuController own the dock and garage. ReplicatedFirst.LobbyLoading draws before the other modules are ready, so its color and font values are local.
-
-ServerStorage.Backups has the previous sources with suffix _BeforeGlassUI_20261221. For the earlier pre-dial version use _BeforeSpeedo_20261221 for HUDController, TravelController, Rooftop and MenuController. Preserve newer edits to shared files before reverting. Only remove modules once no scripts reference them.
-
-[[2026-12-21]] records the playtest.
+In ultimate msyteru, see StarterPlayerScripts.Joyride.Controllers. Glass owns shared styling. Dashboard owns the speed line and score. HUDController updates the readout. TravelController keeps the existing shortcuts and drive-out handoff. Rooftop and MenuController own the dock and garage. The six matching sources in ServerStorage.Backups with suffix _BeforeSpeedLine_20261221 restore the previous dial version. Check for newer edits before reverting. See [[2026-12-21]].

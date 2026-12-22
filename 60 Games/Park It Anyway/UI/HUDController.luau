@@ -1,5 +1,5 @@
 --!strict
--- Minimal arcade HUD: score (top-right), live gauge (bottom-right), combo (right),
+-- Minimal arcade HUD: score (top-right), speed line (bottom-center), combo (right),
 -- one centred banner at a time, plus the F3 debug overlay with scrolling target-vs-actual
 -- graphs and a Park It Anyway line explaining the last sedan hit.
 -- Bounces are springs, fades are eased. (Rush Hour timer/heat/health/garage UI removed.)
@@ -26,7 +26,7 @@ local scoreLabel: TextLabel
 local scoreScale: UIScale
 local scoreSpring = Curves.NewSpring(14, 0.42, 1)
 local Dashboard = require(script.Parent:WaitForChild("Dashboard"))
-local updateDial: (number,number,boolean) -> ()
+local updateSpeed: (number,number) -> ()
 local comboFrame: Frame
 local comboNumber: TextLabel
 local comboWord: TextLabel
@@ -232,7 +232,7 @@ function HUDController.Step(dt: number, state: any, rig: any, x: Extras)
 	end
 
 	scoreScale.Scale = Curves.StepSpring(scoreSpring, dt)
-	updateDial(dt, state.ForwardSpeed * Config.HUD.SpeedDisplayFactor, state.IsDrifting)
+	updateSpeed(dt, state.ForwardSpeed * Config.HUD.SpeedDisplayFactor)
 
 	comboTimer += dt
 	if comboTimer > Config.Hits.ComboWindow then
@@ -280,7 +280,7 @@ function HUDController.Init()
  scoreLabel = Dashboard.score(sc)
  scoreScale = Instance.new("UIScale")
  scoreScale.Parent = scoreLabel
- updateDial = Dashboard.new(gui, Config.Vehicle.Speed.MaxForward * Config.HUD.SpeedDisplayFactor)
+ updateSpeed = Dashboard.new(gui, Config.Vehicle.Speed.MaxForward * Config.HUD.SpeedDisplayFactor)
 
  comboFrame = cluster("Combo", Vector2.new(1, 0.5), UDim2.new(1, -24, 0.42, 0), UDim2.fromOffset(220, 90))
 	comboFrame.Visible = false

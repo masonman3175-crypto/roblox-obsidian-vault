@@ -1,7 +1,7 @@
 --!strict
 -- Client half of GO DRIFT. Follows the server-owned player attribute "Mode": covers the screen,
 -- starts or pauses the driving controllers, then uncovers it once the other side is ready.
--- Dashboard renders driving hints. T retains the sedan test shortcut.
+-- Keyboard shortcuts stay available when the drive-out hands over control.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,25 +32,11 @@ function TravelController.Init(startDriving: () -> any)
 	cover.BorderSizePixel = 0
 	cover.ZIndex = 5
 	cover.Parent = gui
-	local row = Instance.new("Frame")
-	row.Name = "Buttons"
-	row.AnchorPoint = Vector2.new(0, 1)
-	row.Size = UDim2.fromOffset(252, 76)
-	row.BackgroundTransparency = 1
-	row.Visible = false
-	local dash = require(script.Parent:WaitForChild("Dashboard"))
- dash.strip(gui, row, function()
-  RemoteRegistry.Get("Travel"):FireServer("Roof")
- end, function()
-  RemoteRegistry.Get("ResetVehicle"):FireServer()
- end, function()
-  RemoteRegistry.Get("Travel"):FireServer("TestLot")
- end)
- row.Parent = gui
+	local driving = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if processed or not row.Visible then
+		if processed or not driving then
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.H then
@@ -79,7 +65,7 @@ function TravelController.Init(startDriving: () -> any)
 		end
 		current = mode
 		fade(0, 0.2)
-		row.Visible = false
+		driving = false
 		task.wait(0.22)
 		if mode == "Driving" then
 			if session then
@@ -101,7 +87,7 @@ function TravelController.Init(startDriving: () -> any)
 				if session.SetHud then
 					session.SetHud(true)
 				end
-				row.Visible = true
+				driving = true
 			end
 		else
 			local old = player.Character

@@ -28,7 +28,7 @@ local windows: { [string]: { Frame: Frame, Pop: UIScale, Fit: () -> () } } = {}
 local openName: string? = nil
 
 function MenuController.Toast(message: string, icon: string)
-	local card = G.frame(toasts,{Size=UDim2.fromOffset(0,44),AutomaticSize=Enum.AutomaticSize.X},22)
+	local card = G.frame(toasts,{Size=UDim2.fromOffset(0,44),AutomaticSize=Enum.AutomaticSize.X},12)
  make("UIPadding",{PaddingLeft=UDim.new(0,21),PaddingRight=UDim.new(0,21)},card)
  G.text(card,message,17,UDim2.new(),UDim2.fromOffset(0,44)).AutomaticSize=Enum.AutomaticSize.X
  local scale=make("UIScale",{},card)
@@ -62,7 +62,7 @@ end
 
 -- A centred window with a title row and a scrolling body that always fits the screen.
 local function makeWindow(name: string, width: number, height: number): ScrollingFrame
-	local frame = G.frame(gui,{ Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(width, height), Visible = false, Active = true }, 22)
+	local frame = G.frame(gui,{ Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(width, height), Visible = false, Active = true }, 18)
 	Roof.header(frame,name, MenuController.Open)
 	local body = make("ScrollingFrame", { Name = "Body", Position = UDim2.fromOffset(18, 70), Size = UDim2.new(1, -36, 1, -86), BackgroundTransparency = 1, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = G.Subtle, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar }, frame)
 	make("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 3), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3) }, body)
@@ -161,7 +161,7 @@ local function entry(body,item,i)
 end
 
 local function buildShop()
- local body=makeWindow("Shop",482,524)
+ local body=makeWindow("Shop",450,524)
  for i,item in Catalog.Items do entry(body,item,i) end
 end
 
@@ -173,7 +173,7 @@ function MenuController.Init()
 	make("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Bottom, Padding = UDim.new(0, 8) }, toasts)
 	UIKit.AutoScale(toasts)
 	syncDock = Roof.mount(gui, MenuController.Open, MenuController.Toast)
-	Roof.garage(makeWindow("Garage", 640, 470),MenuController.Open,MenuController.Toast)
+	Roof.garage(makeWindow("Garage", 592, 448),MenuController.Open,MenuController.Toast)
 	buildShop()
 	gui.Parent = player:WaitForChild("PlayerGui")
 

@@ -245,3 +245,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Minimal driving interface (codex)
 - Updated [[2026-12-21]] and [[Rooftop UI Plan]] with current Studio captures, navigation and test coverage.
+
+## [2026-12-21] update | Speed line and glass (codex)
+- Updated [[Rooftop UI Plan]] and [[2026-12-21]] with the current driving display and blur test.

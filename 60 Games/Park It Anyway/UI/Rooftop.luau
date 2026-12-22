@@ -55,33 +55,46 @@ end
 
 function Roof.mount(gui,open,toast)
  local blur=make("BlurEffect",{Name="MenuFocus",Size=0,Enabled=false},game:GetService("Lighting"))
- gui.Destroying:Connect(function() blur:Destroy() end)
- local shade=make("TextButton",{Name="Shade",Size=S(1,1),Text="",Visible=false,BackgroundColor3=G.Ink,BackgroundTransparency=.66,AutoButtonColor=false,Selectable=false},gui)
- make("Frame",{Name="TopInset",Position=D(0,0,0,-100),Size=D(1,0,0,100),BackgroundTransparency=.66,BackgroundColor3=G.Ink,BorderSizePixel=0},shade)
- local dock=G.frame(gui,{Name="Dock",AnchorPoint=Vector2.new(.5,1),Size=O(322,64)},32)
- dock.BackgroundTransparency=.22
+ local hiddenOutline
+ local function restoreOutline()
+  if hiddenOutline and hiddenOutline.Parent then hiddenOutline.Enabled=true end
+  hiddenOutline=nil
+ end
+ gui.Destroying:Connect(function()
+  restoreOutline()
+  blur:Destroy()
+ end)
+ local shade=make("TextButton",{Name="Shade",Size=S(1,1),Text="",Visible=false,BackgroundColor3=G.Ink,BackgroundTransparency=.78,AutoButtonColor=false,Selectable=false},gui)
+ make("Frame",{Name="TopInset",Position=D(0,0,0,-100),Size=D(1,0,0,100),BackgroundTransparency=.78,BackgroundColor3=G.Ink,BorderSizePixel=0},shade)
+ local dock=make("Frame",{Name="Dock",AnchorPoint=Vector2.new(.5,1),Size=O(260,44),BackgroundTransparency=1},gui)
  local scale=make("UIScale",{},dock)
  local function resize()
   local v=gui.AbsoluteSize
-  scale.Scale=math.min(1.12,v.X*.91/322,math.max(.84,v.Y/820))
+  scale.Scale=math.min(1.12,v.X*.91/260,math.max(.84,v.Y/820))
   dock.Position=D(.5,0,1,v.Y<520 and -14 or -32)
  end
  gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
  resize()
- local garage=G.button(dock,"Garage","",O(81,32),O(146,48),false,function() open("Garage") end)
+ local garage=G.button(dock,"Garage","",O(64,22),O(128,44),false,function() open("Garage") end)
  G.text(garage,"Garage",18,O(12,0),S(1,1),G.Regular)
  local gl=G.line
- gl(garage,22,22,32,16,1.6) gl(garage,32,16,42,22,1.6)
- gl(garage,23,22,23,32,1.6) gl(garage,41,22,41,32,1.6)
- for i=0,2 do gl(garage,27,24+i*4,37,24+i*4,1.5) end
- G.play(dock,O(237,32),154,"Play",function() UI.PlaySound("Tap") drive(toast) end)
+ gl(garage,16,20,25,14,1.5) gl(garage,25,14,34,20,1.5)
+ gl(garage,17,20,17,30,1.5) gl(garage,33,20,33,30,1.5)
+ for i=0,2 do gl(garage,20,22+i*4,30,22+i*4,1.5) end
+ G.play(dock,O(199,22),122,"Play",function() UI.PlaySound("Tap") drive(toast) end)
  local function sync(active)
   dock.Visible=player:GetAttribute("Mode")=="Lobby" and not active
   if shade.Visible~=active then
+   restoreOutline()
+   local outline=player.Character and player.Character:FindFirstChild("LobbyOutline")
+   if active and outline and outline:IsA("Highlight") and outline.Enabled then
+    hiddenOutline=outline
+    outline.Enabled=false
+   end
    blur.Enabled=active
    blur.Size=0
    if active then
-    game:GetService("TweenService"):Create(blur,TweenInfo.new(.16),{Size=14}):Play()
+    game:GetService("TweenService"):Create(blur,TweenInfo.new(.16),{Size=18}):Play()
    end
   end
   shade.Visible=active
@@ -101,7 +114,7 @@ function Roof.header(frame,name,open)
   local b=G.button(frame,"Back","",O(39,36),O(35,35),false,function() open("Garage") end)
   G.line(b,20,10,13,17.5,1.7) G.line(b,13,17.5,20,25,1.7)
  end
- local t=G.text(frame,back and "Smoke color" or "Garage",26,O(back and 70 or 26,13),D(1,-136,0,44),G.Medium)
+ local t=G.text(frame,back and "Smoke color" or "Garage",24,O(back and 70 or 26,13),D(1,-136,0,44),G.Medium)
  t.TextXAlignment=Enum.TextXAlignment.Left
  local close=G.button(frame,"Close","",D(1,-38,0,36),O(35,35),false,function() open(nil) end)
  G.line(close,11.5,11.5,23.5,23.5,1.7) G.line(close,11.5,23.5,23.5,11.5,1.7)
@@ -110,7 +123,7 @@ end
 function Roof.garage(body,open,toast)
  local row=make("Frame",{Name="Showcase",BackgroundTransparency=1},body)
  local stage=make("Frame",{BackgroundColor3=G.White,BackgroundTransparency=.925,Size=D(1,0,0,270)},row)
- UI.Round(stage,18)
+ UI.Round(stage,12)
  G.rim(stage,.88)
  local view=make("ViewportFrame",{Name="Truck",Size=S(1,1),BackgroundTransparency=1,Ambient=Color3.fromHex("A4A2B0"),LightColor=Color3.fromHex("E5D6C9"),LightDirection=Vector3.new(-1,-1,.5)},stage)
  local cam=make("Camera",{FieldOfView=30},view)
@@ -141,17 +154,17 @@ function Roof.garage(body,open,toast)
  title.TextXAlignment=Enum.TextXAlignment.Left
  local status=G.text(row,"Current vehicle",16,O(6,337),D(.54,0,0,24),G.Regular,G.Subtle)
  status.TextXAlignment=Enum.TextXAlignment.Left
- local edit=G.button(stage,"Customize","",D(0,92,1,-30),O(156,36),false,function() open("Shop") end)
+ local edit=G.button(stage,"Customize","",D(0,92,1,-30),O(142,34),false,function() open("Shop") end)
  edit.BackgroundColor3=G.Ink
- edit.BackgroundTransparency=.27
+ edit.BackgroundTransparency=.4
  G.text(edit,"Smoke color",16,O(9,0),S(1,1),G.Regular)
- local chip=make("Frame",{Position=O(15,10),Size=O(16,16),BackgroundColor3=G.White},edit)
+ local chip=make("Frame",{Position=O(13,9),Size=O(16,16),BackgroundColor3=G.White},edit)
  UI.Round(chip,8)
  local grad=make("UIGradient",{},chip)
  local function refresh() grad.Color=require(RS.ShopCatalog).SmokeColor(player:GetAttribute("Smoke")) end
  player:GetAttributeChangedSignal("Smoke"):Connect(refresh)
  refresh()
- local go=G.play(row,O(0,0),172,"Play",function() open(nil) drive(toast) end)
+ local go=G.play(row,O(0,0),150,"Play",function() open(nil) drive(toast) end)
  go.Name="GoDrift"
  local function layout()
   local w,h=frame.Size.X.Offset,frame.Size.Y.Offset
@@ -161,7 +174,7 @@ function Roof.garage(body,open,toast)
   row.Size=D(1,0,0,height+(narrow and 141 or 82))
   title.Position=O(6,height+12)
   status.Position=O(7,height+44)
-  go.Position=narrow and D(.5,0,0,height+106) or D(1,-90,0,height+42)
+  go.Position=narrow and D(.5,0,0,height+106) or D(1,-81,0,height+42)
  end
  frame:GetPropertyChangedSignal("Size"):Connect(layout)
  layout()
