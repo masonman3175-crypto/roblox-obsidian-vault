@@ -230,3 +230,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Matching tower, GO DRIFT and day cycle (claude)
 - Updated [[Apex Tower]], [[2026-12-21]] and [[index]]. Build notes: [[Park It Anyway - Sky Garden Lobby]].
+
+## [2026-12-21] update | Park It Anyway handoff (claude)
+- Added [[START HERE - Park It Anyway]], linked it from [[index]], CLAUDE.md, AGENTS.md, README and [[Project Joyride - Game Hub]]. Committed the One Bay prototype files.

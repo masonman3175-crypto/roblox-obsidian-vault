@@ -1,0 +1,297 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Park It Anyway • One Bay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111921;color:#fff8e8;font:16px system-ui;user-select:none}main{max-width:1320px;margin:auto;padding:clamp(8px,2vw,28px)}
+header,nav,footer,.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,footer{justify-content:space-between}
+h1{margin:0;font:italic 1000 clamp(22px,3.2vw,42px)/1 Arial,sans-serif;letter-spacing:-.055em}em{color:#ffbd43}small{color:#a6b9c4;font-weight:700}
+button{cursor:pointer;touch-action:none;border:1px solid #41515e;background:#1d2a35;font:700 15px system-ui;color:inherit;padding:11px 16px;border-radius:10px}
+button:hover{border-color:#ffbd43}button[aria-pressed=true]{color:#102634;background:#80edc8;border-color:transparent}
+canvas{display:block;width:100%;max-height:71vh;aspect-ratio:16/9;object-fit:contain;background:#111921;touch-action:none;margin:18px 0 12px;cursor:pointer}
+#hold{background:#ffbd43;color:#211c21;border:none;min-width:170px}#hold.down{background:#80edc8}
+#tip{font-size:17px;font-weight:650}details{border-top:1px solid #34424c;margin-top:20px;padding:12px 0;color:#bcd0db}summary{cursor:pointer}p{max-width:850px;line-height:1.55}
+@media(max-width:740px),(max-height:600px){button{padding:7px 9px;font-size:12px}header{gap:6px}canvas{margin:6px auto;max-height:72svh}h1{font-size:20px}#tip{font-size:13px}#hold{min-width:100px}small{display:none}main{padding:6px}}
+</style>
+<main><header><h1>PARK IT <em>ANYWAY</em></h1><nav>
+<button id="fold" aria-pressed="true">A · Spring bus</button><button id="plain" aria-pressed="false">B · Handbrake</button><button id="mute">Sound on</button><button id="pause">Pause</button></nav></header>
+<canvas width="1200" height="675" id="game" aria-label="Drive right. Hold when crossing orange stripes. Release when both bumper lights turn green."></canvas>
+<footer><div><div id="tip">Press Space or tap the road to start.</div><small>Auto-drive · Space or hold the road to slide · R retry · P pause</small></div>
+<div class="controls"><button id="retry">Retry bay</button><button id="hold">Hold to slide</button></div></footer>
+<details id="stats"><summary>Session results &amp; controls</summary>
+<p>Watch the nose of the bus. Start holding when the center of the bus reaches the orange stripes. The bus slides toward the marked curb automatically. Release when both end lights are green. Hold longer to go farther sideways. Each new bay changes the approach. Retry repeats the same approach.</p>
+<p>Compare A and B with the same release advice. A squeezes into a short gap. B keeps its length and reaches farther into a wider pocket. A green double sends four cars flying and gives an exit burst. A graze launches only one. Results stay in this tab.</p>
+<div id="results"></div><p><button id="save">Export attempts</button></p></details></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),cv=$('game'),g=cv.getContext('2d')
+const {PI,abs,min,max,sin,cos}=Math,clamp=x=>max(0,min(1,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
+const ink='#18232e',mint='#63ffbc',gold='#ffc154',white='#fff8e5',pink='#ff795f'
+function box(x,y,w,h,color,r=0){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+function line(x,y,X,Y,w,col){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.lineWidth=w;g.strokeStyle=col;g.stroke()}
+function label(str,x,y,size,color=white,align='center'){g.textAlign=align;g.font='900 '+size+'px Arial';g.fillStyle=color;g.fillText(str,x,y)}
+function local(x,y,a,fn){g.save();g.translate(x,y);g.rotate(a);fn();g.restore()}
+function judge(x,y,a,l,w,r,G,d,v,q,n=true,p=true){
+ const c=cos(a),s=sin(a),ac=abs(c),as=abs(s)
+ const u=G/2-abs(x)-(l*ac+w*as)/2,b=d/2-abs(y)-(w*ac+l*as)/2
+ function hit(dir){
+  if(v<12||q<.45||ac<.5)return false
+  const side=dir*c>0?1:-1,z=(side*G/2-x)/(dir*c)
+  return (side>0?p:n)&&z>=0&&z<=r/2&&abs(y+z*dir*s)<=d/2
+ }
+ let f=hit(1),h=hit(-1)
+ if(f&&h&&u>=0&&b>=0&&ac>=cos(PI/9))return ['double',true,true,u,b]
+ if(f&&h){f=x*c>=0;h=!f}
+ return [f||h?'graze':'miss',f,h,u,b]
+}
+const courses=[['Orchard Ave',-1,155,102],['Depot Row',1,178,110],['Market St',-1,192,94],['South Pier',1,205,100]]
+let variant='A',stage=0,x,y,a,t,speed,q,held,elapsed,phase='ready',post,verdict,reason,begin,paused=false,muted=false,streak=0,ac,trail=[],bits=[],records=[],owner=null
+const level=()=>courses[stage%courses.length],G=()=>variant==='A'?160:270,L=()=>variant==='A'?210-110*q:210
+const target=()=>350+level()[1]*level()[3]
+const check=()=>judge(x,y-target(),a,L(),58,variant==='A'?210:320,G(),106,speed/6,q)
+function reset(){
+ x=-560;y=350;a=t=q=elapsed=post=0;speed=260;held=false;begin=null;owner=null
+ trail=[];bits=[];verdict=null;reason='';$('hold').className=''
+}
+reset()
+function audio(){if(!muted&&!ac&&window.AudioContext)ac=new AudioContext();if(ac?.state==='suspended')ac.resume()}
+function tone(f,to,len,vol,type='sine',delay=0){
+ if(!ac||muted)return
+ const at=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain()
+ o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(to,at+len)
+ v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(vol,at+.008);v.gain.exponentialRampToValueAtTime(.0001,at+len)
+ o.connect(v);v.connect(ac.destination);o.start(at);o.stop(at+len+.02)
+}
+function tip(str){if($('tip').textContent!==str)$('tip').textContent=str}
+function run(){reset();phase='drive';paused=false;$('pause').textContent='Pause';tip('Hold at the orange stripes. Release on double green.')}
+function press(id){
+ audio()
+ if(paused){pause();return}
+ if(phase==='ready'){run();return}
+ if(phase!=='drive'||held)return
+ held=true;owner=id;begin=x;$('hold').className='down';tone(170,540,.52,.06,'triangle')
+}
+function release(id){
+ if(!held||owner!==id||paused)return
+ finish(check())
+}
+function finish(j){
+ const [out,f,h,u,b]=j
+ verdict=j;phase='result';held=false;owner=null;$('hold').className=''
+ reason=out==='double'?'Both rows launched':begin===null?'Hold at the stripes':q<.45?'Hold a little longer':x< -25?'Release later':x>25?'Release sooner':(y-target())*level()[1]<0?'Start sliding earlier':'Start sliding later'
+ if(out==='graze')reason=(f?'Tail missed':'Nose missed')+' · '+reason.toLowerCase()
+ streak=out==='double'?streak+1:0
+ records.push({mode:variant,street:level()[0],result:out,feedback:reason,holdX:begin,releaseX:x,offset:y-target(),angle:a,charge:q,front:f,rear:h,longMargin:u,crossMargin:b,streak})
+ report();tip(reason)
+ if(out==='double'){
+   tone(142,38,.46,.34,'triangle');tone(370,145,.22,.1,'square',.055)
+   ;[523,659,988].forEach((n,i)=>tone(n,n,.35,.09,'sine',.12+i*.059))
+ }else if(out==='graze')tone(130,37,.23,.22,'triangle')
+ else tone(290,110,.2,.07)
+ for(let dir of [-1,1])if(dir<0?h:f)for(let i=0;i<32;i++){
+  bits.push({dir,dx:dir*(60+Math.random()*420),dy:(Math.random()-.5)*480,col:[gold,mint,white,pink][i%4]})
+ }
+}
+function report(){
+ $('results').textContent=['A','B'].map(k=>{
+ let group=records.filter(o=>o.mode===k)
+ return k+' — '+group.length+' attempts · '+group.filter(o=>o.result==='double').length+' doubles · '+group.filter(o=>o.result==='graze').length+' grazes'
+ }).join('   /   ')
+}
+report()
+function step(dt){
+ if(paused||phase==='ready')return
+ elapsed+=dt
+ if(phase==='result'){
+  post+=dt
+  if(post>1.85){stage++;run()}
+  return
+ }
+ speed=level()[2]+(260-level()[2])*ease((-x-165)/165)
+ x+=speed*dt
+ if(held){
+  t+=dt;q=clamp(t/.6)
+  const p=t/1.06
+  y=350+level()[1]*(level()[3]*ease(p)+max(0,p-1.04)*120)
+  a=level()[1]*.48*sin(PI*clamp(p))
+  if(trail.length===0||x-trail.at(-1)[0]>3)trail.push([x,y,a])
+  const ok=check()[0]==='double'
+  if(ok&&!step.was)tone(735,950,.08,.04)
+  step.was=ok
+  tip(ok?'Release now!':'Line up both ends…')
+ }else{step.was=false;tip(x< -220?'Hold at the orange stripes.':'Hold to slide toward the green bay.')}
+ if(x>100||y>506||y<194)finish(['miss',false,false,-1,-1])
+}
+function tree(x,y){
+ dot(x+14,y+15,40,'#11243444')
+ dot(x,y,37,'#214839')
+ for(let i=0;i<6;i++){
+  const X=x+cos(i*2.4)*21,Y=y+sin(i*2.4)*20
+  dot(X,Y,21,'#275642');dot(X-2,Y-5,19,['#50945b','#629d53','#78ad58'][i%3]);dot(X-8,Y-12,8,'#a9ce68')
+ }
+}
+function street(cam){
+ box(0,0,1200,675,'#35414d')
+ for(const s of [-1,1])local(0,350,0,()=>{
+ g.scale(1,s)
+ box(0,166,1200,165,'#b4a997');box(0,166,1200,10,ink);box(0,173,1200,11,'#efe1c6')
+ box(0,196,1200,3,'#9c9083')
+ for(let i=-8;i<8;i++){
+  const X=cam+i*180
+  box(X,176,2,150,'#948d80');box(X,239,179,115,'#80605b')
+  box(X+3,246,171,105,['#ae6c54','#627780','#ca9774','#88736a'][(i+8)%4])
+  for(let j=0;j<4;j++){
+    box(X+12+j*41,247,28,33,ink,3);box(X+14+j*41,249,23,14,'#ffd490')
+    box(X+23+j*41,249,3,24,'#584742')
+  }
+  if(i%3===0){
+    box(X+15,221,151,36,'#61363b',4)
+    for(let k=0;k<10;k++)box(X+16+k*15,218,15,33,k%2?'#ffe3b1':'#d85646',3)
+  }else if(i%3===1||i%3===-2){
+    box(X+39,200,88,30,ink,5)
+    for(let j=0;j<3;j++)box(X+42,201+j*8,82,6,'#bf7545')
+  }
+  if((i+s)%2===0)tree(X+17,230)
+  if((i+1)%3===0){box(X+144,185,20,16,ink,4);dot(X+153,197,8,'#ee644a')}
+ }
+ })
+ for(let i=-18;i<=18;i++){
+  const X=cam+i*90
+  box(X,347,50,6,'#d1cfb7',2)
+  box(X,193,84,3,'#8f9a9d');box(X,505,84,3,'#8f9a9d')
+ }
+ for(let i=0;i<800;i++)box(((i*293+cam+2400)%1200),198+(i*i*37%304),2+(i%6),1,'#c5d6dd13')
+ for(const xx of [-375,375])for(let j=0;j<11;j++)box(cam+xx,201+j*28,44,15,'#b6c0bf77',2)
+}
+function vehicle(X,Y,len,w,col,angle,bus=false,z=0,roll=0){
+ local(X+z*.14,Y+8,angle,()=>box(-len/2,-w/2,len,w,'#10192588',10))
+ local(X,Y-z,angle,()=>{
+ g.scale(1,.24+.76*abs(cos(roll)))
+ const l=len/2,b=w/2
+ for(const d of [-1,1])for(const s of [-1,1])box(d*(l-22)-11,s*b-5,22,10,'#111723',3)
+ box(-l-2,-b-2,len+4,w+4,'#111d27',10)
+ box(-l,-b,len,w,col,9)
+ if(cos(roll)<0){box(-l+4,-b+2,len-8,w-4,'#26303a',7);box(-l+10,-4,len-20,8,'#99a6ae');return}
+ box(-l+6,-b+4,len-16,w-8,'#1c3547',6)
+ box(l-22,-b+7,10,w-14,'#729ca4',3)
+ for(const s of [-1,1]){
+  box(-l-2,s*(b-10)-5,5,10,'#ff5b47',2)
+  box(l-4,s*(b-10)-5,6,10,'#fff5ae',2)
+ }
+ if(bus){
+  for(let i=-l+17;i<l-26;i+=16)box(i,-b+3,3,w-6,col)
+  box(-l+8,-b+11,len-35,w-22,'#ffe29a',5)
+  for(let i=-l+15;i<l-30;i+=10)box(i,-b+12,4,w-24,'#f7ba3a',2)
+  box(-l+12,-14,20,28,ink,4);box(-l+15,-11,14,22,'#a1c2c5',3)
+  box(l-9,-b+2,8,w-4,'#f39123',3)
+  for(let s of [-1,1])box(l-30,s*(b+3)-4,7,8,ink,2)
+ }else{
+  box(-l+20,-b+8,len-48,w-16,col,4)
+  box(-l+23,-b+9,len-54,4,'#ffffff66',2)
+  box(-l+10,-b+9,6,w-18,'#618594',2)
+ }
+ })
+}
+function paint(){
+ const tg=target(),gap=G(), win=verdict?.[0]==='double',time=post,hit=win||verdict?.[0]==='graze'
+ const cam=phase==='ready'?895: max(474,895-(x+560)*.72)-max(0,time-1.1)**2*260
+ const pos=cam+x,decision=verdict||check(),ok=decision[0]==='double'
+ g.save()
+ if(hit&&time<.23)g.translate(sin(time*140)*4*(1-time/.23),sin(time*93)*3)
+ street(cam)
+ local(cam,tg,0,()=>{
+  g.shadowColor=mint;g.shadowBlur=ok?24:6
+  box(-gap/2,-53,gap,106,ok?mint:'#55e8ac',6)
+  g.shadowBlur=0
+  box(-gap/2+5,-48,gap-10,96,ok?'#317e66':'#275759',4)
+  for(let i=0;i<3;i++)box(-22+i*18,-20,8,40,'#56ad95',2)
+ })
+ const mark=cam-1.06*level()[2]
+ for(let j=-2;j<=2;j++)local(mark+j*11,350,.23,()=>box(-3,-40,7,80,'#ffad3d',1))
+ const s=level()[1]
+ if(phase!=='result'){
+  box(mark-42,350-s*73-16,84,32,ink,8)
+  label('HOLD',mark,350-s*73+7,20,gold)
+  for(const sign of [-1,1])line(mark,350-s*50,mark+sign*12,350-s*60,5,gold)
+  box(cam-70,tg+s*81-16,140,32,ink,8)
+  label('PARK HERE',cam,tg+s*81+6,17,mint)
+ }
+ for(const [X,Y,A] of trail)for(const d of [-1,1]){
+  local(cam+X,Y,A,()=>box(-48,d*24,7,5,'#131924aa'))
+ }
+ for(const d of [-1,1])for(let i=1;i>=0;i--){
+  const fly=verdict&&(d>0?decision[1]:decision[2])&&(i===0||win)
+  const f=fly?max(0,time-(win?.085:.03)-i*.12):0
+  const X=cam+d*(gap/2+50+i*102+f*(win?370:195))
+  const z=(win?140:62)*(max(0,sin(PI*min(1,f/.77)))+.28*max(0,sin(PI*clamp((f-.77)/.37))))
+  vehicle(X,tg+f*(i?49:-36),90,48,(d>0?['#ee6760','#5aace2']:['#90a4f1','#eee3cc'])[i],d*min(f,1.14)*(i?3.4:-4.2),false,z,f*6.3)
+ }
+ for(const b of bits){
+  let t=max(0,time-.075)
+  if(t>0&&t<.7)local(cam+b.dir*gap/2+b.dx*t,tg+b.dy*t+120*t*t,t*17,()=>box(0,0,10*(1-t),5,b.col))
+ }
+ const leave=ease((time-1.02)/.85),bx=pos+leave*610,by=y+(350-y)*ease(leave*2)
+ if(win&&leave>0)for(let i=0;i<6;i++)box(bx-104-110*leave,by-25+i*10,120*leave,4,mint)
+ let len=L()+(210-L())*ease((time-.06)/.115)
+ if(hit)len+=sin(max(0,time-.065)*42)*expDecay(time)*21
+ vehicle(bx,by,len,58,'#ffad23',a*(1-ease(time*3))-s*.35*sin(PI*leave),true,win?0:18*sin(PI*clamp(time*3)))
+ if(phase!=='result')for(let d of [-1,1]){
+   let b=decision[d>0?1:2],color=ok?mint:b?gold:'#9aa6ae'
+   dot(pos+d*cos(a)*len/2,y+d*sin(a)*len/2,12,ink)
+   dot(pos+d*cos(a)*len/2,y+d*sin(a)*len/2,8,color)
+ }
+ g.restore()
+ box(20,18,310,62,ink,12)
+ label(String(stage+1).padStart(2,'0')+'   /   '+level()[0].toUpperCase(),40,57,21,white,'left')
+ if(phase==='ready'||paused){
+ box(256,455,688,121,ink,18)
+ label(paused?'PAUSED':'SQUEEZE THE GAP',600,506,42,gold)
+ label(paused?'Tap to resume':'Tap to start   •   Hold at orange   •   Release on green',600,547,20)
+ }else if(phase==='result'){
+ box(300,509,600,126,ink,16)
+ label(win?'PARKED!':hit?'GRAZE':'MISSED',600,565,47,win?mint:gold)
+ label(reason,600,605,24)
+ }else if(ok){
+ box(466,98,268,58,mint,13);label('RELEASE!',600,138,31,ink)
+ }
+}
+function expDecay(t){return Math.exp(-max(0,t-.065)*10)}
+function pause(){
+ if(phase==='ready')return
+ paused=!paused
+ if(paused&&held){reset();tip('Slide canceled. Resume for a fresh approach.')}
+ $('pause').textContent=paused?'Resume':'Pause'
+}
+for(const [id,k] of [['fold','A'],['plain','B']])$(id).onclick=()=>{
+ variant=k;stage=0;streak=0;phase='ready';paused=false;reset()
+ $('fold').setAttribute('aria-pressed',k==='A');$('plain').setAttribute('aria-pressed',k==='B')
+ $('pause').textContent='Pause';tip('Press Space or tap the road to start.')
+}
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on'}
+$('retry').onclick=run;$('pause').onclick=pause
+for(const node of [cv,$('hold')]){
+ node.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();node.setPointerCapture(e.pointerId);press(e.pointerId)}
+ node.onpointerup=e=>release(e.pointerId)
+ node.onlostpointercapture=node.onpointercancel=e=>{if(owner===e.pointerId&&held)pause()}
+}
+window.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)press('key')}
+ if(!e.repeat&&e.code==='KeyR')run()
+ if(!e.repeat&&e.code==='KeyP')pause()
+}
+window.onkeyup=e=>{if(e.code==='Space')release('key')}
+window.onblur=()=>{if(!paused&&phase!=='ready')pause()}
+$('save').onclick=()=>{
+ const el=document.createElement('a')
+ el.href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}))
+ el.download='one-bay.json';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)
+}
+let last=0,carry=0
+function frame(now){
+ carry+=min(.075,(now-last)/1000);last=now
+ while(carry>=1/120){step(1/120);carry-=1/120}
+ paint();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script></html>

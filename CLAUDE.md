@@ -2,6 +2,10 @@
 
 > **Ultimate Frisbee sessions (2026-10-21+):** Cade's new game. Read `60 Games/Ultimate Frisbee/Ultimate Frisbee - Game Hub.md` and its linked Design / Current Build / Roadmap notes instead of the O Blah Warfare files below. Studio place: Untitled Experience, placeId `81684535279790`. The git sync and code rules below still apply.
 
+> **Park It Anyway / Project Joyride sessions (2026-12-20+, the active game):** Read `60 Games/Park It Anyway/START HERE - Park It Anyway.md` first, then the latest Session Logs, instead of the O Blah Warfare files below. Studio place: ultimate msyteru, placeId `106330967670341`. The COMBAT / GAME FLOW split and "Current assignment" below are for O Blah Warfare only. Either dev may be using Claude or Codex, so check `git config user.name` to see who you're with. The git sync, code and content rules below still apply.
+>
+> **Images:** to generate one, run `tools/make-image.ps1 -Prompt "..." -Out "path.png"`. It uses the dev's own ChatGPT login through the Codex app.
+
 Read first every session:
 1. Latest file in `Roblox Game Vault/08 AI Workflow/Session Logs/`
 2. `Roblox Game Vault/01 Game Design/O Blah Warfare Design.md`

@@ -1,5 +1,7 @@
 # Project Joyride - Game Hub
 
+> **This grew into Park It Anyway.** Go to [[START HERE - Park It Anyway]]. The page below is the October prototype, and its place, status and truck notes are out of date.
+
 Arcade ice cream truck driving prototype on the default Baseplate. Drift, lean, smash tiny dummies, score combos.
 
 - **Studio place:** Place2 (unsaved local place, no placeId yet). Save it to keep the work.
