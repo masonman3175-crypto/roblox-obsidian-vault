@@ -144,6 +144,12 @@ return function()
 			for _, s in parts do if #s >= 3 then table.insert(lands, s) end end
 		end
 	end
+	-- the rim of the map: one row of houses looking in, all the way round. Fronts 3.4 behind the invisible wall
+	for _, r in { { 943.4, -45, 1023.4, 1285, 4 }, { -803.4, -45, -723.4, 1285, 2 }, { -734.4, -63.4, 954.4, 16.6, 3 }, { -734.4, 1223.4, 954.4, 1303.4, 1 } } do
+		local land = rect(r[1], r[2], r[3], r[4])
+		land.Rim = r[5] -- the only side with a street
+		table.insert(lands, land)
+	end
 	-- space to the curb for the side a-b: wide on streets, narrow in alleys
 	local function setback(a, b)
 		local m = (a + b) / 2
@@ -157,7 +163,7 @@ return function()
 		local sides = {}
 		for i, a in ipairs(land) do
 			local b = land[i % #land + 1]
-			if (b - a).Magnitude > 4 then
+			if (b - a).Magnitude > 4 and (not land.Rim or land.Rim == i) then
 				local d = (b - a).Unit
 				table.insert(sides, { a = a, b = b, d = d, inn = V2(-d.Y, d.X), back = setback(a, b), len = (b - a).Magnitude })
 			end
@@ -255,6 +261,7 @@ return function()
 					local sy = rng:NextNumber(0.94, 1.14)
 					local m = put(kit[k], cf, f * 0.997, sy, depth / 50)
 					paint(m, k, cf.Position)
+					if land.Rim then for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.CastShadow = false end end end
 					if open[1] and i == 1 then sideFront(m, k, cf, w, depth, sy, Vector3.new(-s.d.X, 0, -s.d.Y)) end
 					if open[2] and i == #best then sideFront(m, k, cf, w, depth, sy, Vector3.new(s.d.X, 0, s.d.Y)) end
 					counts[k] = (counts[k] or 0) + 1
@@ -264,7 +271,7 @@ return function()
 					local out = if stoop or k == "Firehouse" then 0 else 2.4
 					local size = Vector3.new(w, 80, depth + out)
 					local cc = cf * CFrame.new(0, 40, out / 2)
-					part("Collider", cc, size, city.Colliders.Big)
+					if not land.Rim then part("Collider", cc, size, city.Colliders.Big) end
 					if math.abs(s.d.X) > 0.1 and math.abs(s.d.Y) > 0.1 then wall(cc, size) end
 					if stoop then part("Collider", cf * CFrame.new(-KINDS[k][1] * f * 0.27, 2.6, depth / 2 + 3.6), Vector3.new(8.4, 5.2, 7.4), city.Colliders) end
 					at += w
@@ -292,8 +299,9 @@ return function()
 		part("Collider", c, size, city.Colliders.Big) wall(c, size)
 	end
 	local X = Vector3.xAxis
-	flat("TenTan", -21, 34, 447, N, 35, 38, 1.05, -X) flat("TenRed", 116, 34, 447, N, 39, 38, 1) flat("CastSage", 151, 34, 447, N, 31, 38, 0.95, X) flat("ModernBlue", 16, 34, 447, N, 38, 38, 0.9)
-	flat("CastCream", -21, 34, 543.5, S, 35, 35, 1, -X) flat("Ochre", 16, 34, 543.5, S, 34, 35, 1.1) flat("TenPlum", 116, 34, 543.5, S, 39, 35, 0.9) flat("TenTan", 151, 34, 543.5, S, 31, 35, 1, X)
+	-- they stop 2 studs short of the mall's inner walls: on the same line the two walls flicker through each other
+	flat("TenTan", -21, 34, 446, N, 35, 36, 1.05, -X) flat("TenRed", 117, 34, 446, N, 37, 36, 1) flat("CastSage", 151, 34, 446, N, 31, 36, 0.95, X) flat("ModernBlue", 15, 34, 446, N, 36, 36, 0.9)
+	flat("CastCream", -21, 34, 544.5, S, 35, 33, 1, -X) flat("Ochre", 15, 34, 544.5, S, 34, 33, 1.1) flat("TenPlum", 117, 34, 544.5, S, 37, 33, 0.9) flat("TenTan", 151, 34, 544.5, S, 31, 33, 1, X)
 	local LEG, SLAB = "B9B4A8", "D8CDB8"
 	local function leg(x, z, y0, y1)
 		part("Collider", CFrame.new(x, (y0 + y1) / 2, z), Vector3.new(3, y1 - y0, 3), city.Colliders.Big, LEG)
@@ -331,6 +339,7 @@ return function()
 	-- gardens in the middle of the blocks -------------------------------------------------------------
 	local green = 0
 	for _, land in lands do
+		if land.Rim then continue end
 		local lo, hi = land[1], land[1]
 		for _, p in ipairs(land) do lo, hi = lo:Min(p), hi:Max(p) end
 		for x = lo.X + 12, hi.X - 12, 17 do for zz = lo.Y + 12, hi.Y - 12, 17 do

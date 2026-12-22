@@ -275,3 +275,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-22] update | Street plan 3, traffic and chaos (claude)
 - Updated [[Park It Anyway - City Look]], [[START HERE - Park It Anyway]] and [[2026-12-22]].
+
+## [2026-12-22] update | Park It Anyway balance round (claude)
+- Devlog 2026-12-22 and session log: traffic, map edge, fairground, people, Play button, coin economy.

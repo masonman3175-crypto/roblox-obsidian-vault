@@ -6,7 +6,7 @@ local J = game.ReplicatedStorage.Joyride
 local S = require(script.Parent and script.Parent:FindFirstChild("Streets3") and script.Parent.Streets3:Clone() or game.ServerStorage.CityKitLite.Streets3:Clone())
 local kit = game.ServerStorage.StreetKit
 local SLOPE = 253 / 326
-local LANES = { { Off = 14, Cruise = 24, Every = 88 }, { Off = 27, Cruise = 36, Every = 100 } } -- Off: studs from the curb
+local LANES = { { Off = 14, Cruise = 24, Every = 185 }, { Off = 27, Cruise = 36, Every = 240 } } -- Off: studs from the curb
 local GARAGE = { 590, 535, 690, 705 } -- the way out of the garage stays clear
 
 local function V(x, z) return Vector3.new(x, 0, z) end
@@ -145,16 +145,17 @@ return function()
 	local ov = OverlapParams.new()
 	ov.FilterType = Enum.RaycastFilterType.Include
 	ov.FilterDescendantsInstances = { workspace.City.Colliders, workspace.City.Plan3, workspace.City.Levels, workspace.City.Rail }
-	local function free(cf, size, pad)
+	local function free(cf, size, pad, base) -- base: height of the ground it stands on
+		base = base or 0
 		local p = cf.Position
 		if p.X > GARAGE[1] and p.Z > GARAGE[2] and p.X < GARAGE[3] and p.Z < GARAGE[4] then return false end
-		if ground(p.X, p.Z) > 0 then return false end
+		if math.abs(ground(p.X, p.Z) - base) > 0.1 then return false end
 		local big = size + Vector3.new(pad, 0, pad)
 		for x = -1, 1 do for z = -1, 1 do
 			for _, o in grid[(p.X // 40 + x) .. "," .. (p.Z // 40 + z)] or {} do if TP.BoxesOverlap(cf, big, o[1], o[2]) then return false end end
 		end end
 		for _, w in SC.Walls do if (w[1] - p).Magnitude < 160 and TP.BoxesOverlap(cf, size, CFrame.new(w[1]), w[2]) then return false end end
-		for _, q in workspace:GetPartBoundsInBox(cf * CFrame.new(0, 0.4, 0), size, ov) do if q.Position.Y + q.Size.Y / 2 > 0.6 then return false end end
+		for _, q in workspace:GetPartBoundsInBox(cf * CFrame.new(0, 0.4, 0), size, ov) do if q.Position.Y + q.Size.Y / 2 > base + 0.6 then return false end end
 		return true
 	end
 	local PAINT = { "D9463E", "3E7FD9", "F2EDE2", "3FA77A", "F08A3C", "7A5BC7", "E37FA6", "2F9E9A" }
@@ -185,11 +186,11 @@ return function()
 		return id
 	end
 	-- facing: the way +Z looks. Returns the id, or nil when something is in the way.
-	local function put(model, p, facing, pad)
+	local function put(model, p, facing, pad, base)
 		local kind = model:gsub("%d+$", "")
-		local home = CFrame.lookAlong(V(p.X, p.Z) + Vector3.new(0, 0.1, 0), -facing)
+		local home = CFrame.lookAlong(V(p.X, p.Z) + Vector3.new(0, (base or 0) + 0.1, 0), -facing)
 		local box, size = SP.CentreOf(kind, home), SC.Get(kind).Size
-		if not free(box, size, pad or 1) then return nil end
+		if not free(box, size, pad or 1, base) then return nil end
 		note(box, size)
 		return make(model, home)
 	end
@@ -246,7 +247,7 @@ return function()
 				if d < len - 16 and not alleyMouth(p, 10) and not crossing(p, 12) then put(pick(KINDS), p, -dir, 1) end
 				d += 15.5
 			end
-			d += rng:NextNumber(60, 130)
+			d += rng:NextNumber(90, 190)
 		end
 	end)
 
@@ -317,14 +318,85 @@ return function()
 		end
 	end
 
-	-- 6. traffic, in bunches
+	-- 6. the outer sidewalk, in front of the houses on the rim
+	do
+		local A = S.Area
+		local rim = { V(A[1], A[2]), V(A[3], A[2]), V(A[3], A[4]), V(A[1], A[4]) }
+		for i, a in rim do
+			local b = rim[i % 4 + 1]
+			local dir = (b - a).Unit
+			local inn = V(-dir.Z, dir.X)
+			for n = 1, (b - a).Magnitude // 21 - 1 do
+				local p = a + dir * (n * 21) - inn * 3.4
+				put(if n % 4 == 1 then "Tree" elseif n % 4 == 3 then "Lamp" else pick(JUNK), p, inn, 2)
+			end
+		end
+	end
+
+	-- 7. empty corners the diagonal leaves over: little squares with trees and cafe tables
+	local SQUARE = { "Table", "Planter", "Tree", "Bench", "Table", "Cherry", "Planter", "Stall" }
+	local squares = 0
+	local OPEN = { { 65, 493 }, { 65, 746 }, { 391, 493 }, { 391, 746 }, { -552, 1070 } } -- mall, park, car park, plaza, hill: have their own things
+	for _, poly in list do
+		local lo, hi = poly[1], poly[1]
+		for _, p in poly do lo, hi = lo:Min(p), hi:Max(p) end
+		local own = false
+		for _, o in OPEN do own = own or o[1] > lo.X and o[1] < hi.X and o[2] > lo.Z and o[2] < hi.Z end
+		if own or lo.X == 600 and lo.Z == 404 then continue end
+		for x = lo.X + 6, hi.X - 6, 12 do for z = lo.Z + 6, hi.Z - 6, 12 do
+			local p, near, face = V(x, z), math.huge, nil
+			for i, a in poly do
+				local dir = (poly[i % #poly + 1] - a).Unit
+				local depth = -(p - a):Dot(V(dir.Z, -dir.X))
+				if depth < near then near, face = depth, V(dir.Z, -dir.X) end
+			end
+			if near < 9 or near > 40 or alleyMouth(p, 6) then continue end
+			if put(SQUARE[squares % #SQUARE + 1], p, face, 5) then squares += 1 end
+		end end
+	end
+
+	-- 8. the fair round the big wheel, on top of the hill (grass at 14, wheel at -552, 1050)
+	do
+		local H = 14
+		for _, p in workspace.City.Plan3:GetChildren() do if p.Name == "Fairground" then p:Destroy() end end
+		for _, r in { { -552, 1047.5, 74, 100, "EBDCC0" }, { -552, 1047.5, 62, 88, "F4B6A6" }, { -552, 1047.5, 58, 84, "EBDCC0" }, { -620, 1070, 40, 54, "EBDCC0" } } do
+			local p = Instance.new("Part")
+			p.Name, p.Size, p.Color = "Fairground", Vector3.new(r[3], 0.1, r[4]), Color3.fromHex(r[5])
+			p.CFrame = CFrame.new(r[1], H + (if r[5] == "F4B6A6" then 0.03 elseif r[3] == 58 then 0.06 else 0), r[2])
+			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Material = true, false, false, false, false, Enum.Material.SmoothPlastic
+			p.Parent = workspace.City.Plan3
+		end
+		local E, So = Vector3.xAxis, Vector3.zAxis
+		local fair = 0
+		local function set(k, x, z, f, pad) if put(k, V(x, z), f, pad or 0.5, H) then fair += 1 end end
+		-- stands on both sides look at the wheel, tables in front of them
+		for i, z in { 1008, 1027, 1046, 1065, 1084 } do
+			local big = i % 2 == 0
+			set(if big then "Kiosk" .. i / 2 else "Stall", -595, z, E)
+			set(if big then "Kiosk" .. i / 2 + 2 else "Stall", -510, z, -E)
+			set("Table", -577, z + 8, E) set("Table", -527, z + 8, -E)
+			set(if big then "Bench" else "Planter", -572, z - 3, E) set(if big then "Bench" else "Planter", -532, z - 3, -E)
+		end
+		-- the way in from the street, and the back row
+		for i = 0, 7 do
+			local x = -594 + i * 12
+			set(if i % 2 == 0 then "Lamp" else "Planter", x, 997, -So)
+			set(if i % 2 == 0 then "Cherry" else "Tree", x, 1098.5, -So)
+		end
+		-- picnic corner
+		for x = -636, -606, 10 do for z = 1050, 1092, 10.5 do set(if (x + z // 1) % 3 == 0 then "Planter" else "Table", x, z, E) end end
+		for _, z in { 1045, 1097 } do for x = -640, -604, 12 do set(if z == 1097 then "Tree" else "Bench", x, z, -So) end end
+		counts["(fair)"], counts["(squares)"] = fair, squares
+	end
+
+	-- 9. traffic, in bunches
 	local traffic = 0
 	for name, loop in ST.Loops do
 		local l = LANES[if name:sub(-1) == "a" then 1 else 2]
 		local want, s, first = math.max(1, math.floor(loop.Length / l.Every)), rng:NextNumber(0, 60), nil
 		first = s
 		while want > 0 do
-			local bunch = math.min(want, rng:NextInteger(1, 4))
+			local bunch = math.min(want, rng:NextInteger(1, 2))
 			for _ = 1, bunch do
 				if s - first > loop.Length - 34 then want = 0 break end
 				make(pick(KINDS), ST.PoseAt(loop, s), name, s)
