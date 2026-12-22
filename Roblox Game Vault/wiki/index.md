@@ -43,9 +43,9 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Overcast Rowhouse Street]] - overcast haze, brick rowhouses, power lines, street cover (idea)
 
 ## Systems
-- [[Park It Anyway - Parking Loop]] - glowing spaces, drift charge, grades, timed runs, coins, launch ramps (building)
+- [[Park It Anyway - Parking Loop]] - smash runs with parking as the bonus: glowing spaces, drift charge, grades, timed runs, coins, launch ramps (building)
 - [[Park It Anyway - Launch Checklist]] - group, age rules, money and discovery steps before release (planned)
-- [[Park It Anyway - City Look]] - four-block map with a mall, park, boardwalk, car park and rooftops, low-triangle New York blocks, traffic, people, train, light (building)
+- [[Park It Anyway - City Look]] - downtown towers, a bay with a bridge, four-block map with a mall, park, boardwalk, car park and rooftops, low-triangle New York blocks, traffic, people, train, light (building)
 - [[Park It Anyway - Interactive Street]] - smashable props and parked cars around the garage, config, limits and tests (building)
 - [[START HERE - Park It Anyway]] - setup, controls, what works and what is next for the active game (building)
 - [[Park It Anyway Build Order]] - priority sequence, team split, free-drive layout and test gates (planned)
@@ -97,7 +97,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - `raw/2026-10-16-youtube-fps-reference.md` - YouTube FPS gameplay link for weapon feel (added by partner)
 
 ## Devlog
-- [[2026-12-22]] - Park It Anyway: new Candy Dusk UI look, launch checklist (building)
+- [[2026-12-22]] - Park It Anyway: Neon Dusk UI, crates and cars, breakable buildings, downtown map, launch checklist (building)
 - [[2026-12-21]] - Park It Anyway ice cream truck mesh polish (building)
 - [[2026-10-17]] - co-op zombie lobby/queues, one team/shared spawn, effects-only audio, crouch and compact-map fixes (shipped)
 - [[2026-10-16]] - vault turned into an LLM wiki, refs ingested, map passes 1-4, graffiti, lighting + night variant

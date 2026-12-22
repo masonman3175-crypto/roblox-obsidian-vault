@@ -88,3 +88,10 @@ Bolted props and parked cars are solid when the truck is slow, so a gentle bump 
 
 ## Rooftop view
 The skyline is built. See [[Park It Anyway - City Look]].
+
+## Breakable buildings and chains (2026-12-22)
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Smash chain.jpg]]
+- New kinds: **Kiosk** (12, bursts into walls, roof and sign, explodes), **Scaffold** (8, planks drop), **Tower** (7 water towers, topple), **Tank** (22 soda tanks, explode). Templates in `ServerStorage.StreetKit`, placed as PropId 601+. Garage court props are 701+.
+- Explosions set off their neighbours. Big wall hits throw debris, but the big buildings themselves do not break.
+- `SmashFeed` draws the stacking +50s, chain total, multiplier and time bar. Points live in `ScoreService` and `StreetConfig`.
+- Placed by hand: running `BuildProps` again would lose them.

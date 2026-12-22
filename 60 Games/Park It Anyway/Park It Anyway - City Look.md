@@ -100,3 +100,13 @@ The models are built by the Blender scripts in `City Kit/source/build`. `CityKit
 `BeforeRoom_2026-12-21` has the small map and its scripts. `BeforeLobbyLite_2026-12-21` has the old lobby meshes.
 
 `ServerStorage.Backups["BeforePolish_2026-12-21"]` has the old buildings, train, garage and scripts.
+
+## Downtown pass (2026-12-22)
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Downtown from the roof.jpg]]
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Waterfront.jpg]]
+- `City.Core`: seven towers in the middle (mall roof, arcade corner, two on the plaza with shopfronts) and a needle on a roundabout in the main crossing, between the traffic lanes. Also `Core.Court`, the garage court: murals, shop windows, string lights.
+- `City.Skyline`: the striped boxes are gone. CityKit `Sky*` towers, turned and nudged off the grid.
+- `City.Bay` and Terrain: bridge off the north street, beach, palms, lighthouse island, hills that close the bay. All decoration, trucks still stop at the sea wall.
+- Haze is stronger in `SkyProfiles` so the edge of the map fades out.
+- Solid walls for the towers: `City.Colliders.Big` parts named Tower, and the last lines of `StreetWalls`. **Added by hand: running `BuildCity` again would lose this whole pass.**
+- Backup: `ServerStorage.Backups["BeforeMapPass_2026-12-22"]`, old skyline in `BeforeVibePass_2026-12-22`.

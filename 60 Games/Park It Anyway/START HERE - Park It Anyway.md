@@ -8,7 +8,7 @@ updated: 2026-12-22
 
 # START HERE - Park It Anyway
 
-**The game:** drift an ice cream truck into a gap that is too small, let go, and send the parked cars flying. The pitch is in [[Park It Anyway]].
+**The game:** drive an ice cream truck (or a car you unlock) through a city that breaks. Smash things for a growing chain, and drift-park into tiny gaps for extra time and coins. The pitch is in [[Park It Anyway]].
 
 **Names, all the same project:** Park It Anyway is the game. Project Joyride is the driving code it runs on, so every code folder is called `Joyride`. The Studio place is still named "ultimate msyteru". It started from the "Soft Serve: Rush Hour" build.
 
@@ -34,23 +34,24 @@ updated: 2026-12-22
 | F6 / F7 | Reset the test sedan / next test approach (Studio only) |
 
 ## What works now (2026-12-22)
-- **Parking runs:** drift into a glowing space, both neighbour cars launch, 32 s clock, streaks, coins, results. See [[Park It Anyway - Parking Loop]].
-- **Map:** four blocks with a drive-through mall, a park, a car park, rooftops and a boardwalk with a big wheel. Five launch ramps, none on a street. See [[Park It Anyway - City Look]].
-- **Coins** from parking buy three smoke flavours. Goals and Settings buttons in the lobby are placeholders.
+- **Smash runs:** the first smash or park starts a 26 s clock. Every hit pops a "+50" that stacks into a chain with a multiplier. Kiosks, scaffolds, water towers and soda tanks break or explode and set each other off. See [[Park It Anyway - Interactive Street]].
+- **Parking** is now the bonus: drift into a glowing space, both neighbour cars launch, more time and coins. See [[Park It Anyway - Parking Loop]].
+- **Map:** real towers in the middle and all round, a bay with a bridge, beach and far shore, haze over the distance. Four blocks with a drive-through mall, a park, a car park, rooftops and a boardwalk with a big wheel. Five launch ramps, none on a street. See [[Park It Anyway - City Look]].
+- **Shop:** loot crates (earned coins only, odds shown, pity), 6 cars, paint, drift clouds, outlines, auras. **Your Ride** shows it all on the car and sells upgrades for that car only. **Settings:** music, effects, city and menu volume, shake, motion, pop-ups. Goals is still a placeholder.
 - Rooftop lobby, loading screen, GO DRIFT into the garage. Driving back into the garage returns you to the lobby.
 - Smashable street, traffic and people, same for every player. See [[Park It Anyway - Interactive Street]].
 - Day, sunset and night. City sounds only: engine, tyre and hit sounds are off until Cade handles them.
-- **New look, "Candy Dusk":** lobby buttons, Drift Shop, truck window, driving display and results. Rules and parts in `UI Kit/README.md`. Use it for every new screen.
+- **Look, "Neon Dusk":** lobby buttons, Drift Shop, truck window, driving display and results. Rules and parts in `UI Kit/README.md`. Use it for every new screen.
 
 ## Not built yet
-- More cars, the CARS and EFFECTS shops (display only), saving anything except best scores, coins and coin flavours.
+- The CARS and EFFECTS stands on the roof are still display only. Saving of cars, upgrades and settings is written but has never run on a live server.
 - Phone and gamepad driving are not tested.
 - Street cars launch but do not dent like the test sedan.
 
 ## Do next
 1. A person drives it and says how parking and jumps feel. Tests so far used scripted input. Tune in `Config.Parking` and `Config.Air`.
-2. Goals and Settings windows in the Candy Dusk look. Launch steps: [[Park It Anyway - Launch Checklist]].
-3. Then cars, cosmetics and shops (Cade's call). Order: [[Park It Anyway Build Order]].
+2. Goals window in the Neon Dusk look. Launch steps: [[Park It Anyway - Launch Checklist]].
+3. More breakable buildings if the smashing feels good (Cade's call). Order: [[Park It Anyway Build Order]].
 
 ## Where the code is (Studio)
 | Folder | What |

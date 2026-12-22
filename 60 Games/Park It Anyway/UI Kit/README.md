@@ -8,6 +8,13 @@ updated: 2026-12-22
 
 # Park It Anyway - UI Kit
 
+> **Update 2026-12-22, "Neon Dusk":** Cade found Candy Dusk too chunky and too young. Same font, icons and press feel, but: darker violet glass, thin neon rims, slimmer lips and outlines, shiny gradient words, a faint pattern in every panel, drifting specks, a burst on click, and hanging or curling art that breaks out of the window edge. Rarity colours: grey, blue, purple, gold. Helpers in `Glass`: `window, hang, texture, motes, burst, glow, rays, rim, divider`. Where this differs from the rules below, this wins.
+>
+> ![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Neon crates.jpg]]
+> ![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Your Ride.jpg]]
+>
+> Some icons come from the paid Gvesster pack. They live in Roblox only: do not commit or share the files.
+
 **Look: Candy Dusk.** Blue, purple and pink like the sky at sunset. Soft candy surfaces, one dark navy outline round everything, fat white words, and pictures that poke out of their tiles. Any AI building a screen should start here, not from a plain rounded box.
 
 ![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/Shop.jpg]]

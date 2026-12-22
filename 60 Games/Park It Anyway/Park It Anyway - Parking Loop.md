@@ -60,3 +60,6 @@ Launch ramps are drive surfaces with `BoostTop` (speed) and `BoostKick` (upward 
 
 ## Rollback
 This pass: `ServerStorage.Backups["BeforeFeelPass_2026-12-21"]`. Before the parking game: `ServerStorage.Backups["BeforeParkingLoop_2026-12-21"]`. The scripts inside are switched off, so turn them back on after restoring.
+
+## Role change (2026-12-22)
+Cade is cooling on parking as the main gimmick. Smashing now starts the run and earns most of the score. Parking stays as the way to get more time and coins. Run is 26 s (was 32), most it can hold is 32 s.

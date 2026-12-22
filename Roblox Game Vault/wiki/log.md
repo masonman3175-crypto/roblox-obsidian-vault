@@ -263,3 +263,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-22] update | Archived speed test (codex)
 - Recorded the earlier HUD test in [[2026-12-21]] and [[Rooftop UI Plan]].
+
+## [2026-12-22] update | Neon Dusk, crates, destruction and downtown (claude)
+- Updated [[START HERE - Park It Anyway]], [[Park It Anyway - City Look]], [[Park It Anyway - Interactive Street]], [[Park It Anyway - Parking Loop]], `UI Kit/README.md`, [[index]] and [[2026-12-22]].
