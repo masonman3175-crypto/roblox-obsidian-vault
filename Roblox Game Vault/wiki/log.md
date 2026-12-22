@@ -257,3 +257,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Feel pass, coins and a bigger map (claude)
 - Updated [[Park It Anyway - Parking Loop]], [[Park It Anyway - City Look]], [[START HERE - Park It Anyway]], [[index]] and [[2026-12-21]].
+
+## [2026-12-22] update | Candy Dusk UI and launch checklist (claude)
+- Rewrote `60 Games/Park It Anyway/UI Kit/README.md`. New [[Park It Anyway - Launch Checklist]] and [[2026-12-22]]. Updated [[START HERE - Park It Anyway]] and [[index]].

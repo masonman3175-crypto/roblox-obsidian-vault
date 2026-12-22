@@ -3,7 +3,7 @@ type: system
 owner: shared
 status: building
 sources: []
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # START HERE - Park It Anyway
@@ -33,14 +33,14 @@ updated: 2026-12-21
 | F3 | Debug info |
 | F6 / F7 | Reset the test sedan / next test approach (Studio only) |
 
-## What works now (2026-12-21)
+## What works now (2026-12-22)
 - **Parking runs:** drift into a glowing space, both neighbour cars launch, 32 s clock, streaks, coins, results. See [[Park It Anyway - Parking Loop]].
 - **Map:** four blocks with a drive-through mall, a park, a car park, rooftops and a boardwalk with a big wheel. Five launch ramps, none on a street. See [[Park It Anyway - City Look]].
 - **Coins** from parking buy three smoke flavours. Goals and Settings buttons in the lobby are placeholders.
 - Rooftop lobby, loading screen, GO DRIFT into the garage. Driving back into the garage returns you to the lobby.
 - Smashable street, traffic and people, same for every player. See [[Park It Anyway - Interactive Street]].
 - Day, sunset and night. City sounds only: engine, tyre and hit sounds are off until Cade handles them.
-- UI kit with blank plates, icons and style rules in `UI Kit/README.md`. Use it for every new screen.
+- **New look, "Candy Dusk":** lobby buttons, Drift Shop, truck window, driving display and results. Rules and parts in `UI Kit/README.md`. Use it for every new screen.
 
 ## Not built yet
 - More cars, the CARS and EFFECTS shops (display only), saving anything except best scores, coins and coin flavours.
@@ -49,7 +49,7 @@ updated: 2026-12-21
 
 ## Do next
 1. A person drives it and says how parking and jumps feel. Tests so far used scripted input. Tune in `Config.Parking` and `Config.Air`.
-2. UI art with ChatGPT once its limit resets: strip each screen to blank plates, then rebuild. Prompt: `UI Kit/source/chatgpt-board-prompt.txt`.
+2. Goals and Settings windows in the Candy Dusk look. Launch steps: [[Park It Anyway - Launch Checklist]].
 3. Then cars, cosmetics and shops (Cade's call). Order: [[Park It Anyway Build Order]].
 
 ## Where the code is (Studio)
