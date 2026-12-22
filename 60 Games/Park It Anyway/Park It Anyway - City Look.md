@@ -16,19 +16,32 @@ The polish pass on everything around the lobby tower. Part of [[START HERE - Par
 ![[City Kit/screenshots/room-overview.jpg]]
 
 ## The map
-A figure eight. +Z is south.
+![[City Kit/screenshots/levels-car-park.jpg]]
+
+A figure eight. +Z is south. Tightened after version 79.
 
 | Street | Where | Width |
 | --- | --- | --- |
-| Avenue A (garage side) | x 500 to 600 | 100 |
-| Avenue B | x 190 to 280 | 90 |
-| North, middle, south streets | z 330-415, 575-665, 825-910 | 85 to 90 |
-| Plaza | x 281-499, z 666-824 | open, for drifting |
+| Avenue A (garage side) | x 516 to 600 | 84 |
+| Avenue B | x 190 to 266 | 76 |
+| North, middle, south streets | z 330-404, 583-657, 836-910 | 74 |
+
+| Level | Where | Height |
+| --- | --- | --- |
+| Car park, 3 floors | x 276-390, z 412-575 | 0, 18, 36 |
+| Launch ramp to the market roof | x 291, z 565-603 | lip at 46, gap 47 |
+| Market roof | x 274-332, z 650-829 | 18 |
+| Arcade roof | x 390-476, z 459-575 | 21 |
+| Drive-through | z 512-542, avenue A to B | street |
+| Four street ramps | (556,505) (556,735) (228,745) (330,367) | 7 |
+
+A flood fill of the street level finds no way out to the baseplate.
 
 ## Where it is in Studio
 | Where | What |
 | --- | --- |
 | `Workspace.City.Buildings` | New York style buildings on every side of the loop |
+| `Workspace.City.Levels` | Decks, ramps and rooftops you can drive on, tagged `DriveSurface` |
 | `Workspace.City.Rail` | Steel viaduct, riveted columns, tunnel portals |
 | `Workspace.City.Skyline` | Far towers and rows. Looks only, nobody drives there. |
 | `Workspace.City.Colliders` | Invisible boxes that stop the truck. `Big` also blocks the camera. |
@@ -39,7 +52,7 @@ A figure eight. +Z is south.
 | `ApexTower.GarageHall` / `GarageDoor` | Garage inside, and the roller door slats |
 | `Controllers.GarageDoorController` | Door movement, opens for any truck near it |
 | `Controllers.DriveOutController` | The drive-out scene after GO DRIFT |
-| `Controllers.AmbienceController` | Light shafts, leaves, steam, night street lamps, city sounds |
+| `Controllers.AmbienceController` | Leaves, steam, night street lamps, city sounds |
 | `ReplicatedStorage.Joyride.SkyProfiles` | The day, sunset and night looks |
 | `ReplicatedFirst.LobbyLoading` | Loading screen |
 
@@ -55,7 +68,7 @@ The models are built by the Blender scripts in `City Kit/source/build`. `CityKit
 - **Pedestrians** jump out of the way and can't be hit.
 - **Sounds:** only city, birds, night, train and garage door. Engine, tyre, wind and hit sounds are off on purpose (`Config.Effects.Sounds` is blank and `StreetConfig.Audio.Enabled` is false). Cade will handle them later.
 
-## Tested (2026-12-21, wider map)
+## Tested (2026-12-21, version 79 map; newer numbers in [[Park It Anyway - Parking Loop]])
 | Test | Before | After |
 | --- | --- | --- |
 | Load time, dev PC, solo | 19.8 s | 4.2 and 4.6 s |
@@ -73,6 +86,8 @@ The models are built by the Blender scripts in `City Kit/source/build`. `CityKit
 - The hung-download fix. The hang happened once and did not come back in later runs.
 
 ## Rollback
+`BeforeParkingLoop_2026-12-21` has the version 79 map and its scripts.
+
 `BeforeRoom_2026-12-21` has the small map and its scripts. `BeforeLobbyLite_2026-12-21` has the old lobby meshes.
 
 `ServerStorage.Backups["BeforePolish_2026-12-21"]` has the old buildings, train, garage and scripts.

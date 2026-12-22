@@ -26,6 +26,7 @@ updated: 2026-12-21
 | --- | --- |
 | W A S D | Drive and steer |
 | Space (hold) | Drift |
+| Let go of Space near a glowing space | Park |
 | R | Reset the truck |
 | H | Back to the roof |
 | T | Go to the sedan test lot |
@@ -33,26 +34,21 @@ updated: 2026-12-21
 | F6 / F7 | Reset the test sedan / next test approach (Studio only) |
 
 ## What works now (2026-12-21)
-- Driving, drifting, camera, skids, score.
-- One test sedan you can launch, dent and hit again mid-air. Two players see the same crash.
-- Rooftop lobby, loading screen, GO DRIFT into the garage, top scores board, day and night.
-- GO DRIFT scene: the garage door opens, the truck drives itself out, the door shuts, then you get the wheel. Any key skips it.
-- Smashable street around the garage: 13 parked cars and 90 props, including trees and traffic lights. See [[Park It Anyway - Interactive Street]].
-- New York style blocks: brownstones, a theatre, a corner cafe, a market, a record shop, an elevated train, and a skyline behind it. See [[Park It Anyway - City Look]].
-- Clear day, sunset and night, with city, engine, skid and crash sounds.
+- **Parking runs:** drift into a glowing space, both neighbour cars launch, 45 s clock, streaks, results. See [[Park It Anyway - Parking Loop]].
+- Jumps and levels: a car park you can drive up, two rooftops, a drive-through and four street ramps. See [[Park It Anyway - City Look]].
+- Rooftop lobby, loading screen, GO DRIFT into the garage. Driving back into the garage returns you to the lobby.
+- Smashable street, traffic and people, same for every player. See [[Park It Anyway - Interactive Street]].
+- Day, sunset and night. City sounds only: engine, tyre and hit sounds are off until Cade handles them.
+- UI kit with blank plates, icons and style rules in `UI Kit/README.md`. Use it for every new screen.
 
 ## Not built yet
-- **Parking.** The gap, the fit check and the double launch are the main idea of the game and are not in Studio.
-- Parked cars in the street launch, but do not dent like the test sedan. `SedanController` still handles one target.
-- CARS and EFFECTS shops (display only), garage, saving anything except best scores, phone and gamepad driving.
-- The rest of the city. Past these blocks it is skyline and baseplate.
+- More cars, the CARS and EFFECTS shops (display only), saving anything except best scores.
+- Phone and gamepad driving are not tested.
+- Street cars launch but do not dent like the test sedan.
 
 ## Do next
-The order is in [[Park It Anyway Build Order]]. Steps 1 and 2 are built.
-1. A person drives it and says how the hits feel. Tests so far used scripted input.
-2. Step 3, **One bay**: two cars per side, an empty gap, a clean double, a miss and a graze. This proves the game is fun, so do it before more map.
-
-`One Bay/` has a head start: `Play.html` is a browser prototype comparing two parking controls, and `BayJudge.luau` is the fit check written in Luau. Neither is in Studio. Browser prototyping was stopped in favor of Studio, so treat them as reference.
+1. A person drives it and says how parking and jumps feel. Tests so far used scripted input. Tune in `Config.Parking` and `Config.Air`.
+2. Then cars, cosmetics and shops (Cade's call). Order: [[Park It Anyway Build Order]].
 
 ## Where the code is (Studio)
 | Folder | What |
@@ -74,6 +70,7 @@ To skip the lobby while testing driving, set `StartMode = "DrivingTest"` in `Con
 - Update this page when something big ships.
 
 ## Read more
+- Parking, scoring, jumps: [[Park It Anyway - Parking Loop]]
 - Buildings, train, light, sound: [[Park It Anyway - City Look]]
 - Smashable street: [[Park It Anyway - Interactive Street]]
 - Lobby, tower, sky: [[Park It Anyway - Sky Garden Lobby]]
