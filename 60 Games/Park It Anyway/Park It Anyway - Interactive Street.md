@@ -13,6 +13,8 @@ The streets around the garage are smashable: 103 props, 13 of them parked cars. 
 ![[Street Props/screenshots/row-smash.jpg]]
 ![[Street Props/screenshots/parked-cars.jpg]]
 
+> **Changed later on 2026-12-21 (wider map):** 110 props and 8 traffic cars, all low-triangle models. Lamps and traffic lights now snap at 20 studs/s, trees at 16, planters at 8, and cars move above 4.5. Every first hit scores: 25 light, 50 medium, 100 heavy, 200 cars, and chain hits count. Hit sounds are off. New kinds: fruit stall, box stack. Older numbers and tests below are from the small map.
+
 ## What each thing does
 | Class | Props | Behaviour |
 | --- | --- | --- |

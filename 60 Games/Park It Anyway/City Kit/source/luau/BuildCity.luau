@@ -114,7 +114,7 @@ local function slab(name, x0, z0, x1, z1, top, thick, hex)
 	return p
 end
 local ROAD, WALK, CURB, WHITE, YELLOW = "3F4454", "B4B2AE", "DDD8CE", "EEF1F5", "FFC24A"
-slab("Road", 190, 330, 612, 910, 0.05, 0.05, ROAD)
+slab("Road", 190, 330, 672, 910, 0.05, 0.05, ROAD)
 local function walk(x0, z0, x1, z1, hex) slab("Sidewalk", x0, z0, x1, z1, 0.14, 0.14, hex or WALK) end
 local function curb(x0, z0, x1, z1) slab("Curb", x0, z0, x1, z1, 0.2, 0.2, CURB) end
 walk(60, 240, 740, 329) walk(60, 911, 740, 1000) walk(60, 329, 189, 911)

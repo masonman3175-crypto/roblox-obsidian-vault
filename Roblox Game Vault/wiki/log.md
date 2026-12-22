@@ -248,3 +248,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Speed line and glass (codex)
 - Updated [[Rooftop UI Plan]] and [[2026-12-21]] with the current driving display and blur test.
+
+## [2026-12-21] update | Wider low-triangle city (claude)
+- Updated [[Park It Anyway - City Look]], [[Park It Anyway - Interactive Street]], [[index]] and [[2026-12-21]].
