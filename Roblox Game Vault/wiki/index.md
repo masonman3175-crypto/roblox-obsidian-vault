@@ -27,7 +27,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Map VFX Library]] - map particle effects: burn barrels, sparks, vent steam, leaves, lamp dust, flies, moths, player fog (building)
 
 ## Maps
-- [[Rooftop Lobby Brief]] - developer answers, proposed walkable roof and garage departure flow (planned)
+- [[Rooftop Lobby Brief]] - developer answers, walkable roof (built as [[Park It Anyway - Sky Garden Lobby]]) and planned garage departure flow (building)
 - [[Apex Tower]] - rejected prototype, lobby redesign feedback and deferred city issues (building)
 - [[Park It Anyway City]] - 16-block city, offline drive preview and street prop placement (building)
 - [[Sundae Loop]] - archived island lot (dropped)

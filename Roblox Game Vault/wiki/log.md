@@ -218,3 +218,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Truck interior (codex)
 - Updated [[2026-12-21]] with parts fallback verification and client screenshots.
+
+## [2026-12-21] update | Sky Garden lobby built (claude)
+- Updated [[Rooftop Lobby Brief]], [[2026-12-21]] and [[index]]. Build notes: [[Park It Anyway - Sky Garden Lobby]].

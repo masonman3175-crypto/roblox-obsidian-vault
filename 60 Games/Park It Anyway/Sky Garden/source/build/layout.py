@@ -22,7 +22,6 @@ def make():
         phi = i*15; t = math.radians(phi - 90); put("CrownBay", 52*math.cos(t), 52*math.sin(t), 0, phi, group="Crown")
     E = resample(offset(EDGE, 0, True), 7.0, True)
     for p, ang in E: put("FasciaFan", p.x, p.y, 0, ang, group="Crown")
-    for d in (-15, 0, 15): t = math.radians(90 + d); put("Bracket", 52*math.cos(t), 52*math.sin(t), 0, 180 + d, group="Crown")
     put("Cars", CARS[0], CARS[1], 0, CARS[2], group="Cars"); x, y = along(*CARS, 0, .6); put("DisplayCar", x, y, 13.35, CARS[2] - 24, group="Cars"); put("DisplayRing", x, y, 11.5, CARS[2], group="Cars")
     put("Effects", FX[0], FX[1], 0, FX[2], group="Effects")
     for i, n in enumerate(("SampleSwoosh", "SampleSparkle", "SampleChecker")): x, y = along(*FX, -3.45 + 3.45*i, -1.12); put(n, x, y, 5.8, FX[2], group="Effects")
@@ -41,6 +40,9 @@ def make():
     for s in (-1, 1): pier(s*26.9, 48.4); bed(s*34.4, 46.6, -s*26, "FlowersPink", "FlowersWhite", 0)
     put("PalmPot", 14.6, 33.4, 0, 20, 1.0, "Garden"); put("PalmPot", -14.8, 31.4, 0, 70, 1.0, "Garden")
     put("PalmPot", 34.0, 15.5, 0, 130, 1.1, "Garden")
+    # planter + lantern between spawn and EFFECTS, as in the reference
+    put("PlanterShort", 13.6, 0.2, 0, -27, group="Garden"); put("FlowersPink", 13.6, 0.2, 2.55, -27, group="Garden")
+    put("Pier", 9.2, 2.4, 0, -27, group="Garden"); put("Lantern", 9.2, 2.4, 3.98, -27, group="Garden")
     # side beds, following the parapet
     for x, y, rz, f in ((55, 19, 90, "FlowersPink"), (55, 4.4, 90, "FlowersWhite"), (55, -10.2, 90, "FlowersPink"), (52, -24.5, 68, "FlowersWhite"), (-55, 10.5, 90, "FlowersWhite"), (-55, -7, 90, "FlowersPink"), (-52, -24.5, -68, "FlowersPink"), (-48, 34.5, 52, "FlowersPink"), (48, 34.5, -52, "FlowersWhite")):
         bed(x, y, rz, f, "FlowersWhite" if f == "FlowersPink" else "FlowersPink", 1.2)

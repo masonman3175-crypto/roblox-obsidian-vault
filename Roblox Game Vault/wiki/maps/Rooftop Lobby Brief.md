@@ -1,7 +1,7 @@
 ---
 type: map
 owner: shared
-status: planned
+status: building
 sources:
   - https://create.roblox.com/docs/discovery
   - https://create.roblox.com/docs/production/game-design/onboarding
@@ -9,6 +9,8 @@ sources:
 updated: 2026-12-21
 ---
 # Rooftop Lobby Brief
+
+> Built 2026-12-21 as the Sky Garden. What exists and how to test it: [[Park It Anyway - Sky Garden Lobby]]. The garage departure flow is still only a plan.
 
 Developer questionnaire, 2026-12-21. This supersedes the previous showroom concept in [[Apex Tower]]. **Design only. Lobby only.** Wait for the developer's visual references and layout feedback before changing Studio. The prior screenshots show the rejected build.
 
