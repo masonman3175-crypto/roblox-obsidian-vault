@@ -75,3 +75,14 @@ Slice left and right only, and set `SliceScale` to height / picture height. That
 - **With ChatGPT:** `source/chatgpt-board-prompt.txt` has the prompt for a full design board in this style. It was not used: ChatGPT's image limit was reached on 2026-12-21, so everything here is drawn by `draw.mjs`.
 
 Related: [[START HERE - Park It Anyway]]
+
+## Button sounds
+Made by Cade in FL Studio, in `Sounds/`. Played by `UIKit.PlaySound`; ids and volumes are in `UIKit.Sounds`.
+
+| File | Used for | Asset |
+| --- | --- | --- |
+| Click5 | Hover (mouse only) | `rbxassetid://110237901806270` |
+| Click2 | Press | `rbxassetid://117503277225841` |
+| Click4 | Window opens | `rbxassetid://75715242044218` |
+| Click1 | Window closes | `rbxassetid://108727198804789` |
+| Click3 | Spare | `rbxassetid://98643279696749` |
