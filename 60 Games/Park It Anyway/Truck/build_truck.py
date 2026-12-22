@@ -197,7 +197,7 @@ W = 3.5                  # half width
 WR, WB = 1.5, 4.0        # wheel radius, half wheelbase
 ARCH_R = 1.9
 SPLIT = 2.35             # blue / cream line
-ROOF = 6.9
+ROOF = 7.65
 
 # Shell -----------------------------------------------------------------------------------
 cab_profile = [(-6.45, 0.95), (-6.45, 3.55), (-6.2, 3.85), (-4.55, 3.98), (-3.7, 5.85), (-1.75, 5.98), (-1.75, 0.95)]
@@ -233,7 +233,7 @@ def opening(name, bounds):
     mod.material_mode = "TRANSFER"
     mod.object = tool
 
-opening("Galley", (-3.29, 3.29, -.22, 6.21, 3.53, 6.66))
+opening("Galley", (-3.29, 3.29, -.22, 6.21, 3.53, ROOF-.24))
 opening("Hatch", (-3.81, -3.1, .24, 3.82, 3.91, 5.94))
 for sign in (-1,1):
     center = sign * 1.32
@@ -262,7 +262,7 @@ for row in range(8):
 box("ColdCase","Blue",-3.3,-2.18,.12,4.02,3.54,3.89)
 box("CaseLip","White",-3.31,-2.1,.08,4.06,3.88,3.98)
 box("WallBand","Ice",-3.28,3.28,-.23,-.17,5.91,6.42)
-box("CeilingLight","White",-1.92,1.92,1.3,1.65,6.59,6.67)
+box("CeilingLight","White",-1.92,1.92,1.3,1.65,ROOF-.31,ROOF-.23)
 box("PrepBench","Pink",2.03,3.31,.12,5.96,3.54,4.30)
 box("Worktop","White",1.94,3.3,.08,6.0,4.29,4.4)
 for i in range(4):
@@ -356,9 +356,10 @@ for by in (-0.9, 2.4, 5.4):
     lathe("RoofBar", [(0.0, 0.0, "Pink"), (0.13, 0.0, "Pink"), (0.13, 6.0, "Pink"), (0.0, 6.0, "Pink")], 8,
           axis_matrix((-3.0, by, ROOF + 0.35), (1, 0, 0)))
 
-box("RearDoorSeam", "Dark", -0.05, 0.05, 6.4, 6.47, 2.4, 6.5, 0, 1)
-box("BrakeHousing","Dark",-.89,.89,6.32,6.46,6.33,6.58,.05,1)
-box("BrakeStrip","Red",-.78,.78,6.45,6.50,6.38,6.51,.02,1)
+box("RearDoorSeam", "Dark", -0.05, 0.05, 6.4, 6.47, 2.4, 7.06, 0, 1)
+box("BrakeHousing","Dark",-.91,.91,6.36,6.67,7.03,7.31,.04,1)
+box("RoofLip","White",-3.57,3.57,-1.94,6.45,ROOF-.14,ROOF+.02,.04)
+box("Belt","Pink",-3.52,3.52,-1.84,6.42,2.28,2.4)
 box("PlateFrame","Well",-1.04,1.04,6.90,7.01,1.01,1.77,.045,1)
 box("Plate","SprYellow",-.94,.94,7.0,7.035,1.10,1.68,.015,1)
 for x in (-.78,.78):
@@ -386,14 +387,23 @@ box("SideStep", "White", -3.95, -3.45, -0.9, 0.9, 0.95, 1.15, 0.06, 2)
 wx = -W
 frame("HatchFrame","Glass",(wx-.11,wx+.02,.25,3.81,3.96,5.93),.095,'X')
 box("Counter", "Pink", wx - 0.9, wx + 0.02, -0.05, 4.05, 3.68, 3.92, 0.08, 2)
-stripes = 8
+stripes = 7
 for i in range(stripes):
-    y0 = -0.1 + i * 4.2 / stripes
+    yc = .04 + (i+.5)*.56
     col = "Pink" if i % 2 == 0 else "White"
-    obox("Awning", col, (wx - 0.72, y0 + 2.1 / stripes, 6.15), (1.55, 4.2 / stripes + 0.005, 0.12),
-         Matrix.Rotation(math.radians(24), 3, "Y"), 0.02, 1)
-    lathe("Scallop", [(0.0, -0.05, col), (0.26, -0.05, col), (0.26, 0.05, col), (0.0, 0.05, col)], 14,
-          axis_matrix((wx - 1.42, y0 + 2.1 / stripes, 5.8), (1, 0, 0)))
+    obox("Awning", col, (wx - .7, yc, 6.55), (1.6, .56, .12),
+         Matrix.Rotation(math.radians(-24), 3, "Y"), 0.02, 1)
+    # One closed D-shaped panel per stripe.
+    bm = bmesh.new()
+    outline = [(yc-.28,6.25),(yc+.28,6.25)]
+    for k in range(13):
+        angle = math.pi*k/12
+        outline.append((yc+.28*math.cos(angle),5.76-.28*math.sin(angle)))
+    face = bm.faces.new([bm.verts.new((wx-1.47,y,z)) for y,z in outline])
+    res = bmesh.ops.extrude_face_region(bm,geom=[face])
+    bmesh.ops.translate(bm,vec=(.135,0,0),verts=[v for v in res["geom"] if isinstance(v,bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    new_obj("Valance",bm,col)
 for i, sc in enumerate(("ScoopCream", "ScoopPink")):
     y = 1.3 + i * 0.75
     lathe("Stand",[(0,0,"White"),(.17,0,"White"),(.135,.17,"Ice"),(.07,.17,"Ice")],
@@ -417,20 +427,14 @@ for s in (-1, 1):
         obox("Sprinkle", spr[i % 5], (s * (W + 0.04), y, 2.72+.53*(i//3)), (0.1, 0.43, 0.14),
              Matrix.Rotation(rnd.uniform(-1.0, 1.0), 3, "X"), 0.04, 1)
 
-# Megaphone (front-left of roof)
-box("MegaMount", "Dark", -2.45, -2.15, -1.35, -1.05, ROOF - 0.05, ROOF + 0.55, 0.05, 1)
-lathe("Megaphone", [(0.0, 0.0, "Pink"), (0.3, 0.0, "Pink"), (0.3, 0.7, "Pink"), (0.36, 0.75, "Pink"),
-                    (0.68, 1.35, "Pink"), (0.6, 1.38, "Dark"), (0.0, 1.2, "Dark")], 18,
-      axis_matrix((-2.3, -1.0, ROOF + 0.85), (0, -1, 0)))
-
 # Giant roof cone + scoops ----------------------------------------------------------------
-mouth = Vector((.04, 1.41, ROOF + 1.94))
-cone_dir = Vector((1.0, -.18, .19)).normalized()
+mouth = Vector((.22, 1.58, ROOF + 2.19))
+cone_dir = Vector((1.0, -.56, .23)).normalized()
 cone_frame = axis_matrix(mouth,cone_dir)
 # Revolve a single terraced profile. Each wafer has a rim, a vertical
 # shoulder and a real step down to the next tier, with no coincident disks.
 prof = [(0,0,"Wafer")]
-for i,r in enumerate((1.52,1.30,1.09,.88,.67,.46,.255)):
+for i,r in enumerate((1.68,1.44,1.21,.98,.75,.52,.285)):
     along = i*.55
     color = "Wafer" if i%2==0 else "Cone"
     prof += [(r-.045,along,color),(r,along+.05,color),(r-.045,along+.5,"Toast"),
@@ -441,9 +445,9 @@ box("ConeMount","Pink",-1.34,1.12,.34,2.34,ROOF-.04,ROOF+.56,.06)
 box("Cradle","Berry",-.68,.63,.71,2.15,ROOF+.53,ROOF+.79,.04)
 # Work in the cone's own coordinates. Only the caps inside the first
 # wafer can overlap the cone. Keep all sprinkles behind the mouth.
-for off,r,col in [((-.69,-.53,-.27),.91,"ScoopCream"),
-                  ((-.68,.57,-.18),.90,"White"),
-                  ((-.65,.00,.69),.86,"ScoopPink")]:
+for off,r,col in [((-.98,-.71,-.33),1.16,"ScoopCream"),
+                  ((-.98,.73,-.26),1.16,"White"),
+                  ((-.98,.00,.78),1.16,"ScoopPink")]:
     along,u,v=off
     assert along+r<.5 and math.hypot(u,v)+math.sqrt(r*r-along*along)<1.46
     c=cone_frame @ Vector(off)
@@ -537,6 +541,13 @@ def export_json(o):
 
 
 data = {"Body": export_json(body), "Wheel": export_json(wheel)}
+# VehicleAnimationController rotates the mesh by pi. Counter its lateral
+# flip so the service window registers with the runtime glass on the left.
+for field in ("verts","normals"):
+    for v in data["Body"][field]:
+        v[0] = -v[0]
+for f in data["Body"]["faces"]:
+    f[1],f[2],f[4],f[5] = f[2],f[1],f[5],f[4]
 with open(os.path.join(OUT, "truck_mesh.json"), "w") as f:
     json.dump(data, f, separators=(",", ":"))
 print("TRIS body", len(data["Body"]["faces"]), "wheel", len(data["Wheel"]["faces"]),
