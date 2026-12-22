@@ -13,7 +13,10 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
 
 COLORS = {
-    "Cream": (255, 236, 200), "Blue": (140, 200, 240), "Pink": (242, 110, 150),
+    "Cream": (255, 251, 241), "Blue": (103, 201, 255), "Pink": (255, 89, 166),
+    "Ice": (146, 255, 234), "Lemon": (255, 223, 87), "Tile": (87, 143, 169),
+    "Wafer": (255, 194, 102), "Toast": (209, 127, 49), "Berry": (241, 57, 141),
+    "Rubber": (24, 23, 37), "Ridge": (57, 55, 69),
     "PinkLight": (250, 175, 200), "White": (250, 250, 250), "Glass": (40, 60, 95),
     "Tire": (38, 38, 44), "Dark": (55, 55, 65), "Well": (45, 40, 50),
     "Headlight": (255, 240, 170), "Orange": (255, 150, 40), "Red": (255, 60, 50),
@@ -69,7 +72,7 @@ def box(name, color, x0, x1, y0, y1, z0, z1, bev=0.0, segs=3, group=BODY, matrix
         bmesh.ops.transform(bm, matrix=matrix, verts=bm.verts)
     o = new_obj(name, bm, color, group)
     if bev > 0:
-        bevel(o, min(bev, sx / 2.05, sy / 2.05, sz / 2.05), segs)
+        bevel(o, min(bev, .075, sx / 2.05, sy / 2.05, sz / 2.05), min(segs, 1))
     return o
 
 
@@ -129,7 +132,7 @@ def axis_matrix(origin, direction):
 
 def sphere(name, color, center, radius, squash=1.0, group=BODY):
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=18, v_segments=11, radius=radius)
+    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=radius)
     bmesh.ops.scale(bm, vec=(1, 1, squash), verts=bm.verts)
     bmesh.ops.translate(bm, vec=center, verts=bm.verts)
     return new_obj(name, bm, color, group)
@@ -163,7 +166,7 @@ def fender(side, cy):
     section = [(3.04,2.10,0), (3.52,2.10,0), (3.59,2.135,1),
                (3.77,2.12,1), (3.91,2.035,1), (3.96,1.91,1),
                (3.91,1.83,0), (3.76,1.81,0), (3.04,1.83,0)]
-    ring, segs = len(section), 24
+    ring, segs = len(section), 16
     for i in range(segs + 1):
         a = math.radians(-10 + 200 * i / segs)
         rings.append([bm.verts.new((side*x, cy + math.cos(a)*r, WR + math.sin(a)*r))
@@ -199,14 +202,14 @@ ROOF = 6.9
 # Shell -----------------------------------------------------------------------------------
 cab_profile = [(-6.45, 0.95), (-6.45, 3.55), (-6.2, 3.85), (-4.55, 3.98), (-3.7, 5.85), (-1.75, 5.98), (-1.75, 0.95)]
 cab = prism_x("Cab", cab_profile, -3.45, 3.45, SPLIT)
-bevel(cab, 0.32, 3, 30)
+bevel(cab, 0.065, 1, 30)
 bm = bmesh.new()
 bmesh.ops.create_cube(bm, size=1)
 bmesh.ops.scale(bm, vec=(2 * W, 8.3, ROOF - 0.95), verts=bm.verts)
 bmesh.ops.translate(bm, vec=(0, 2.25, (ROOF + 0.95) / 2), verts=bm.verts)
 split_faces(bm, SPLIT)
 rear = new_obj("RearBox", bm, ["Blue", "Cream"])
-bevel(rear, 0.4, 3, 30)
+bevel(rear, 0.075, 1, 30)
 
 # Wheel arches: boolean cut; the well walls take the dark cutter material.
 for shell in (cab, rear):
@@ -219,6 +222,87 @@ for wy in (WB, -WB):
         mod.solver = "EXACT"
         mod.object = c
         mod.material_mode = "TRANSFER"
+
+# A single hollow galley above the wheel housings. Opaque EditableMesh
+# colors cannot simulate transparency, so all three apertures are real.
+def opening(name, bounds):
+    tool = box(name, "Tile", *bounds, group=CUTTERS)
+    mod = rear.modifiers.new(name, "BOOLEAN")
+    mod.operation = "DIFFERENCE"
+    mod.solver = "EXACT"
+    mod.material_mode = "TRANSFER"
+    mod.object = tool
+
+opening("Galley", (-3.29, 3.29, -.22, 6.21, 3.53, 6.66))
+opening("Hatch", (-3.81, -3.1, .24, 3.82, 3.91, 5.94))
+for sign in (-1,1):
+    center = sign * 1.32
+    opening("RearGlass", (center-.95,center+.95,6.05,6.72,4.47,6.18))
+
+def frame(name, color, bounds, thickness, axis):
+    # Trim on the outer wall only, with clear space through the middle.
+    x0,x1,y0,y1,z0,z1 = bounds
+    t = thickness
+    for z in (z0-t,z1):
+        box(name,color,x0-(axis=='Y')*t,x1+(axis=='Y')*t,
+            y0-(axis=='X')*t,y1+(axis=='X')*t,z,z+t)
+    if axis=='Y':
+        for x in (x0-t,x1):
+            box(name,color,x,x+t,y0,y1,z0,z1)
+    else:
+        for y in (y0-t,y1):
+            box(name,color,x0,x1,y,y+t,z0,z1)
+
+# Checker floor, under-counter freezer, cold case and flavors. Keep the aisle open.
+for row in range(8):
+    for col in range(8):
+        if (row+col)%2==0:
+            x, y = -3.28+col*.82, -.205+row*.8
+            box("FloorTile","Ice",x,x+.818,y,y+.798,3.52,3.55)
+box("ColdCase","Blue",-3.3,-2.18,.12,4.02,3.54,3.89)
+box("CaseLip","White",-3.31,-2.1,.08,4.06,3.88,3.98)
+box("WallBand","Ice",-3.28,3.28,-.23,-.17,5.91,6.42)
+box("CeilingLight","White",-1.92,1.92,1.3,1.65,6.59,6.67)
+box("PrepBench","Pink",2.03,3.31,.12,5.96,3.54,4.30)
+box("Worktop","White",1.94,3.3,.08,6.0,4.29,4.4)
+for i in range(4):
+    y=.22+i*1.4
+    box("Drawer","PinkLight",1.98,2.04,y,y+1.26,3.66,4.21)
+    box("Pull","Dark",1.92,2.0,y+.4,y+.86,4.01,4.09)
+for z in (4.42,5.39):
+    box("Shelf","Cream",2.24,3.32,.18,4.32,z,z+.085)
+    for i,color in enumerate(("Pink","Lemon","Ice","SprPurple","Blue")):
+        y=.67+.76*i
+        lathe("Tub",[(0,0,color),(.25,0,color),(.305,.51,"White"),(.32,.51,"White"),
+                    (.32,.6,"White"),(0,.6,"White")],10,axis_matrix((2.71,y,z+.085),(0,0,1)))
+        box("TubLabel","White",2.415,2.49,y-.125,y+.125,z+.26,z+.44)
+
+# A two-flavor soft serve dispenser, visible through the rear doors.
+machine_start = len(BODY)
+box("Machine","White",-.98,.98,-.23,.83,3.54,6.24,.06)
+box("Recess","Glass",-.87,.87,.82,.87,4.04,5.54)
+box("Tray","Pink",-.92,.92,.78,1.42,4.02,4.13)
+for s,color in ((-1,"Pink"),(1,"Blue")):
+    x=s*.41
+    box("Flavor",color,x-.38,x+.38,.8,.91,5.65,6.08)
+    box("Tap","White",x-.17,x+.17,.85,1.21,5.06,5.5)
+    box("Nozzle","Well",x-.09,x+.09,.98,1.16,4.9,5.08)
+    box("Lever",color,x-.08,x+.08,1.18,1.27,5.26,5.67)
+for part in BODY[machine_start:]:
+    part.location.x -= 1.07
+for s,color in ((-1,"Pink"),(1,"Blue")):
+    # Tall syrup bottles at the back of the worktop.
+    lathe("Syrup",[(0,0,color),(.19,0,color),(.19,.48,"Cream"),(.105,.58,"Dark"),
+                   (.1,.74,"Dark"),(0,.74,"Dark")],10,axis_matrix((2.51,5.12+s*.3,4.4),(0,0,1)))
+
+# Narrow rear work surface with nesting striped cups, visible from the chase camera.
+box("CornerUnit","Blue",.67,2.04,4.63,5.91,3.54,4.31)
+box("CornerTop","White",.62,1.95,4.58,5.96,4.3,4.4)
+for x,count,color in ((.99,4,"Pink"),(1.59,2,"Lemon")):
+    for i in range(count):
+        lathe("Cup",[(0,0,"White"),(.16,0,color),(.216,.27,"White"),
+                     (.22,.34,"White"),(.198,.34,"Tile"),(.17,.24,"Tile"),(0,.24,"Tile")],
+              12,axis_matrix((x,5.32,4.40+i*.145),(0,0,1)))
 
 # Recessed wheel housings hide the opposite tire and the underside of the cab.
 for wy in (-WB, WB):
@@ -251,9 +335,7 @@ for s in (-1, 1):
     box("TailLight", "Red", s * 2.9 - 0.3, s * 2.9 + 0.3, 6.38, 6.5, 3.1, 3.95, 0.08, 2)
     box("TailIndicator", "Orange", s * 2.9 - 0.3, s * 2.9 + 0.3, 6.38, 6.5, 2.55, 3.0, 0.06, 2)
     x = s*1.32
-    box("Gasket", "Well", x-.93,x+.93,6.35,6.48,4.64,6.19,.06,2)
-    box("RearWindow", "Glass", x-.85,x+.85,6.46,6.52,4.72,6.11,.025,1)
-    box("Reflection", "SprBlue", x-.76,x+.76,6.512,6.535,5.89,6.00,.01,1)
+    frame("Gasket","Glass",(x-.94,x+.94,6.38,6.49,4.48,6.17),.095,'Y')
     box("LightBezel", "Dark", s*2.9-.36,s*2.9+.36,6.32,6.435,2.46,4.04,.05,2)
     box("Reverse", "White", s*2.9-.21,s*2.9+.21,6.49,6.525,3.22,3.34)
     for height in (4.24,5.98):
@@ -302,8 +384,7 @@ box("SideStep", "White", -3.95, -3.45, -0.9, 0.9, 0.95, 1.15, 0.06, 2)
 
 # Serving window (left / -X side) ----------------------------------------------------------
 wx = -W
-box("WindowFrame", "White", wx - 0.08, wx + 0.02, 0.05, 3.95, 3.75, 6.15, 0.05, 2)
-box("ServingWindow", "Glass", wx - 0.12, wx - 0.04, 0.3, 3.7, 4.0, 5.9, 0.03, 1)
+frame("HatchFrame","Glass",(wx-.11,wx+.02,.25,3.81,3.96,5.93),.095,'X')
 box("Counter", "Pink", wx - 0.9, wx + 0.02, -0.05, 4.05, 3.68, 3.92, 0.08, 2)
 stripes = 8
 for i in range(stripes):
@@ -315,6 +396,8 @@ for i in range(stripes):
           axis_matrix((wx - 1.42, y0 + 2.1 / stripes, 5.8), (1, 0, 0)))
 for i, sc in enumerate(("ScoopCream", "ScoopPink")):
     y = 1.3 + i * 0.75
+    lathe("Stand",[(0,0,"White"),(.17,0,"White"),(.135,.17,"Ice"),(.07,.17,"Ice")],
+          12,axis_matrix((wx-.42,y,3.915),(0,0,1)))
     lathe("MiniCone", [(0.0, 0.0, "Cone"), (0.24, 0.55, "Cone"), (0.0, 0.56, "Cone")], 10,
           axis_matrix((wx - 0.42, y, 3.92), (0, 0, 1)))
     sphere("MiniScoop", sc, (wx - 0.42, y, 4.62), 0.3)
@@ -341,27 +424,38 @@ lathe("Megaphone", [(0.0, 0.0, "Pink"), (0.3, 0.0, "Pink"), (0.3, 0.7, "Pink"), 
       axis_matrix((-2.3, -1.0, ROOF + 0.85), (0, -1, 0)))
 
 # Giant roof cone + scoops ----------------------------------------------------------------
-CS = 0.72  # cone scale relative to the first pass (which towered over the truck)
-mouth = Vector((-0.2, 0.9, ROOF + 1.45))
-cone_dir = Vector((1.0, -0.3, 0.3)).normalized()
-bands = 10
-prof = [(0.0, 0.0, "Cone"), (1.95 * CS, 0.05, "ConeDark")]
-for i in range(bands + 1):
-    t = i / bands
-    prof.append(((1.9 * (1 - t) + 0.15 * t) * CS, (0.2 + t * 6.0) * CS, "Cone" if i % 2 == 0 else "ConeDark"))
-prof.append((0.0, 6.35 * CS, "ConeDark"))
-lathe("Cone", prof, 22, axis_matrix(mouth, cone_dir))
-box("ConeMount", "Pink", -1.3, 1.1, -0.4, 2.2, ROOF - 0.05, ROOF + 0.5, 0.18, 2)
-scoops = [((-0.6, 0.5, 0.1), 1.7, "ScoopCream"), ((0.9, 0.1, 0.5), 1.5, "ScoopPink"),
-          ((0.2, 0.9, 1.4), 1.3, "ScoopPinkLight"), ((-1.2, -0.4, 1.0), 1.2, "ScoopCream")]
-for off, r, col in scoops:
-    r *= CS
-    c = mouth + Vector(off) * CS
-    sphere("Scoop", col, c, r, 0.92)
-    for k in range(6):
-        dvec = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(0.15, 1))).normalized()
-        rot = dvec.to_track_quat("Z", "Y").to_matrix() @ Matrix.Rotation(rnd.uniform(0, 3), 3, "Z")
-        obox("ScoopSprinkle", spr[k % 5], c + dvec * r * 0.95, (0.12, 0.42, 0.12), rot, 0.05, 1)
+mouth = Vector((.04, 1.41, ROOF + 1.94))
+cone_dir = Vector((1.0, -.18, .19)).normalized()
+cone_frame = axis_matrix(mouth,cone_dir)
+# Revolve a single terraced profile. Each wafer has a rim, a vertical
+# shoulder and a real step down to the next tier, with no coincident disks.
+prof = [(0,0,"Wafer")]
+for i,r in enumerate((1.52,1.30,1.09,.88,.67,.46,.255)):
+    along = i*.55
+    color = "Wafer" if i%2==0 else "Cone"
+    prof += [(r-.045,along,color),(r,along+.05,color),(r-.045,along+.5,"Toast"),
+             (r-.09,along+.55,"Toast")]
+prof.append((0,3.85,"Toast"))
+lathe("StackedWafer",prof,20,cone_frame)
+box("ConeMount","Pink",-1.34,1.12,.34,2.34,ROOF-.04,ROOF+.56,.06)
+box("Cradle","Berry",-.68,.63,.71,2.15,ROOF+.53,ROOF+.79,.04)
+# Work in the cone's own coordinates. Only the caps inside the first
+# wafer can overlap the cone. Keep all sprinkles behind the mouth.
+for off,r,col in [((-.69,-.53,-.27),.91,"ScoopCream"),
+                  ((-.68,.57,-.18),.90,"White"),
+                  ((-.65,.00,.69),.86,"ScoopPink")]:
+    along,u,v=off
+    assert along+r<.5 and math.hypot(u,v)+math.sqrt(r*r-along*along)<1.46
+    c=cone_frame @ Vector(off)
+    sphere("Scoop",col,c,r)
+    for k in range(5):
+        phi=k*2.4+u
+        normal=Vector((-.45,math.cos(phi),math.sin(phi))).normalized()
+        if normal.y*u+normal.z*v < -.12:
+            continue
+        dvec=cone_frame.to_3x3() @ normal
+        rot=dvec.to_track_quat("Z","Y").to_matrix() @ Matrix.Rotation(phi,3,"Z")
+        obox("ScoopSprinkle",spr[k%5],c+dvec*r*.98,(.10,.32,.10),rot,.03,1)
 
 # Wheel (one object, axle along X, outer face +X, centred at origin) -----------------------
 tire_prof = [(0.98, -0.66, "Tire"), (1.25, -0.66, "Tire"), (1.42, -0.6, "Tire"), (1.5, -0.42, "Tire"),
@@ -371,10 +465,19 @@ rim_prof = [(0.0, 0.7, "Dark"), (0.24, 0.7, "Dark"), (0.26, 0.66, "White"), (0.6
             (0.66, 0.6, "Pink"), (0.98, 0.56, "Pink"), (1.0, 0.5, "Pink"), (1.0, -0.5, "Pink"),
             (0.98, -0.56, "Pink"), (0.0, -0.58, "Pink")]
 lathe("Rim", rim_prof, 24, Matrix.Identity(4), group=WHEEL)
-for k in range(5):
-    a = 2 * math.pi * k / 5
-    obox("Lug", "White", (0.68, math.cos(a) * 0.43, math.sin(a) * 0.43), (0.12, 0.16, 0.16),
-         Matrix.Identity(3), 0.04, 1, group=WHEEL)
+lathe("Whitewall",[(.93,.53,"White"),(.94,.674,"White"),(1.069,.674,"Tire"),(1.08,.60,"Tire")],
+      32, Matrix.Identity(4), group=WHEEL)
+lathe("SideBead",[(1.16,.65,"Ridge"),(1.17,.675,"Ridge"),(1.20,.675,"Ridge"),(1.21,.65,"Ridge")],
+      32, Matrix.Identity(4), group=WHEEL)
+for k in range(6):
+    a = 2 * math.pi * k / 6
+    for name,color,x,r,sz in (("Vent","Berry",.62,.79,(.09,.14,.32)),
+                              ("Lug","White",.65,.43,(.10,.14,.15))):
+        obox(name,color,(x,math.cos(a)*r,math.sin(a)*r),sz,Matrix.Rotation(a,3,"X"),group=WHEEL)
+for k in range(24):
+    a = 2 * math.pi * k / 24
+    obox("Tread","Rubber",(0,math.cos(a)*1.483,math.sin(a)*1.483),(.84,.028,.085),
+         Matrix.Rotation(a,3,"X") @ Matrix.Rotation(.17,3,"Y"),group=WHEEL)
 
 # Bake: evaluate modifiers, merge per group, export ------------------------------------------
 dg = bpy.context.evaluated_depsgraph_get()

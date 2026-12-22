@@ -215,3 +215,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Ice cream truck (codex)
 - Added [[2026-12-21]] and updated [[index]] with the truck art pass.
+
+## [2026-12-21] update | Truck interior (codex)
+- Updated [[2026-12-21]] with parts fallback verification and client screenshots.
