@@ -110,3 +110,14 @@ The models are built by the Blender scripts in `City Kit/source/build`. `CityKit
 - Haze is stronger in `SkyProfiles` so the edge of the map fades out.
 - Solid walls for the towers: `City.Colliders.Big` parts named Tower, and the last lines of `StreetWalls`. **Added by hand: running `BuildCity` again would lose this whole pass.**
 - Backup: `ServerStorage.Backups["BeforeMapPass_2026-12-22"]`, old skyline in `BeforeVibePass_2026-12-22`.
+
+## Street plan 3 (2026-12-22, replaces the downtown pass above)
+![[60 Games/Park It Anyway/City Kit/Street plan 3.png]]
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Plan 3 from the lobby.jpg]]
+- Cade rejected the downtown pass: no skyscrapers in the middle, no needle, no water, no food stands or murals. All removed. He wants straight New York streets, chill brownstone blocks and alleys, skyscrapers only in the background.
+- **Phase 1, roads: built.** City is x -713 to 933, z 27 to 1213. 36 blocks, 12 alleys, one diagonal avenue, a hill with the big wheel, a raised road at x -260, train line right across, fence at the edge.
+- **Phase 2, next:** brownstones from `ServerStorage.CityKit` (Nyc* and Row* models, `NycFlatiron` for the pointy corners), apartments on the mall and the car park. Most blocks are empty until then.
+- **Phase 3:** traffic, people, parking spaces and props on the new streets. Today they are only on the old ones.
+- Build scripts in `ServerStorage.CityKitLite`: `Streets3` (ground and paint, also `Blocks()` and `InRoad()` for placing things) and `Levels3` (hill, raised road, rail, fence, skyline). **Do not run the old `BuildCity` or `BuildProps`: they bring the old map back.**
+- Streaming radius is 1500 and the skyline always loads, so the lobby sees the whole city. Not tested on a phone.
+- Backups: `ServerStorage.Backups`, `BeforeRemap_2026-12-22` and `BeforePlan3_2026-12-22`.
