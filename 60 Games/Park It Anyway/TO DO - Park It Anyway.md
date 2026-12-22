@@ -1,15 +1,15 @@
 # To do | Park It Anyway
 
-Cade's list, 2026-12-22, given after place version 128. Tick things off here. Rule from earlier rounds: **a few at a time, look at the work before reporting.** Order below is Claude's suggestion, Cade has not picked one yet.
+Cade's list, 2026-12-22, given after place version 128. Tick things off here. Rule from earlier rounds: **a few at a time, look at the work before reporting.** **UI is first (Cade, 2026-12-22). Do not start before he is back and says go.** The order after that is Claude's suggestion.
 
-## 1. Clean up
-- [ ] **Clipping:** the garage, the stands, and a good number of spots in the city, also round the Ferris wheel. Find them with a script that looks for walls on the same line and pieces poking through each other, then look at each one. Cade can send screenshots of any he sees.
-- [ ] **Settings:** too many. Only Music and Sound effects.
-- [ ] **Way back to the lobby:** when you drive around with no round running, show a waypoint to the garage.
-
-## 2. UI
+## 1. UI (first priority)
 - [ ] **Take out the AI look:** the hanging disco ball, star, ice cream, smoke and flower pictures round the menus, and the other generated images. He meant small moving things like particles or snow, not pictures.
 - [ ] **Goals menu:** make a real one (the button is already in the lobby).
+- [ ] **Settings:** too many. Only Music and Sound effects.
+
+## 2. Clean up
+- [ ] **Clipping:** the garage, the stands, and a good number of spots in the city, also round the Ferris wheel. Find them with a script that looks for walls on the same line and pieces poking through each other, then look at each one. Cade can send screenshots of any he sees.
+- [ ] **Way back to the lobby:** when you drive around with no round running, show a waypoint to the garage.
 
 ## 3. Parking
 - [ ] **Much more satisfying park:** a better animation, maybe something happens in the car with the ice cream.
@@ -23,6 +23,9 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 ## 5. Sound
 - [ ] **New music:** he hates the current track.
 - [ ] **Sound effects that make smashing feel good.** The last ones were harsh and annoying. Claude collects a few choices per sound, Cade listens and picks. Claude cannot hear them. Hit sounds stay off until he has picked.
+
+## 6. Multiplayer
+- [ ] **A reason to say "yo, join me in this game".** Right now there is none. Cade's ideas: events, random destruction, running into another player's car makes it explode or something like that. Pick the ideas with him before building.
 
 ## Still open from version 128
 - [ ] Cade's verdict on: amount of traffic, lag, the awkward corner, prices and payouts.
