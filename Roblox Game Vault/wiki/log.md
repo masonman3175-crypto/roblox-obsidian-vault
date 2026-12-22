@@ -212,3 +212,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] query | Rooftop lobby direction (codex)
 - Added [[Rooftop Lobby Brief]] and linked it from [[Apex Tower]] and [[index]]. Separated confirmed preferences from proposals and deferred features.
+
+## [2026-12-21] update | Ice cream truck (codex)
+- Added [[2026-12-21]] and updated [[index]] with the truck art pass.

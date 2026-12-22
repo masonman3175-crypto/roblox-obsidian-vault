@@ -92,6 +92,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - `raw/2026-10-16-youtube-fps-reference.md` - YouTube FPS gameplay link for weapon feel (added by partner)
 
 ## Devlog
+- [[2026-12-21]] - Park It Anyway ice cream truck mesh polish (building)
 - [[2026-10-17]] - co-op zombie lobby/queues, one team/shared spawn, effects-only audio, crouch and compact-map fixes (shipped)
 - [[2026-10-16]] - vault turned into an LLM wiki, refs ingested, map passes 1-4, graffiti, lighting + night variant
 
