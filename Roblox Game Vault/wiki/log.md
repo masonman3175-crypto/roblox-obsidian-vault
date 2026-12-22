@@ -254,3 +254,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Parking loop, levels and UI kit (claude)
 - New [[Park It Anyway - Parking Loop]]. Updated [[START HERE - Park It Anyway]], [[Park It Anyway - City Look]], [[index]] and [[2026-12-21]].
+
+## [2026-12-21] update | Feel pass, coins and a bigger map (claude)
+- Updated [[Park It Anyway - Parking Loop]], [[Park It Anyway - City Look]], [[START HERE - Park It Anyway]], [[index]] and [[2026-12-21]].

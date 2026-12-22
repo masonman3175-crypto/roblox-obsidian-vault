@@ -11,17 +11,20 @@ updated: 2026-12-21
 The main game. Part of [[START HERE - Park It Anyway]]. Map: [[Park It Anyway - City Look]]. Wrecks: [[Park It Anyway - Interactive Street]].
 
 ![[City Kit/screenshots/loop-clean-park.jpg]]
-![[City Kit/screenshots/levels-roof-jump.jpg]]
+![[City Kit/screenshots/run-results.jpg]]
+![[City Kit/screenshots/night-drift.jpg]]
 
 ## How it plays
-1. Three spaces glow at a time: blue (street), yellow (car park), pink (rooftops). At least one is always blue. HUD arrows point to them.
-2. Hold Space to drift near one. The truck gets pulled in and a see-through truck shows where you will land.
-3. Let go, or brake to a stop. The truck snaps in and both neighbour cars launch. Hit the gas for a boost out.
-4. PERFECT, CLEAN or SLOPPY. Clean parks build a streak that multiplies points. SLOPPY resets it.
-5. The first park starts a 45 s clock. Each park adds time, a bit less every time, up to 60 s left. Jumps and smashes add points.
-6. At zero you get a results card and keep driving. The next park starts a new run. Driving into the garage ends the run and takes you to the lobby.
+1. Three spaces glow at a time: blue (street), yellow (mall, car park, park, pier), pink (rooftops). At least one is always blue. HUD pins point to them. If one is up on a level, the pin says "Ramp" and points at the foot of the ramp.
+2. Hold Space to drift. Sparks go blue, orange, pink the longer you slide. Let go away from a space and the charge becomes a speed boost.
+3. Drift near a glowing space and the truck is pulled in. A see-through truck shows where you will land.
+4. Let go, or brake to a stop. The truck keeps its speed and slides home in about half a second. No snap.
+5. Then the blast: a hop, a ring and everything nearby flies. A charged drift makes the ring up to three times wider.
+6. PERFECT, CLEAN or SLOPPY. The pink ticket is your points multiplier, x2 to x5. SLOPPY resets it.
+7. The first park starts a 32 s clock. Each park adds 11, 8 or 5 s (more for yellow and pink), a bit less every time, up to 45 s left.
+8. At zero you get a results card and keep driving. Driving into the garage ends the run.
 
-You are not meant to thread the gap by hand. The pull does the last bit.
+**Coins:** 25, 15 or 8 a park, more for yellow, pink and charged parks, plus a bit for the run score. They buy three smoke flavours: Mint 300, Sherbet 900, Grape 2,500. Coins are never sold for Robux. Smashing things now gives few points and no coins.
 
 ## Where it is
 | Where | What |
@@ -30,26 +33,30 @@ You are not meant to thread the gap by hand. The pull does the last bit.
 | `Config.Air` | Gravity and steering in the air |
 | `Services.ParkingService` | Opens spaces, judges parks, runs the clock. The client only sends a space ID. |
 | `Joyride.ParkJudge` | Grade maths, with `SelfTest` |
-| `Controllers.ParkingController` | Glow, ghost truck, pull, snap |
+| `Controllers.ParkingController` | Glow, ghost truck, drift charge, pull, slide home, blast |
+| `Config.DriftCharge`, `Config.Launch` | Spark levels and boost, launch ramp pull |
+| `Services.WalletService` | Coins. Player attribute `Coins`, saved on live servers only |
 | `Controllers.RunHud` | Score, clock, streak, badge, arrows, results. Art: `UI Kit/` |
-| `Workspace.ParkingBays` | 20 spaces. Bay n has neighbour cars 2n-1 and 2n. |
+| `Workspace.ParkingBays` | 30 spaces. Bay n has neighbour cars 2n-1 and 2n. `Via` is the foot of the ramp for raised ones. |
 | `VehicleService.Landed` | Fires after a jump: airtime, distance, height |
 
 Anything the truck can drive on above the street needs the `DriveSurface` tag.
 
-## Tested (2026-12-21)
-- A scripted driver on the finished map: 5 parks, x4 streak, time ran out, results card, 5,585 points. Three of those spaces took one try, the others took two or three.
-- Garage return in the middle of a run: lobby after 2.5 s, run ended.
-- Roof jump at 93 speed: landed on the market roof.
-- Two real clients: both saw the same jump and wrecks, score only for the driver. Two trucks racing for one space: only one counted, 3 of 3.
-- 108 s of driving: 60 fps, slowest frame 54 ms, load 5.1 s.
+Launch ramps are drive surfaces with `BoostTop` (speed) and `BoostKick` (upward throw at the lip).
+
+## Tested (2026-12-21, scripted driver)
+- All five launch ramps from a normal run-up: mall to park, park to market roof to plaza, car park to market roof, arcade to plaza, pier.
+- Parks: the truck eased from 9 studs out to dead centre in about 0.5 s with no jump in position.
+- 18 parked cars rammed at 14, 45 and 95 speed: none driven through. Deepest overlap was 5 studs for a moment at 95.
+- Coins: too poor, junk request, buy and double buy all behave.
+- Two real clients agreed on cars, jumps, the park and the coins.
+- Garage return still takes 2 s. New map: 60 fps, 1% of frames slower than 18.8 ms, slowest 45 ms, load 4.7 s.
 
 ## Not verified
-- How it feels to a person, phones, gamepad, low-end devices.
+- How it feels to a person, phones, gamepad, low-end devices. The map draws about three times as many triangles as before.
+- Coin saving on a live server. Studio never touches the real store.
 - The client moves its own truck, so a cheater could fake air time. Points for it are capped.
-- A car thrown upward under a car park deck can pass through the deck.
-- The server still sometimes takes back a guessed hit (1 of 7).
-- Bay 21 was removed. Walls on three sides, so it could not be reached.
+- The server still sometimes takes back a guessed hit.
 
 ## Rollback
-`ServerStorage.Backups["BeforeParkingLoop_2026-12-21"]`. The scripts inside are switched off, so turn them back on after restoring.
+This pass: `ServerStorage.Backups["BeforeFeelPass_2026-12-21"]`. Before the parking game: `ServerStorage.Backups["BeforeParkingLoop_2026-12-21"]`. The scripts inside are switched off, so turn them back on after restoring.

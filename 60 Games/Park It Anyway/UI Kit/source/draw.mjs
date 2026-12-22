@@ -82,6 +82,12 @@ const I = {
     return icon(s, `<g fill="${C.white}">${s}</g><path d="M84 176 L212 128 Q212 134 206 138 L98 216 Q84 224 84 208Z" fill="${C.shade}"/>`) },
   Arrow: () => { const s = `<path d="M128 34 L222 192 Q228 208 210 206 L128 172 L46 206 Q28 208 34 192 Z"/>`
     return icon(s, `<g fill="#fff">${s}</g><path d="M128 34 L222 192 Q228 208 210 206 L128 172 Z" fill="#CBD3E2"/>`) },
+  Coin: () => { const s = '<circle cx="128" cy="128" r="96"/>'
+    return icon(s, `<circle cx="128" cy="128" r="96" fill="${C.yellowLip}"/><circle cx="128" cy="121" r="90" fill="${C.yellow}"/><circle cx="128" cy="121" r="68" fill="none" stroke="${C.yellowLip}" stroke-width="9"/><path d="M114 158 V88 H138 A22 22 0 0 1 138 132 H120" fill="none" stroke="${C.yellowLip}" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 98 Q70 64 102 50" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/>`) },
+  Shop: () => { const s = `<circle cx="84" cy="150" r="52"/><circle cx="168" cy="152" r="56"/><circle cx="124" cy="96" r="60"/><circle cx="206" cy="82" r="22"/>`
+    return icon(s, `<g fill="${C.pink}">${s}</g><path d="M34 166 a52 52 0 0 0 86 22 a56 56 0 0 0 104 -34 a56 46 0 0 1 -104 16 a52 42 0 0 1 -86 -4Z" fill="${C.pinkLip}"/><circle cx="206" cy="82" r="22" fill="${C.yellow}"/><path d="M84 92 Q92 60 122 54" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/>`) },
+  Settings: () => { const s = `<path d="${star(128, 128, 8, 104, 74, 14, Math.PI / 8)}"/>`
+    return icon(s, `<g fill="${C.sky}">${s}</g><circle cx="128" cy="128" r="62" fill="${C.skyLip}"/><circle cx="128" cy="122" r="58" fill="${C.sky}"/><circle cx="128" cy="126" r="32" fill="${C.ink}"/><path d="M88 104 Q98 82 120 76" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/>`) },
 }
 const icons = Object.fromEntries(Object.entries(I).map(([k, f]) => ['Icons/' + k, [256, 256, f]]))
 const pin = () => { const s = `<path d="M128 246 L84 196 H58 Q30 196 30 168 V42 Q30 14 58 14 H198 Q226 14 226 42 V168 Q226 196 198 196 H172 Z"/>`
@@ -139,4 +145,4 @@ for (const [name, [w, h, f]] of Object.entries(ASSETS)) {
   crop(name + '.png', w, h)
 }
 const cells = Object.entries(ASSETS).map(([n, [w, h, f]]) => `<div style="margin:14px;text-align:center">${svg(w, h, f(), Math.min(w, 330))}<small>${n}</small></div>`).join('')
-shot(`<div style="background:#A9D8F2;width:1400px;height:1420px;display:flex;flex-wrap:wrap;align-items:center;font:16px sans-serif">${cells}</div>`, 1400, 1420, 'Board.png')
+shot(`<div style="background:#A9D8F2;width:1400px;height:1720px;display:flex;flex-wrap:wrap;align-items:center;font:16px sans-serif">${cells}</div>`, 1400, 1720, 'Board.png')

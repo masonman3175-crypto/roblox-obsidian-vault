@@ -64,6 +64,9 @@ Slice left and right only, and set `SliceScale` to height / picture height. That
 | Jump | 113304532408487 |
 | Parking | 104950786049325 |
 | Garage | 74760152099505 |
+| Coin | 100822626041324 |
+| Shop | 113340315216714 |
+| Settings | 128941332500603 |
 | Play | 133932309206443 |
 | Arrow (white, tint it) | 84888980441953 |
 
@@ -86,3 +89,9 @@ Made by Cade in FL Studio, in `Sounds/`. Played by `UIKit.PlaySound`; ids and vo
 | Click4 | Window opens | `rbxassetid://75715242044218` |
 | Click1 | Window closes | `rbxassetid://108727198804789` |
 | Click3 | Spare | `rbxassetid://98643279696749` |
+
+## Lobby buttons (layout decided, art still placeholder)
+- Bottom centre: **Play**, the only big button.
+- Left side, top to bottom: **Shop** (smoke flavours), **Truck** (your truck), **Goals** (coming soon), **Settings** (coming soon).
+- Top left: coins, in the lobby and while driving.
+- Driving, top centre: score, clock, points multiplier.

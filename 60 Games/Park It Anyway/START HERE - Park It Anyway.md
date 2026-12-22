@@ -25,7 +25,7 @@ updated: 2026-12-21
 | Key | Does |
 | --- | --- |
 | W A S D | Drive and steer |
-| Space (hold) | Drift |
+| Space (hold) | Drift. Longer slides charge a boost |
 | Let go of Space near a glowing space | Park |
 | R | Reset the truck |
 | H | Back to the roof |
@@ -34,21 +34,23 @@ updated: 2026-12-21
 | F6 / F7 | Reset the test sedan / next test approach (Studio only) |
 
 ## What works now (2026-12-21)
-- **Parking runs:** drift into a glowing space, both neighbour cars launch, 45 s clock, streaks, results. See [[Park It Anyway - Parking Loop]].
-- Jumps and levels: a car park you can drive up, two rooftops, a drive-through and four street ramps. See [[Park It Anyway - City Look]].
+- **Parking runs:** drift into a glowing space, both neighbour cars launch, 32 s clock, streaks, coins, results. See [[Park It Anyway - Parking Loop]].
+- **Map:** four blocks with a drive-through mall, a park, a car park, rooftops and a boardwalk with a big wheel. Five launch ramps, none on a street. See [[Park It Anyway - City Look]].
+- **Coins** from parking buy three smoke flavours. Goals and Settings buttons in the lobby are placeholders.
 - Rooftop lobby, loading screen, GO DRIFT into the garage. Driving back into the garage returns you to the lobby.
 - Smashable street, traffic and people, same for every player. See [[Park It Anyway - Interactive Street]].
 - Day, sunset and night. City sounds only: engine, tyre and hit sounds are off until Cade handles them.
 - UI kit with blank plates, icons and style rules in `UI Kit/README.md`. Use it for every new screen.
 
 ## Not built yet
-- More cars, the CARS and EFFECTS shops (display only), saving anything except best scores.
+- More cars, the CARS and EFFECTS shops (display only), saving anything except best scores, coins and coin flavours.
 - Phone and gamepad driving are not tested.
 - Street cars launch but do not dent like the test sedan.
 
 ## Do next
 1. A person drives it and says how parking and jumps feel. Tests so far used scripted input. Tune in `Config.Parking` and `Config.Air`.
-2. Then cars, cosmetics and shops (Cade's call). Order: [[Park It Anyway Build Order]].
+2. UI art with ChatGPT once its limit resets: strip each screen to blank plates, then rebuild. Prompt: `UI Kit/source/chatgpt-board-prompt.txt`.
+3. Then cars, cosmetics and shops (Cade's call). Order: [[Park It Anyway Build Order]].
 
 ## Where the code is (Studio)
 | Folder | What |

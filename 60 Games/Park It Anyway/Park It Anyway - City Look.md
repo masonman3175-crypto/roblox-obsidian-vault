@@ -16,26 +16,35 @@ The polish pass on everything around the lobby tower. Part of [[START HERE - Par
 ![[City Kit/screenshots/room-overview.jpg]]
 
 ## The map
-![[City Kit/screenshots/levels-car-park.jpg]]
+![[City Kit/screenshots/west-aerial.jpg]]
+![[City Kit/screenshots/mall-hall.jpg]]
+![[City Kit/screenshots/pier-wheel.jpg]]
+![[City Kit/screenshots/car-park-roof.jpg]]
+![[City Kit/screenshots/park-block.jpg]]
+![[City Kit/screenshots/plaza-slalom.jpg]]
 
-A figure eight. +Z is south. Tightened after version 79.
+Four blocks, three avenues, three streets, then a boardwalk and the sea. +Z is south. Twice the size of version 89.
 
 | Street | Where | Width |
 | --- | --- | --- |
 | Avenue A (garage side) | x 516 to 600 | 84 |
 | Avenue B | x 190 to 266 | 76 |
+| Avenue C | x -136 to -60 | 76 |
 | North, middle, south streets | z 330-404, 583-657, 836-910 | 74 |
+| Boardwalk | x -201 to -137 | 64 |
 
-| Level | Where | Height |
+| Place | Where | Height |
 | --- | --- | --- |
-| Car park, 3 floors | x 276-390, z 412-575 | 0, 18, 36 |
-| Launch ramp to the market roof | x 291, z 565-603 | lip at 46, gap 47 |
+| Car park: open ground, one long ramp, one open roof | x 276-390, z 412-575 | 18 |
+| Arcade roof, joined to the car park, own ramp down | x 390-476, z 459-575 | 21 |
+| Drive-through under the arcade | z 512-542 | street |
 | Market roof | x 274-332, z 650-829 | 18 |
-| Arcade roof | x 390-476, z 459-575 | 21 |
-| Drive-through | z 512-542, avenue A to B | street |
-| Four street ramps | (556,505) (556,735) (228,745) (330,367) | 7 |
+| Drive-through mall, two 60 wide halls | x -40-170, z 420-567 | street |
+| Park: bandstand, pond, picnic lawn | x -60-190, z 657-836 | street |
 
-A flood fill of the street level finds no way out to the baseplate.
+**Launch ramps** (yellow with pink arrows, never on a street): mall to park, park to market roof, car park to market roof, arcade to plaza, along the pier.
+
+**Shops:** windows are shallow lit rooms with real goods, set by `kind` in `build/lite.py` (`shopfront`, `inside`). Signs are pictures from `sym`, not words. Use those for new shops.
 
 ## Where it is in Studio
 | Where | What |
@@ -47,12 +56,12 @@ A flood fill of the street level finds no way out to the baseplate.
 | `Workspace.City.Colliders` | Invisible boxes that stop the truck. `Big` also blocks the camera. |
 | `Workspace.City.Streets` | Road, sidewalks, curbs, paint |
 | `ServerStorage.CityKitLite` | Every low-triangle model, plus the `BuildCity` and `BuildProps` scripts |
-| `ReplicatedStorage.Joyride.StreetTraffic` | The two traffic lanes and how cars brake |
-| `Controllers.PedestrianController` | 22 walkers, drawn on each client only |
+| `ReplicatedStorage.Joyride.StreetTraffic` | The three traffic lanes and how cars brake |
+| `Controllers.PedestrianController` | 37 walkers, drawn on each client only |
 | `ApexTower.GarageHall` / `GarageDoor` | Garage inside, and the roller door slats |
 | `Controllers.GarageDoorController` | Door movement, opens for any truck near it |
 | `Controllers.DriveOutController` | The drive-out scene after GO DRIFT |
-| `Controllers.AmbienceController` | Leaves, steam, night street lamps, city sounds |
+| `Controllers.AmbienceController` | Leaves, steam, sea glints, mall confetti, the big wheel, boats, night lamps, city sounds |
 | `ReplicatedStorage.Joyride.SkyProfiles` | The day, sunset and night looks |
 | `ReplicatedFirst.LobbyLoading` | Loading screen |
 

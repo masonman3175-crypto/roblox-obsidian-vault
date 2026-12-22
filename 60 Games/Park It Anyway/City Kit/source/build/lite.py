@@ -113,17 +113,101 @@ def roof(a, w, d, z, kind, rnd, wall="Conc", full=True):
     elif kind == "garden":
         a.r("Leaf", (0, d*.1, z + .6), (w - 6, d*.5, .8), skip="d"); [a.lathe(c, [(0, z + 1), (2.6, z + 2.6), (2.4, z + 4.6), (0, z + 6.2)], 7, T(x*w, d*y, 0)) for x, y, c in ((-.28, .2, "Leafy"), (.05, .05, "LeafyL"), (.3, .22, "Leafy"))]
 def door(a, M, x, w, h, col, trim, z=0): a.w(trim, x, z + h/2 + .4, w + 1.8, h + .8, .7, M); a.w2(col, x, z + h/2, w, h, M, .82); a.w2("PaneB", x, z + h*.68, w*.6, h*.36, M, .92)
-def shopfront(a, M, L, h, frame, doorx, rnd, doorw=5, glow=True, blade=True):
-    """Big calm panes between piers, bulkhead below, lit strip above."""
-    a.w(frame, 0, h/2, L, h, .7, M); xs = [(-L/2 + 1.2, doorx - doorw/2 - .8), (doorx + doorw/2 + .8, L/2 - 1.2)]
-    for x0, x1 in xs:
-        if x1 - x0 < 3: continue
-        n = max(1, round((x1 - x0)/11)); s = (x1 - x0)/n
+# ------------------------------------------------------------------ icon signs and shop windows
+def disc(a, col, M, x, z, r, y, n=12): a.poly(col, [(x + r*math.cos(k*2*math.pi/n), -y, z + r*math.sin(k*2*math.pi/n)) for k in range(n)], M)
+def sym(a, M, x, z, kind, s, y):
+    """Flat picture about 2s across, y out from the wall. Pictures instead of words."""
+    o = [y]
+    def up(): o[0] += .04
+    def d(c, u, v, r, n=12): up(); disc(a, c, M, x + u*s, z + v*s, r*s, o[0], n)
+    def b(c, u, v, w, h): up(); a.w2(c, x + u*s, z + v*s, w*s, h*s, M, o[0])
+    def p(c, *q): up(); a.poly(c, [(x + u*s, -o[0], z + v*s) for u, v in q], M)
+    if kind == "cup": b("Cream", .75, .02, .5, .5); b("Green", .75, .02, .24, .26); p("Cream", (-.5, -.75), (.5, -.75), (.65, .4), (-.65, .4)); p("PlankD", (-.6, .22), (.6, .22), (.65, .4), (-.65, .4)); [b("Cream", u, .74, .13, .42) for u in (-.3, 0, .3)]
+    elif kind == "record": d("Ink", 0, 0, .95, 16); d("SlateD", 0, 0, .7, 16); d("Ink", 0, 0, .62, 16); d("Coral", 0, 0, .36); d("Cream", 0, 0, .1, 6)
+    elif kind == "apple": d("Tomato", -.26, -.12, .6); d("Tomato", .26, -.12, .6); b("PlankD", 0, .6, .13, .42); p("LeafyL", (.06, .52), (.6, .55), (.62, .9), (.25, .85)); d("Cream", -.45, .1, .12, 6)
+    elif kind == "wash": b("Milk", 0, 0, 1.5, 1.8); b("Teal", 0, .7, 1.5, .4); d("Steel", 0, -.18, .58); d("Aqua", 0, -.18, .44); d("Milk", -.12, -.02, .13, 6); d("Milk", .16, -.28, .09, 6)
+    elif kind == "donut": d("PlankL", 0, -.06, .95, 14); d("Blossom", 0, .02, .84, 14); d("PlankL", 0, 0, .36); d("IndigoD", 0, 0, .28); [b(c, .58*math.cos(t), .58*math.sin(t), .2, .09) for t, c in ((.4, "Lemon"), (1.5, "Aqua"), (2.6, "Lemon"), (3.8, "Cherry"), (5.2, "Milk"))]
+    elif kind == "noodle": b("Plank", .42, .5, .1, 1.1); b("Plank", .62, .5, .1, 1.1); d("Lemon", -.1, 0, .55); p("Cherry", (-.95, .05), (-.5, -.75), (.5, -.75), (.95, .05)); b("Cream", 0, -.14, 1.6, .14)
+    elif kind == "skate": b("Coral", 0, .1, 1.5, .24); p("Coral", (-1, .42), (-.95, .22), (-.7, -.02), (-.68, .22)); p("Coral", (.7, -.02), (.95, .22), (1, .42), (.68, .22)); [d("Cream", u, -.2, .2, 8) for u in (-.5, .5)]
+    elif kind == "deli": p("PlankL", (-.9, .1), (.9, .1), (.7, .62), (-.7, .62)); b("LeafyL", 0, .02, 1.9, .16); b("Tomato", 0, -.13, 1.7, .16); b("Lemon", 0, -.28, 1.8, .14); p("PlankL", (-.8, -.68), (.8, -.68), (.9, -.36), (-.9, -.36))
+    elif kind == "book": p("Milk", (-.95, -.6), (0, -.75), (0, .55), (-.95, .7)); p("Milk", (0, -.75), (.95, -.6), (.95, .7), (0, .55)); [b("StuccoD", u, v, .56, .08) for u in (-.48, .48) for v in (.36, .1, -.16)]; b("Cherry", 0, -.1, .1, 1.3)
+    elif kind == "shirt": p("Teal", (-.55, -.8), (.55, -.8), (.55, .7), (-.55, .7)); p("Teal", (-1, .2), (-.7, 0), (-.45, .3), (-.5, .7)); p("Teal", (.7, 0), (1, .2), (.5, .7), (.45, .3)); d("Cream", 0, .72, .22, 8); b("Lemon", 0, .05, 1.1, .22)
+    elif kind == "game": b("NeonPink", 0, 0, 1.6, .8); d("NeonPink", -.72, -.1, .5); d("NeonPink", .72, -.1, .5); b("IndigoD", -.62, 0, .5, .16); b("IndigoD", -.62, 0, .16, .5); d("Lemon", .5, -.12, .15, 8); d("Aqua", .82, .12, .15, 8)
+    elif kind == "flower": [d("Blossom", .52*math.cos(t*1.257 + .3), .52*math.sin(t*1.257 + .3), .4, 8) for t in range(5)]; d("Lemon", 0, 0, .32, 8)
+    elif kind == "cone": p("PlankL", (0, -1), (.5, .08), (-.5, .08)); d("Blossom", -.26, .3, .4); d("Milk", .26, .3, .4); d("Aqua", 0, .66, .4); d("Cherry", 0, 1.06, .15, 8)
+    elif kind == "star": p("Lemon", *[((.95 if k % 2 == 0 else .42)*math.cos(math.pi/2 + k*math.pi/5), (.95 if k % 2 == 0 else .42)*math.sin(math.pi/2 + k*math.pi/5)) for k in range(10)])
+    elif kind == "flame": p("Orange", (-.6, -.5), (-.2, -.9), (.2, -.9), (.6, -.5), (.62, .1), (.2, .9), (0, .3), (-.3, .45)); p("Lemon", (-.3, -.5), (0, -.8), (.3, -.5), (.1, .15))
+    elif kind == "bag": p("Coral", (-.75, -.9), (.75, -.9), (.62, .4), (-.62, .4)); b("Cream", -.28, .6, .12, .6); b("Cream", .28, .6, .12, .6); b("Cream", 0, .88, .68, .12); d("Cream", 0, -.3, .28)
+    elif kind == "P": b("GlassL", 0, 0, 1.9, 1.9); d("Milk", .1, .22, .5); d("GlassL", .1, .22, .22, 8); b("Milk", -.36, -.05, .3, 1.3)
+    elif kind == "up": p("Lemon", (-.8, 0), (.8, 0), (0, .9)); b("Lemon", 0, -.4, .6, .85)
+    else: raise KeyError(kind)
+SHOPBACK = {"cup": "BrickTan", "record": "Indigo", "apple": "Sage", "wash": "Aqua", "donut": "Blush", "noodle": "CherryD", "skate": "SlateD", "deli": "Stucco", "book": "GreenD", "shirt": "RoseL", "game": "IndigoD", "flower": "SageL", "cone": "Blush", "star": "Indigo"}
+GOODS = ("Tomato", "Lemon", "Orange", "Teal", "Grape", "LeafyL", "Coral", "Milk")
+def person(a, M, x, z, col, y=.7, skin="BrickClayL"): a.w(col, x, z + 1.7, 1.9, 3.4, .8, M, y); a.w(skin, x, z + 4.2, 1.2, 1.3, .8, M, y); a.w("Trunk", x, z + 4.95, 1.4, .5, .95, M, y)
+def inside(a, M, x, w, z0, z1, kind, rnd):
+    """What stands in one shop window: back .2, room up to 2.2. About 60-120 triangles."""
+    H = z1 - z0; pick = lambda: rnd.choice(GOODS)
+    def shelf(k, col="PlankL"): z = z0 + H*k; a.w(col, x, z, w - .4, .3, 1.3, M, .2); return z + .15
+    if rnd.random() < .5 and w > 6: person(a, M, x + w*.3, z0, pick(), 1.1, rnd.choice(("BrickClayL", "PlankD", "BrickTanL"))); w -= 3; x -= 1.5
+    n = max(2, int(w/2.1))
+    at = lambda i, m=None: x - w/2 + (i + .5)*w/(m or n)
+    if kind == "apple":
+        for r, k in enumerate((.02, .3, .58)): z = shelf(k, "PlankD"); c = pick(); [a.w(c if (i//2 + r) % 2 else pick(), at(i), z + .65, w/n - .3, 1.3, 1.0, M, .4) for i in range(n)]
+    elif kind == "cup":
+        a.w("PlankD", x, z0 + 1.5, w - .4, 3, 1.5, M, .3); a.w("Cream", x, z0 + 3.1, w, .3, 1.8, M, .2)
+        for k in (.55, .72): z = shelf(k); [a.w("Cream" if (i + int(k*10)) % 2 else "Coral", at(i), z + .5, .8, 1, .7, M, .4) for i in range(n)]
+        a.w2("CityGlow", x, z1 - .8, 1.4, .7, M, 1.6)
+    elif kind == "record":
+        m = max(2, int(w/2.6))
+        for k in (.1, .4, .7): [(a.w(pick(), at(i, m), z0 + H*k + 1, 1.9, 1.9, .3, M, .3), disc(a, "Ink", M, at(i, m), z0 + H*k + 1, .55, .65, 6)) for i in range(m)]
+    elif kind == "wash":
+        m = max(1, int(w/3.6))
+        for i in range(m):
+            for k in (0, .48): a.w("Milk", at(i, m), z0 + H*k + 1.9, 3.1, 3.6, 1.2, M, .3); disc(a, "Steel", M, at(i, m), z0 + H*k + 1.7, 1.15, 1.55, 8); disc(a, "Teal" if (i + (k > 0)) % 2 else "Aqua", M, at(i, m), z0 + H*k + 1.7, .8, 1.6, 8)
+    elif kind == "donut":
+        for r, k in enumerate((.06, .34, .62)):
+            z = shelf(k, "Cream")
+            for i in range(n): c = rnd.choice(("Blossom", "PlankD", "Lemon", "Aqua")); disc(a, "PlankL", M, at(i), z + .85, .85, 1.2, 8); disc(a, c, M, at(i), z + .9, .68, 1.25, 8); disc(a, "BrickTanD", M, at(i), z + .87, .24, 1.3, 6)
+    elif kind == "noodle":
+        a.w("PlankD", x, z0 + 1.6, w - .4, 3.2, 1.5, M, .3); [a.w("Milk", at(i), z0 + 3.6, 1.2, .8, 1, M, .5) for i in range(n)]
+        for i in range(max(2, n//2)): u = at(i, max(2, n//2)); a.w("Orange", u, z1 - 1.7, 1.6, 2, 1.2, M, .6); a.w2("CityGlow", u, z1 - 1.7, 1.1, .9, M, 1.85)
+    elif kind == "skate":
+        for i in range(n): c = pick(); a.w(c, at(i), z0 + H*.46, 1.1, H*.72, .35, M, .3); a.w("Ink", at(i), z0 + H*.22, 1.5, .4, .5, M, .6); a.w("Ink", at(i), z0 + H*.7, 1.5, .4, .5, M, .6)
+    elif kind in ("deli", "book"):
+        thin = .8 if kind == "book" else 1.1
+        for k in (.04, .28, .52, .76): z = shelf(k, "PlankD"); m = int(w/1.6); [a.w(pick(), at(i, m), z + .65 + (.18 if i % 3 else 0), thin, 1.3 + (.36 if i % 3 else 0), .8, M, .4) for i in range(m)]
+    elif kind == "shirt":
+        m = max(1, int(w/3.4)); a.w("Gold", x, z1 - 1, w - .6, .2, .3, M, .9)
+        for i in range(m): u = at(i, m); a.w(pick(), u, z0 + 4.6, 2.2, 2.6, .9, M, .5); a.w(pick(), u, z0 + 2.2, 1.6, 2.4, .7, M, .6); a.w("Cream", u, z0 + 6.6, 1, 1.1, .7, M, .6); a.w("Trim", u, z0 + .4, 2.6, .8, 1.4, M, .3)
+    elif kind == "game":
+        m = max(1, int(w/3))
+        for i in range(m): u = at(i, m); a.w(rnd.choice(("Indigo", "Grape", "Teal")), u, z0 + 3.2, 2.4, 6.4, 1.2, M, .3); a.w2(("NeonPink", "NeonTeal", "NeonGold")[i % 3], u, z0 + 4.4, 1.7, 1.7, M, 1.6); a.w("Coral", u, z0 + 2.7, 2.1, .4, .6, M, 1.4)
+    elif kind in ("flower", "cone", "star"):
+        for k in (.04, .42): z = shelf(k); [(a.w("BrickClay", at(i), z + .5, 1.1, 1, .9, M, .4), a.w("Leafy", at(i), z + 1.4, .9, 1, .6, M, .5), disc(a, rnd.choice(("Blossom", "Lemon", "Coral", "Milk")), M, at(i), z + 2.2, .75, 1.2, 6)) for i in range(n)]
+def shopfront(a, M, L, h, frame, doorx, rnd, doorw=5, glow=True, blade=True, kind=None, pw=11):
+    """Display windows 2.4 deep between piers, stocked by kind, lit from the top. A list of kinds splits the front into several shops."""
+    kinds = kind if isinstance(kind, (list, tuple)) else [kind or rnd.choice(("book", "shirt", "flower", "cup", "deli"))]; dice = random.Random(f"{a.name}{L}{doorx}{kinds}")
+    D0 = 2.4; z0, z1 = h*.17, h*.86; e = -L/2
+    a.w(frame, 0, h*.93, L, h*.14, D0, M)
+    for x0, x1 in ((-L/2 + 1, doorx - doorw/2 - .8), (doorx + doorw/2 + .8, L/2 - 1)):
+        if x1 - x0 < 3: a.w(frame, (x0 + x1)/2, h*.43, max(.2, x1 - x0), h*.86, D0, M); continue
+        n = max(1, round((x1 - x0)/pw)); s = (x1 - x0)/n; a.w(frame, (x0 + x1)/2, z0/2, x1 - x0, z0, D0, M)
         for i in range(n):
-            x = x0 + (i + .5)*s; a.w2("PaneB", x, h*.52, s - 1, h*.68, M, .82); a.w2("CityGlow" if glow else "PaneC", x, h*.79, s - 1, h*.14, M, .92)
-            a.poly("PaneC", [(x - s*.36, -.9, h*.34), (x - s*.05, -.9, h*.7), (x + s*.13, -.9, h*.7), (x - s*.36, -.9, h*.2)], M)
-    a.w2("PaneA", doorx, h*.42, doorw, h*.84, M, .82); a.w2("PaneB", doorx, h*.48, doorw - 1.4, h*.62, M, .92); a.w2("Gold", doorx + doorw*.3, h*.4, .3, 1.6, M, 1.0)
-    if blade: a.r(frame, (-L/2 + 2.4, -2.9, h + 5.4), (.7, 4.4, 5.4), M); [a.poly("CityGlow", [(-L/2 + 2.4 + q*.4, -2.9 - q*1.7, h + 3.4), (-L/2 + 2.4 + q*.4, -2.9 + q*1.7, h + 3.4), (-L/2 + 2.4 + q*.4, -2.9 + q*1.7, h + 7.4), (-L/2 + 2.4 + q*.4, -2.9 - q*1.7, h + 7.4)], M) for q in (-1, 1)]
+            x = x0 + (i + .5)*s; k = kinds[min(len(kinds) - 1, int((x + L/2)/L*len(kinds)))]
+            a.w2(SHOPBACK[k], x, (z0 + z1)/2, s, z1 - z0, M, .15); inside(a, M, x, s - 1.4, z0, z1, k, dice)
+            if glow: a.r("CityGlow", (x, -1.2, z1 - .12), (s - 1.6, 1.4, .2), M, "tlrb")
+            a.poly("PaneC", [(x - s*.4, -2.32, z0 + .2), (x - s*.34, -2.32, z0 + .2), (x - s*.12, -2.32, z1 - .3), (x - s*.18, -2.32, z1 - .3)], M)
+        for i in range(n + 1): a.w(frame, x0 + i*s, h*.43, 1, h*.86, D0, M)
+    for s in (-1, 1): a.w(frame, s*(L/2 - .5), h*.43, 1, h*.86, D0, M); a.w(frame, doorx + s*(doorw/2 + .5), h*.43, 1, h*.86, D0, M)
+    a.w2("PaneA", doorx, h*.43, doorw, h*.86, M, .5); a.w2("PaneB", doorx, h*.48, doorw - 1.4, h*.62, M, .6); a.w2("Gold", doorx + doorw*.3, h*.4, .3, 1.6, M, .7)
+    if blade:
+        c = (-L/2 + 2.4, -4.3); a.r(frame, (c[0], c[1], h + 5.4), (.7, 5.4, 5.8), M)
+        for q in (-90, 90): N = M @ T(c[0], c[1], 0, q); a.w2("Cream", 0, h + 5.4, 4.8, 5.2, N, .4); sym(a, N, 0, h + 5.4, kinds[0], 1.9, .45)
+def isign(a, M, z, L, h, back, face, kind, r=3.6, out=.9):
+    """Shop sign: a plain band with lamps and one big round picture."""
+    a.w(back, 0, z, L, h, out, M); n = max(2, int(L/2/4.5))
+    for s in (-1, 1): [a.w2("CityGlow", s*(r + 2.6 + i*(L/2 - r - 4)/n), z, 1.0, 1.0, M, out + .05) for i in range(n)]
+    N = M @ T(0, -out, z, rx=90); a.lathe(face, [(r, 0), (r, .8), (0, .8)], 16, N); disc(a, back, M, 0, z, r - .5, out + .9, 16); sym(a, M, 0, z, kind, r*.62, out + .95)
 def canopy(a, M, L, z, out, c1, c2, n=5, drop=2.6):
     s = L/n
     for i in range(n):
@@ -161,7 +245,7 @@ def brownstone(n, wall, dark, trim, doorc, seed, bay=False, w=28, fl=3, top="fla
     a.finish()
 def tenement(n, wall, dark, trim, aw1, aw2, sign, seed, w=38, fl=5, rf="tank"):
     r = random.Random(seed); a = Lite(n); fh = 12; g = 14; h = g + fl*fh; shell(a, wall, w, h); S = sides(w, D); M, L = S["f"]
-    shopfront(a, M, w, g - 1, dark, 0, r); canopy(a, M, w*.86, g - .4, 5.5, aw1, aw2); board(a, M, g + 1.6, w, 3.6, dark, trim, sign, 2.6); grid(a, M, L, g + 3, fl, fh - .5, 4, 4.4, 7, trim, r, .2); backs(a, w, g, fl, fh, r, 4)
+    shopfront(a, M, w, g - 1, dark, 0, r, kind=sign); canopy(a, M, w*.86, g - .4, 6.5, aw1, aw2); isign(a, M, g + 1.6, w, 3.6, dark, trim, sign, 2.9); grid(a, M, L, g + 3, fl, fh - .5, 4, 4.4, 7, trim, r, .2); backs(a, w, g, fl, fh, r, 4)
     # fire escape: a deck per floor and one ladder zigzag
     for f in range(1, fl):
         z = g + 3 + f*(fh - .5) - .9; a.r("Iron", (0, -D/2 - 2.4, z), (w*.5, 4, .35)); a.r("Iron", (0, -D/2 - 4.3, z + 2.8), (w*.5, .25, .3)); [a.r("Iron", (q*w*.25, -D/2 - 4.3, z + 1.4), (.3, .3, 2.8), skip="td") for q in (-1, 0, 1)]
@@ -169,7 +253,7 @@ def tenement(n, wall, dark, trim, aw1, aw2, sign, seed, w=38, fl=5, rf="tank"):
     cornice(a, w, D, h, trim, dark, 1.2); roof(a, w, D, h + 3.4, rf, r, wall); a.finish()
 def castiron(n, wall, trim, dark, sign, seed, w=60, fl=4):
     r = random.Random(seed); a = Lite(n); fh = 15; g = 17; h = g + fl*fh; shell(a, wall, w, h); S = sides(w, D); M, L = S["f"]; k = 5
-    shopfront(a, M, w, g - 1, dark, -w*.2, r, 6); board(a, M, g + .8, w + .6, 3.8, dark, "Gold", sign, 2.8)
+    shopfront(a, M, w, g - 1, dark, -w*.2, r, 6, kind=sign); isign(a, M, g + .8, w + .6, 3.8, dark, "Gold", sign[0], 3)
     for f in range(fl):
         z = g + 3 + f*(fh - .4)
         for i in range(k):
@@ -180,20 +264,20 @@ def castiron(n, wall, trim, dark, sign, seed, w=60, fl=4):
 def firehouse():
     r = random.Random(3); a = Lite("Firehouse"); w = 36; h = 48; shell(a, "BrickRed", w, h); S = sides(w, D); M, L = S["f"]
     a.w("Trim", 0, 9, 24, 18, .8, M); a.w2("Cherry", 0, 8, 19, 16, M, .9); [a.w2("CherryD", 0, 3 + k*4, 19, .5, M, 1.0) for k in range(4)]; [a.w2("PaneB", x, 13, 4.4, 2.8, M, 1.0) for x in (-6, 0, 6)]
-    board(a, M, 21, 30, 4.4, "Trim", "CherryD", "ENGINE 7", 3.2); grid(a, M, L, 25, 2, 11, 3, 5, 6.4, "Trim", r, .2); backs(a, w, 12, 3, 12, r)
+    isign(a, M, 21, 30, 4.4, "CherryD", "Trim", "flame", 3); grid(a, M, L, 25, 2, 11, 3, 5, 6.4, "Trim", r, .2); backs(a, w, 12, 3, 12, r)
     cornice(a, w, D, h, "Trim", "BrickRedD"); a.r("BrickRed", (0, -D/2 + 1.2, h + 6), (13, 2.4, 7)); a.r("Trim", (0, -D/2 + 1.2, h + 10), (15, 3.4, 1.2)); a.lathe("Gold", [(2.4, 0), (2.4, .5), (0, .5)], 12, M @ T(0, .1, h + 6, rx=90)); a.say("CherryD", 0, h + 6, "7", 3, M, .45)
     roof(a, w, D, h + 2.8, "box", r); a.finish()
 def theatre():
     r = random.Random(8); a = Lite("Theatre"); w = 60; h = 54; shell(a, "Rose", w, h); S = sides(w, D); M, L = S["f"]
-    shopfront(a, M, w, 13, "IndigoD", 0, r, 16); a.r("Cherry", (0, -D/2 - 6, 16.4), (46, 12, 5.4)); a.r("CityGlow", (0, -D/2 - 6, 13.55), (44, 11, .3), skip="t"); a.r("Gold", (0, -D/2 - 6, 19.4), (47, 13, .7))
-    a.w2("Cream", 0, 16.4, 42, 4, M, 12.12); a.say("CherryD", 0, 16.4, "LATE SHOW TONIGHT", 3, M, 12.25, 40)
+    shopfront(a, M, w, 13, "IndigoD", 0, r, 16, blade=False, kind="star"); a.r("Cherry", (0, -D/2 - 6, 16.4), (46, 12, 5.4)); a.r("CityGlow", (0, -D/2 - 6, 13.55), (44, 11, .3), skip="t"); a.r("Gold", (0, -D/2 - 6, 19.4), (47, 13, .7))
+    a.w2("Cream", 0, 16.4, 42, 4, M, 12.12); [sym(a, M, u*10, 16.4, "star" if u % 2 == 0 else "cone", 1.7, 12.2) for u in range(-2, 3)]
     a.r("Cherry", (0, -D/2 - 2.6, 43), (8.4, 4.4, 42)); a.r("Gold", (0, -D/2 - 2.6, 64.6), (10, 5.4, 1.2)); a.r("Gold", (0, -D/2 - 2.6, 21.8), (10, 5.4, 1.2))
-    for i, c in enumerate("PALACE"): a.say("NeonGold", 0, 59.5 - i*6.6, c, 6.4, M, 4.9)
+    [sym(a, M, 0, 58 - i*7.5, "star", 2.6, 4.9) for i in range(5)]
     for s in (-1, 1): [a.w("Trim", s*(12 + k*7), 36, 2.4, 28, 1, M) for k in range(3)]; [a.w2("PaneA", s*(15.5 + k*7), 36, 3.6, 24, M, .16) for k in range(2)]
     backs(a, w, 14, 3, 12, r, 4); cornice(a, w, D, h, "Trim", "RoseD", 1.4); roof(a, w, D, h + 4, "box", r); a.finish()
 def shop(n, wall, dark, trim, aw1, aw2, sign, seed, topper, w=44, fl=2, h0=15):
     r = random.Random(seed); a = Lite(n); fh = 12; h = h0 + 4 + fl*fh; shell(a, wall, w, h); S = sides(w, D); M, L = S["f"]
-    shopfront(a, M, w, h0 - 1, dark, w*.24, r); canopy(a, M, w*.94, h0 + .3, 7, aw1, aw2, 7, 3); board(a, M, h0 + 2.6, w + .6, 5, dark, trim, sign, 4.2)
+    shopfront(a, M, w, h0 - 1, dark, w*.24, r, kind=sign); canopy(a, M, w*.94, h0 + .3, 8, aw1, aw2, 7, 3); isign(a, M, h0 + 3, w + .6, 4.4, dark, trim, sign)
     grid(a, M, L, h0 + 5, fl, fh - .4, 4, 5, 6.8, trim, r, .25); backs(a, w, h0, fl, fh, r, 4); cornice(a, w, D, h, trim, dark, .9); z = h + 2.5; roof(a, w, D, z, "hut", r, wall); y = -D/2 + 7
     if topper == "cup":
         a.lathe("Cream", [(3.4, z), (4.8, z + 9), (4.4, z + 9)], 12, T(0, y, 0)); a.lathe("PlankD", [(4.5, z + 8.4), (0, z + 8.5)], 12, T(0, y, 0)); a.lathe("Cream", [(7, z), (7.4, z + .8), (0, z + .8)], 12, T(0, y, 0)); a.tube("Cream", [(4.6, y, z + 7.4), (7.4, y, z + 6.6), (7.2, y, z + 3.4), (4, y, z + 2.6)], .75, 5); a.lathe("Coral", [(4.45, z + 4.6), (4.72, z + 6.6)], 12, T(0, y, 0))
@@ -251,10 +335,10 @@ HOUSES = []
 def houses():
     brownstone("Brown", "Rust", "BrickPlumD", "TrimD", "Cherry", 3, True); brownstone("RedBay", "BrickRed", "BrickRedD", "Trim", "Green", 4, True, 30, 3, "step"); brownstone("Lime", "Stucco", "StuccoD", "Trim", "Slate", 5, False, 32, 3, "mansard")
     brownstone("TealHouse", "TealD", "SlateD", "Cream", "Gold", 6, False, 28, 3); brownstone("Blush", "Blush", "RoseD", "Cream", "Teal", 8, True, 28, 3); brownstone("Ochre", "BrickTan", "BrickTanD", "Cream", "Indigo", 7, False, 30, 4, "step")
-    tenement("TenRed", "BrickRed", "GreenD", "Cream", "Green", "Cream", "CORNER DELI", 1); tenement("TenTan", "BrickTan", "Slate", "Cream", "Cherry", "Cream", "NOODLE BAR", 2, 40, 4, "garden"); tenement("TenPlum", "BrickPlum", "IndigoD", "Cream", "Peach", "Cream", "SKATE SHOP", 6, 36, 5, "tank")
-    castiron("CastCream", "Stucco", "Cream", "IndigoD", "GRAND STORES", 1); castiron("CastSage", "SageL", "Cream", "GreenD", "PRINT WORKS", 2, 56, 3)
+    tenement("TenRed", "BrickRed", "GreenD", "Cream", "Green", "Cream", "deli", 1); tenement("TenTan", "BrickTan", "Slate", "Cream", "Cherry", "Cream", "noodle", 2, 40, 4, "garden"); tenement("TenPlum", "BrickPlum", "IndigoD", "Cream", "Peach", "Cream", "skate", 6, 36, 5, "tank")
+    castiron("CastCream", "Stucco", "Cream", "IndigoD", ("shirt", "flower"), 1); castiron("CastSage", "SageL", "Cream", "GreenD", ("book", "shirt"), 2, 56, 3)
     firehouse(); theatre()
-    shop("ShopCafe", "BrickTanL", "GreenD", "Cream", "Green", "Cream", "COFFEE", 1, "cup"); shop("ShopRecords", "BrickPlumL", "IndigoD", "Cream", "Coral", "Cream", "RECORDS", 2, "record"); shop("ShopMarket", "Stucco", "Cherry", "Cream", "Cherry", "Cream", "MARKET", 3, "crate", 46); shop("ShopWash", "Aqua", "TealD", "Cream", "Teal", "Cream", "LAUNDRY", 4, "washer", 40); shop("ShopDonut", "Cream", "RoseD", "Cream", "Rose", "Cream", "DONUTS", 5, "donut", 40)
+    shop("ShopCafe", "BrickTanL", "GreenD", "Cream", "Green", "Cream", "cup", 1, "cup"); shop("ShopRecords", "BrickPlumL", "IndigoD", "Cream", "Coral", "Cream", "record", 2, "record"); shop("ShopMarket", "Stucco", "Cherry", "Cream", "Cherry", "Cream", "apple", 3, "crate", 46); shop("ShopWash", "Aqua", "TealD", "Cream", "Teal", "Cream", "wash", 4, "washer", 40); shop("ShopDonut", "Cream", "RoseD", "Cream", "Rose", "Cream", "donut", 5, "donut", 40)
     prewar("PrewarTan", "BrickTan", "Trim", "GreenD", 5); prewar("PrewarRed", "BrickClay", "Trim", "IndigoD", 6, 60, 71, 24, 14); flatiron(); modern("ModernTeal", "ConcL", "GlassT", "GlassTM", "Conc", 3); modern("ModernBlue", "Cream", "GlassN", "GlassM", "TrimD", 4, 48, 5)
 def towers():
     tower("SkyDeco", "FarC", "Trim", "GlassGM", 70, 70, [(1, 150), (.76, 90), (.52, 60)], 1, "spire"); tower("SkyBlue", "GlassM", "ConcL", "GlassL", 64, 64, [(1, 300)], 2, "slope"); tower("SkyBrick", "BrickClayL", "Trim", "GlassN", 74, 60, [(1, 170), (.7, 60)], 3, "tank")

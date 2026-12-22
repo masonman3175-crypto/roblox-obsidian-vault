@@ -24,7 +24,10 @@ local WALKS = {
 	{ 386, 722, 438, 774, 26, 2 }, -- round the fountain
 	{ 200, 325.2, 600, 327.8, 1.3, 3 }, -- north street
 	{ 200, 912.4, 600, 915, 1.3, 2 }, -- south street
-	{ 185, 335, 187.6, 905, 1.3, 2 }, -- west avenue
+	{ -55, 409, 185, 578, 3, 5 }, -- round the mall
+	{ -55, 662, 185, 831, 3, 4 }, -- round the park
+	{ -197, 336, -196, 590, 0.4, 2 }, -- sea rail, north
+	{ -156, 480, -143, 900, 3, 4 }, -- boardwalk
 	{ 603, 335, 606, 554, 1.5, 2 }, -- shops north of the garage
 	{ 603, 687, 606, 905, 1.5, 2 }, -- shops south of the garage
 }
