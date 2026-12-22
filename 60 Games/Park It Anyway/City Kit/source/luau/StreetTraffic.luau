@@ -141,8 +141,8 @@ local function corners(...: number): { Vector3 }
 end
 -- Right-hand traffic: the outer lane runs north on the avenue, the inner lane the other way.
 StreetTraffic.Loops = {
-	Outer = StreetTraffic.Loop(corners(577, 888, 577, 352, 212, 352, 212, 888), 24),
-	Inner = StreetTraffic.Loop(corners(521, 394, 521, 846, 258, 846, 258, 394), 18),
+	Outer = StreetTraffic.Loop(corners(578, 890, 578, 350, 210, 350, 210, 890), 24),
+	Inner = StreetTraffic.Loop(corners(534, 384, 534, 856, 246, 856, 246, 384), 18),
 } :: { [string]: Loop }
 
 -- Run by hand in Studio: require(...).SelfTest()

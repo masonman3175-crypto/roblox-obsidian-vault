@@ -83,15 +83,27 @@ def win(a, M, x, z, w, h, trim, rnd, lit=.2, sill=True, head=None):
     if sill: a.w(trim, x, z - .7, w + 1.9, .6, 1.0, M)
     if head: a.w(head, x, z + h + .9, w + 1.7, 1.0, .8, M)
 def grid(a, S, L, z0, fl, fh, n, ww, wh, trim, rnd, lit=.2, head=None, skip=()):
+    own = random.Random(f"{a.name}{z0}")   # own dice, so the panes keep the pattern they had
     for f in range(fl):
         for i in range(n):
-            if (i, f) not in skip: win(a, S, -L/2 + (i + .5)*L/n, z0 + f*fh + (fh - wh)*.42, ww, wh, trim, rnd, lit, True, head)
+            if (i, f) in skip: continue
+            x, z = -L/2 + (i + .5)*L/n, z0 + f*fh + (fh - wh)*.42; win(a, S, x, z, ww, wh, trim, rnd, lit, True, head); k = own.random()
+            if k < .13: a.w("Machine", x, z + 1.1, 3, 2, 1.7, S); a.w2("MachineD", x, z + 1.1, 2.3, 1.2, S, 1.74)
+            elif k < .3: a.w("PlankD", x, z - .1, ww + .6, 1, 1.5, S); a.w(own.choice(("Leafy", "LeafyL", "BlossomD")), x, z + .75, ww, .9, 1.2, S, .15)
+    for s in (-1, 1): a.w(trim, s*(L/2 - .75), z0 + fl*fh/2, 1.5, fl*fh, .35, S, 0, "btd")
 def flat(a, S, L, z0, fl, fh, n, ww, wh, rnd, lit=.2):
     for f in range(fl):
         for i in range(n): a.w2(glass(rnd, lit), -L/2 + (i + .5)*L/n, z0 + (f + .5)*fh, ww, wh, S, .16)
 def cornice(a, w, d, z, trim, dark, k=1.0, back=False):
-    a.r(dark, (0, -.3*k, z + .7*k), (w + 1.0*k, d + 1.0*k, 1.4*k), skip="t"); a.r(trim, (0, -.8*k, z + 2.1*k), (w + 2.8*k, d + 2.8*k, 1.4*k))
-def roof(a, w, d, z, kind, rnd, wall="Conc"):
+    a.r(dark, (0, -.3*k, z + .7*k), (w + 1.0*k, d + 1.0*k, 1.4*k), skip="t"); a.r(trim, (0, -.8*k, z + 2.1*k), (w + 2.8*k, d + 2.8*k, 1.4*k)); n = max(4, round(w/5))
+    for i in range(n + 1): a.r(trim, (-w/2 + .8 + i*(w - 1.6)/n, -d/2 - 1.35*k, z + .6*k), (1.1*k, 1.3*k, 1.6*k), skip="bt")
+def roof(a, w, d, z, kind, rnd, wall="Conc", full=True):
+    own = random.Random(f"{a.name}{z}")
+    if full:
+        for s in (-1, 1): a.r(wall, (0, s*(d/2 - .6), z + 1.1), (w, 1.2, 2.2), skip="d"); a.r(wall, (s*(w/2 - .6), 0, z + 1.1), (1.2, d - 2.4, 2.2), skip="dfb")
+        for k in range(2): x, y = own.uniform(-.34, .34)*w, -d*(.1 + .18*k); a.r("MachineD", (x, y, z + 1.5), (5, 4, 3), skip="d"); a.w2("Iron", x, z + 1.6, 3.8, 1.8, T(0, 0, 0), -y + 2.05)
+        x = own.choice((-1, 1))*w*.36; a.r("BrickRedD", (x, d*.3, z + 3.4), (3.4, 3.4, 6.8), skip="d"); [a.lathe("BrickClay", [(.6, z + 6.8), (.6, z + 8.2), (0, z + 8.2)], 6, T(x + q, d*.3, 0)) for q in (-.8, .8)]
+        x = -x*.8; a.r("Iron", (x, -d*.36, z + 4), (.3, .3, 8), skip="td"); [a.r("Iron", (x, -d*.36, z + 5.4 + q), (3.4 - q*.5, .25, .25)) for q in (0, 1.2, 2.4)]
     a.r("Tar", (0, 0, z + .1), (w - 2, d - 2, .3), skip="d")
     if kind == "tank":
         x, y = w*.16, d*.1; [a.r("Iron", (x + s*2.6, y + t*2.6, z + 2.5), (.7, .7, 5), skip="td") for s in (-1, 1) for t in (-1, 1)]
@@ -101,7 +113,7 @@ def roof(a, w, d, z, kind, rnd, wall="Conc"):
     elif kind == "garden":
         a.r("Leaf", (0, d*.1, z + .6), (w - 6, d*.5, .8), skip="d"); [a.lathe(c, [(0, z + 1), (2.6, z + 2.6), (2.4, z + 4.6), (0, z + 6.2)], 7, T(x*w, d*y, 0)) for x, y, c in ((-.28, .2, "Leafy"), (.05, .05, "LeafyL"), (.3, .22, "Leafy"))]
 def door(a, M, x, w, h, col, trim, z=0): a.w(trim, x, z + h/2 + .4, w + 1.8, h + .8, .7, M); a.w2(col, x, z + h/2, w, h, M, .82); a.w2("PaneB", x, z + h*.68, w*.6, h*.36, M, .92)
-def shopfront(a, M, L, h, frame, doorx, rnd, doorw=5, glow=True):
+def shopfront(a, M, L, h, frame, doorx, rnd, doorw=5, glow=True, blade=True):
     """Big calm panes between piers, bulkhead below, lit strip above."""
     a.w(frame, 0, h/2, L, h, .7, M); xs = [(-L/2 + 1.2, doorx - doorw/2 - .8), (doorx + doorw/2 + .8, L/2 - 1.2)]
     for x0, x1 in xs:
@@ -111,6 +123,7 @@ def shopfront(a, M, L, h, frame, doorx, rnd, doorw=5, glow=True):
             x = x0 + (i + .5)*s; a.w2("PaneB", x, h*.52, s - 1, h*.68, M, .82); a.w2("CityGlow" if glow else "PaneC", x, h*.79, s - 1, h*.14, M, .92)
             a.poly("PaneC", [(x - s*.36, -.9, h*.34), (x - s*.05, -.9, h*.7), (x + s*.13, -.9, h*.7), (x - s*.36, -.9, h*.2)], M)
     a.w2("PaneA", doorx, h*.42, doorw, h*.84, M, .82); a.w2("PaneB", doorx, h*.48, doorw - 1.4, h*.62, M, .92); a.w2("Gold", doorx + doorw*.3, h*.4, .3, 1.6, M, 1.0)
+    if blade: a.r(frame, (-L/2 + 2.4, -2.9, h + 5.4), (.7, 4.4, 5.4), M); [a.poly("CityGlow", [(-L/2 + 2.4 + q*.4, -2.9 - q*1.7, h + 3.4), (-L/2 + 2.4 + q*.4, -2.9 + q*1.7, h + 3.4), (-L/2 + 2.4 + q*.4, -2.9 + q*1.7, h + 7.4), (-L/2 + 2.4 + q*.4, -2.9 - q*1.7, h + 7.4)], M) for q in (-1, 1)]
 def canopy(a, M, L, z, out, c1, c2, n=5, drop=2.6):
     s = L/n
     for i in range(n):
@@ -231,7 +244,7 @@ def tower(n, wall, trim, pane_, w, d, tiers, seed, crown="flat"):
     W, Q = w*tiers[-1][0], d*tiers[-1][0]
     if crown == "spire": a.loft(trim, [(z + 1, [(-W*.34, -Q*.34), (W*.34, -Q*.34), (W*.34, Q*.34), (-W*.34, Q*.34)]), (z + 34, [(-1.5, -1.5), (1.5, -1.5), (1.5, 1.5), (-1.5, 1.5)])]); a.r(trim, (0, 0, z + 44), (1.4, 1.4, 22), skip="d")
     elif crown == "slope": a.hexa(pane_, [(-W/2, -Q/2, z), (W/2, -Q/2, z), (W/2, Q/2, z), (-W/2, Q/2, z), (-W/2, -Q/2, z + 4), (W/2, -Q/2, z + 4), (W/2, Q/2, z + 34), (-W/2, Q/2, z + 34)], None, "d")
-    elif crown == "tank": roof(a, W, Q, z + 1.2, "tank", r)
+    elif crown == "tank": roof(a, W, Q, z + 1.2, "tank", r, "Conc", False)
     else: a.r(trim, (0, 0, z + 5), (W*.5, Q*.5, 9), skip="d")
     a.finish()
 HOUSES = []

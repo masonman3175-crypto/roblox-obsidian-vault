@@ -19,18 +19,18 @@ local HIP = 2.05
 
 -- { x0, z0, x1, z1, corner radius, people }. Thin ones are a stroll up the street and back.
 local WALKS = {
-	{ 284, 418.8, 497.5, 571.2, 3, 6 }, -- north-west block, kerb side of the rail piers
-	{ 285, 670, 497.5, 820, 3, 3 }, -- plaza edge
-	{ 364, 719, 416, 771, 26, 2 }, -- round the fountain
+	{ 271, 409.5, 503, 579, 3, 6 }, -- car park and arcade block
+	{ 336, 664, 503, 831, 3, 3 }, -- plaza edge
+	{ 386, 722, 438, 774, 26, 2 }, -- round the fountain
 	{ 200, 325.2, 600, 327.8, 1.3, 3 }, -- north street
 	{ 200, 912.4, 600, 915, 1.3, 2 }, -- south street
 	{ 185, 335, 187.6, 905, 1.3, 2 }, -- west avenue
-	{ 603, 335, 606, 525, 1.5, 2 }, -- shops north of the garage
-	{ 603, 715, 606, 905, 1.5, 2 }, -- shops south of the garage
+	{ 603, 335, 606, 554, 1.5, 2 }, -- shops north of the garage
+	{ 603, 687, 606, 905, 1.5, 2 }, -- shops south of the garage
 }
 
--- the two rail piers that stand on a walking line
-local PIERS = { Vector3.new(492, 0, 572), Vector3.new(492, 0, 668) }
+-- rail piers that stand on a walking line
+local PIERS: { Vector3 } = {}
 
 type Walker = { Parts: { BasePart }, Rels: { CFrame }, Walk: number, Start: number, Speed: number, Push: Vector3, HopAt: number, Side: number }
 
