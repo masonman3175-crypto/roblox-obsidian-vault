@@ -278,3 +278,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-22] update | Park It Anyway balance round (claude)
 - Devlog 2026-12-22 and session log: traffic, map edge, fairground, people, Play button, coin economy.
+
+## [2026-12-22] update | Park It Anyway UI round, playtested (claude)
+- Updated [[START HERE - Park It Anyway]], [[TO DO - Park It Anyway]], [[2026-12-22]] and the session log.

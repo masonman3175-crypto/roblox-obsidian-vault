@@ -35,13 +35,13 @@ updated: 2026-12-22
 
 ## What works now (2026-12-22)
 - **Smash runs:** the first smash or park starts a 26 s clock. Every hit pops a "+50" that stacks into a chain with a multiplier. Kiosks, scaffolds, water towers and soda tanks break or explode and set each other off. See [[Park It Anyway - Interactive Street]].
-- **Parking** is now the bonus: drift into a glowing space, both neighbour cars launch, more time and coins. See [[Park It Anyway - Parking Loop]]. Rounds start with the Play button only. Score pays coins 1 to 1, prices are in the tens and hundreds of thousands; the one multiplier for later is `Config.Parking.Coins.Multiplier`.
+- **Parking** is now the bonus: drift into a glowing space, both neighbour cars launch, more time and coins. See [[Park It Anyway - Parking Loop]]. Play in the lobby puts you on the street, Play there starts a round. Score pays coins 1 to 1, prices are in the tens and hundreds of thousands; the one multiplier for later is `Config.Parking.Coins.Multiplier`.
 - **Map is being rebuilt (street plan 3):** the roads, buildings, traffic, people and street props are done. Gameplay and UI fixes come next. See the last part of [[Park It Anyway - City Look]]. The old four blocks with a drive-through mall, a park, a car park, rooftops and a boardwalk with a big wheel. Five launch ramps, none on a street. See [[Park It Anyway - City Look]].
-- **Shop:** loot crates (earned coins only, odds shown, pity), 6 cars, paint, drift clouds, outlines, auras. **Your Ride** shows it all on the car and sells upgrades for that car only. **Settings:** music, effects, city and menu volume, shake, motion, pop-ups. Goals is still a placeholder.
+- **Shop:** five loot crates, one per kind of thing (earned coins only, odds shown, pity). Cars only come from the Car Crate, ones you do not have are silhouettes. **Your Ride** shows what the car wears. The **Tune Up** stand sells upgrades for that car. **Settings:** music (ten songs), sound effects, menu clicks, camera shake. Goals is still a placeholder.
 - Rooftop lobby, loading screen, GO DRIFT into the garage. Driving back into the garage returns you to the lobby.
 - Smashable street, traffic and people, same for every player. See [[Park It Anyway - Interactive Street]].
 - Day, sunset and night. City sounds only: engine, tyre and hit sounds are off until Cade handles them.
-- **Look, "Neon Dusk":** lobby buttons, Drift Shop, truck window, driving display and results. Rules and parts in `UI Kit/README.md`. Use it for every new screen.
+- **Look, pastel pink and blue (was "Neon Dusk"):** lobby buttons, Drift Shop, truck window, driving display and results. Rules and parts in `UI Kit/README.md`. Use it for every new screen.
 
 ## Not built yet
 - The CARS and EFFECTS stands on the roof are still display only. Saving of cars, upgrades and settings is written but has never run on a live server.
