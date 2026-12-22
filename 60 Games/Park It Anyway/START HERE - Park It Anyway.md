@@ -49,6 +49,8 @@ updated: 2026-12-22
 - Street cars launch but do not dent like the test sedan.
 
 ## Do next
+
+The full list from Cade is in [[TO DO - Park It Anyway]]. Start there.
 1. A person drives it and says how parking and jumps feel. Tests so far used scripted input. Tune in `Config.Parking` and `Config.Air`.
 2. Goals window in the Neon Dusk look. Launch steps: [[Park It Anyway - Launch Checklist]].
 3. More breakable buildings if the smashing feels good (Cade's call). Order: [[Park It Anyway Build Order]].
