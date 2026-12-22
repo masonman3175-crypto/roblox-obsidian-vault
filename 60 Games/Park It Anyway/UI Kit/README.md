@@ -8,6 +8,8 @@ updated: 2026-12-22
 
 # Park It Anyway - UI Kit
 
+> **Update 2026-12-22, later: pastel pink and blue.** Wins over everything below. No hanging art, no decorations breaking the window edge, no dark violet. Colours live in `Glass.Tones`. Pictures of outlines and auras use a car (`Glass.lined`). Big numbers are short (`Glass.short`). Crates come from `Crates/crates.py`, icons from `source/`.
+
 > **Update 2026-12-22, "Neon Dusk":** Cade found Candy Dusk too chunky and too young. Same font, icons and press feel, but: darker violet glass, thin neon rims, slimmer lips and outlines, shiny gradient words, a faint pattern in every panel, drifting specks, a burst on click, and hanging or curling art that breaks out of the window edge. Rarity colours: grey, blue, purple, gold. Helpers in `Glass`: `window, hang, texture, motes, burst, glow, rays, rim, divider`. Where this differs from the rules below, this wins.
 >
 > ![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Neon crates.jpg]]
