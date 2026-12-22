@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky Garden • Listening room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9eee0;color:#312632;font:16px system-ui}main{max-width:720px;margin:6vh auto;padding:20px}
+header{background:linear-gradient(135deg,#ffc39f,#eda4ae 52%,#b5a4d8);border-radius:26px;padding:32px;position:relative;overflow:hidden}
+header:after{content:'';position:absolute;border-radius:50%;background:#fff3cb;width:160px;height:160px;bottom:-46px;right:-14px;box-shadow:0 0 0 18px #fff3cb32,0 0 0 40px #fff3cb24;pointer-events:none}
+h1{font-size:clamp(34px,7vw,62px);letter-spacing:-.065em;margin:6px 0 18px;line-height:1}
+small,h2{font-size:12px;letter-spacing:2px;font-weight:800;text-transform:uppercase}
+button{border:1px solid #d9cabc;padding:12px 18px;background:#fffbf4;border-radius:30px;color:inherit;font:bold 15px system-ui;cursor:pointer;position:relative;z-index:1}
+button:hover,button[aria-pressed=true]{background:#b2e8d2}#play{background:#312632;color:white;border:0}
+section{padding:20px 0;border-bottom:1px solid #decbbc}label{display:grid;grid-template-columns:1fr 45% 48px;align-items:center;gap:10px;margin:15px 0;font-weight:600}
+output{text-align:right;font:14px monospace}input{width:100%;accent-color:#ac4166}p{font-size:14px;line-height:1.5}nav{display:flex;gap:8px;flex-wrap:wrap}button:focus-visible{outline:3px solid #147376}#status{color:#784055}
+</style>
+<main>
+<header><small>Park It Anyway  /  Lobby audio</small><h1>Sky Garden</h1><button id="play">▶ Play rooftop</button></header>
+<section><h2>Listening position</h2><nav id="presets"></nav><div id="controls"></div></section>
+<section><h2>Arrival • choose one</h2><nav><button data-sound="bell">A　Glass bells</button><button data-sound="wood">B　Wooden keys</button></nav>
+<p>Tap either cue to hear it on its own or over the rooftop. The two cues never overlap.</p></section>
+<section><h2>Tree • preview calls</h2><nav><button data-sound="chirp">Chirp</button><button data-sound="trill">Trill</button></nav>
+<p>Calls alternate during playback. Set birds to zero for a quieter roof.</p></section>
+<p id="status" role="status">Ready · All audio stays on this device.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const sounds={}, levels={}, presets={'Spawn':[42,43,13,26],'Under the tree':[55,18,25,26],'At the rail':[28,64,7,26],'Wind only':[60,0,0,26],'Traffic only':[0,65,0,26]}
+let playing=false,timer,turn=0
+function error(){stop();$('status').textContent='Audio unavailable. Keep the six OGG files beside Mixer.html and use a browser with OGG support.'}
+for(const k of ['garden','city','chirp','trill','bell','wood']){
+ const a=sounds[k]=new Audio(k+'.ogg')
+ a.loop=['garden','city'].includes(k)
+ a.onerror=error
+}
+for(const [i,name] of ['Leaves & breeze','Traffic below','Birds','Arrival'].entries()){
+ const row=document.createElement('label')
+ row.innerHTML=name+'<input type="range" min="0" max="100"><output></output>'
+ $('controls').append(row)
+ const slider=row.querySelector('input')
+ levels[i]=slider
+ slider.oninput=()=>{
+   row.querySelector('output').value=slider.value+'%'
+   for(const k of [['garden'],['city'],['chirp','trill'],['bell','wood']][i])sounds[k].volume=slider.value/100
+   for(const b of $('presets').children)b.setAttribute('aria-pressed','false')
+ }
+}
+for(const [name,values] of Object.entries(presets)){
+ const b=document.createElement('button')
+ b.textContent=name
+ b.onclick=()=>{values.forEach((v,i)=>{levels[i].value=v;levels[i].oninput()});b.setAttribute('aria-pressed','true')}
+ $('presets').append(b)
+}
+$('presets').firstChild.click()
+function start(k){sounds[k].play().catch(e=>{if(e.name!=='AbortError')error()})}
+function once(k){
+ const pair=['bell','wood'].includes(k)?['bell','wood']:['chirp','trill']
+ for(const p of pair){sounds[p].pause();sounds[p].currentTime=0}
+ start(k)
+}
+for(const b of document.querySelectorAll('[data-sound]'))b.onclick=()=>once(b.dataset.sound)
+function stop(){
+ playing=false;clearTimeout(timer)
+ for(const a of Object.values(sounds))a.pause()
+ $('play').textContent='▶ Play rooftop';$('status').textContent='Paused'
+}
+function birds(){
+ if(!playing)return
+ once(turn++%2?'trill':'chirp')
+ timer=setTimeout(birds,13000+Math.random()*14000)
+}
+$('play').onclick=()=>{
+ if(playing)return stop()
+ playing=true;start('garden');start('city');timer=setTimeout(birds,4500)
+ $('play').textContent='Ⅱ Pause rooftop';$('status').textContent='Playing · Choose a listening position or adjust the mix.'
+}
+</script></html>
