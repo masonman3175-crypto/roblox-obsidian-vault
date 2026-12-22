@@ -135,3 +135,16 @@ The models are built by the Blender scripts in `City Kit/source/build`. `CityKit
 - Removed: the old boardwalk jump at x -149, it pointed at houses.
 - Script: `ServerStorage.CityKitLite.Buildings3` (source in `City Kit/source/luau`). It replaces its own output and updates `StreetWalls`. Backup: `BeforeBuildings3_2026-12-22`.
 - Speed on this PC: 60 fps everywhere driven. Heaviest view is down the diagonal, about 612,000 triangles. Not tested on a phone.
+
+### Phase 3, traffic and chaos: built (2026-12-22)
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Chaos pile up.jpg]]
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Chaos boxes.jpg]]
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Chaos avenue.jpg]]
+![[60 Games/Park It Anyway/UI Kit/Dusk/Screens/2026-12-22 Chaos alley.jpg]]
+- **546 moving cars** (was 14), 2,686 street things in all, 319 people on the sidewalks (they still hop aside and are never hit).
+- **Lanes:** two round every block with the block on the driver's right, plus two round the edge of the map. Lanes of different blocks never cross, so cars need no traffic lights and never overlap. Any corner angle works now, and lanes follow the hill.
+- **Things to smash:** trees, lamps and junk along the curbs, rubbish in the alleys, and rows down the middle of the wide streets (road works, movers' boxes, market stalls). 8 more parking spots.
+- **Pile ups:** hit cars knock on up to 4 others, 3 deep. Up to 110 wrecks lie around before old ones go home.
+- Script: `ServerStorage.CityKitLite.Chaos3` (source in `City Kit/source/luau`). It replaces its own output, writes `ReplicatedStorage.Joyride.StreetLanes` and checks that no lane touches a prop, wall or other lane. How full the roads are: `Every` at the top, studs per car.
+- `BuildProps` is out of date for the new map, do not run it. Backup: `BeforeChaos_2026-12-22`.
+- Speed on this PC: 58 to 60 fps driving. Not tested on a phone.
