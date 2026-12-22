@@ -224,3 +224,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Truck glass and lighting (codex)
 - Updated [[2026-12-21]] with client verification and overlay notes.
+
+## [2026-12-21] update | Station Quarter (codex)
+- Updated [[2026-12-21]] with street art, moving train and Studio checks.
