@@ -260,3 +260,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-22] update | Candy Dusk UI and launch checklist (claude)
 - Rewrote `60 Games/Park It Anyway/UI Kit/README.md`. New [[Park It Anyway - Launch Checklist]] and [[2026-12-22]]. Updated [[START HERE - Park It Anyway]] and [[index]].
+
+## [2026-12-22] update | Archived speed test (codex)
+- Recorded the earlier HUD test in [[2026-12-21]] and [[Rooftop UI Plan]].

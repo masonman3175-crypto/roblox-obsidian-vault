@@ -19,3 +19,7 @@ In Studio Play, checked Play, Garage, color list, close, drive-out, standstill, 
 ## Studio handoff
 
 In ultimate msyteru, see StarterPlayerScripts.Joyride.Controllers. Glass owns shared styling. Dashboard owns the speed line and score. HUDController updates the readout. TravelController keeps the existing shortcuts and drive-out handoff. Rooftop and MenuController own the dock and garage. The six matching sources in ServerStorage.Backups with suffix _BeforeSpeedLine_20261221 restore the previous dial version. Check for newer edits before reverting. See [[2026-12-21]].
+
+## December 21 speed test archive
+
+[[Speed108.png]] records the subsequent unboxed speedometer with red over 100 MPH, motion at speed, and edge-relative speed streaks. Dashboard, Glass and SpeedLinesController here are snapshots of that test. The December 22 Candy Dusk pass supersedes this design. Use the live sources and [[START HERE - Park It Anyway]] for current work.

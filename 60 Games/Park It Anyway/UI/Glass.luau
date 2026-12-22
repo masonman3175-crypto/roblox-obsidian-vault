@@ -22,7 +22,7 @@ local rimColors = ColorSequence.new({
     key(.71,hex("8796B1")), key(1,white)
 })
 local tint = ColorSequence.new({
-    key(0,hex("535E71")), key(.43,hex("222A38")), key(1,hex("181F2B"))
+    key(0,hex("8A97A9")), key(.43,hex("505D71")), key(1,hex("3C4557"))
 })
 
 function Glass.rim(f,alpha)
@@ -59,7 +59,7 @@ function Glass.surface(f,r,opacity)
     pcall(function()
         local shade = Instance.new("UIShadow")
         shade.Color = hex("070C15")
-        shade.Transparency = .76
+        shade.Transparency = .82
         shade.Offset = O(0,3)
         shade.BlurRadius = UDim.new(0,10)
         shade.Parent = f
@@ -69,7 +69,7 @@ end
 
 function Glass.frame(parent,props,r)
     local f=make("Frame",props,parent)
-    return Glass.surface(f,r or 18,.72)
+    return Glass.surface(f,r or 18,.63)
 end
 
 function Glass.text(parent,t,size,pos,bounds,font,color)
@@ -99,7 +99,7 @@ end
 function Glass.button(parent,name,t,pos,size,primary,action)
  local btn=make("TextButton",{Name=name,Text=t,Position=pos,Size=size,AnchorPoint=mid,TextSize=18,FontFace=Glass.Medium,TextColor3=primary and ink or white,BackgroundColor3=white,BackgroundTransparency=primary and .035 or .9,BorderSizePixel=0},parent)
  if name=="Garage" or (name=="Play" and parent.Name=="Dock") then
-  Glass.surface(btn,12,name=="Play" and .64 or .53)
+  Glass.surface(btn,12,name=="Play" and .55 or .48)
  else
   kit.Round(btn,10)
   Glass.rim(btn,primary and .6 or .49)
