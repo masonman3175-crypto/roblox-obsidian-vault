@@ -5,7 +5,7 @@ def rebuild(save=True):
     importlib.reload(run); importlib.reload(export); lib, cars, effects, garden, structure, layout = run.mods()
     lib_c = bpy.data.collections.get("Library")
     if lib_c: bpy.context.view_layer.layer_collection.children["Library"].exclude = False
-    cars.build(); effects.build(); effects.arch(); garden.build(); structure.build()
+    cars.build(); effects.build(); effects.arch(); garden.build(); structure.build(); importlib.import_module("tower").build()
     logging.disable(logging.CRITICAL)
     with contextlib.redirect_stdout(io.StringIO()): res = export.export(layout)
     logging.disable(logging.NOTSET)

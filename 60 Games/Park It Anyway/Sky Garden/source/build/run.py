@@ -1,7 +1,7 @@
 import importlib, bpy, math, sys
 def mods():
-    import lib, cars, effects, garden, structure, layout
-    for m in (lib, cars, effects, garden, structure, layout): importlib.reload(m)
+    import lib, cars, effects, garden, structure, tower, layout
+    for m in (lib, cars, effects, garden, structure, tower, layout): importlib.reload(m)
     return lib, cars, effects, garden, structure, layout
 def assemble(layout):
     sc = bpy.context.scene

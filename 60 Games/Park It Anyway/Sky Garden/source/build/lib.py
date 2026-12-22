@@ -39,6 +39,7 @@ PAL = {
     "TailLamp": ("FF4A3A", "Neon", 0, 0),
     "Cyan": ("52D6FF", "Neon", 0, 0), "FxPink": ("FF86DC", "Neon", 0, 0), "FxAmber": ("FFC23D", "Neon", 0, 0),
     "ToyBlue": ("5B9BE6", "SmoothPlastic", 0, 0), "ToyYellow": ("FFD04A", "SmoothPlastic", 0, 0),
+    "WindowDark": ("5B4A4E", "SmoothPlastic", 0, 0.12), "BoardInk": ("2E2530", "SmoothPlastic", 0, 0),
     "Marble": ("E8DAC6", "SmoothPlastic", 0, 0), "Rattan": ("9C6A42", "SmoothPlastic", 0, 0),
 }
 

@@ -1,6 +1,7 @@
 # Single source of truth for where every asset sits. Lobby coordinates (studs).
 import math, json
 from structure import EDGE, NO, resample, offset
+from tower import TIERS
 P = []
 def put(asset, x, y, z=0, rz=0, s=1, group="Structure", name=None): P.append(dict(asset=asset, x=round(x, 4), y=round(y, 4), z=round(z, 4), rz=round(rz, 4), s=s, group=group, name=name or asset))
 SPAWN = (0, -26); CARS = (-21.5, 15.5, 27); FX = (22.5, 19.5, -27); ARCH = (28.6, -2.8, -45); TREE = (-37, -7); CAFE = (-43.5, 21.5)
@@ -29,6 +30,10 @@ def make():
     put("Tree", TREE[0], TREE[1], 2.6, 0, group="Garden"); put("TreeBench", TREE[0], TREE[1], 0, 10, group="Seating"); put("CafeSet", CAFE[0], CAFE[1], 0, 25, group="Seating")
     put("Viewer", 9.5, 57.3, 0, -12, group="Overlook"); put("GardenBench", 37, -30, 0, 238, group="Seating")
     put("RearScreen", 0, -48.6, 0, 180, group="Structure")
+    # the tower below: 8 sectors per tier (foot heights in studs above the street; deck top is 216)
+    for name, (r, foot, h) in TIERS.items():
+        for i in range(8): put(name, 0, 0, foot - 216, i*45, group="Tower")
+    put("Podium", 0, 0, -216, 180, group="Tower"); put("GarageInside", 0, 0, -216, 180, group="Tower"); put("PodiumSides", 0, 0, -216, 180, group="Tower"); put("Leaderboard", 0, -47.7, 2.0, 180, group="Structure")
     def bed(x, y, rz, f1, f2, trail):
         x, y = inside(x, y, rz, "PlanterLong"); put("PlanterLong", x, y, 0, rz, group="Garden")
         for k, f in ((-2.1, f1), (2.1, f2)): u, v = along(x, y, rz, k, 0); put(f, u, v, 1.95, rz, group="Garden")
@@ -50,7 +55,7 @@ def make():
     for s in (-1, 1):                               # rear corners frame the arrival
         put("PlanterShort", s*27.6, -45.6, 0, s*8, group="Garden"); put("FlowersWhite" if s < 0 else "FlowersPink", s*27.6, -45.6, 2.55, s*8, 1.1, "Garden")
         put("PalmPot", s*34.2, -41.0, 0, s*40, 1.2, "Garden"); pier(s*21.6, -45.0)
-        for k in (-9, 9): put("PlanterLong", k, -45.15, group="Garden") if s > 0 else None
+        for k in (-9, 9): put("PlanterLong", k, -44.4, group="Garden") if s > 0 else None
     for k in (-9, 9):
-        for d, f in ((-2.1, "FlowersPink"), (2.1, "FlowersWhite")): put(f, k + d, -45.15, 1.95, group="Garden")
+        for d, f in ((-2.1, "FlowersPink"), (2.1, "FlowersWhite")): put(f, k + d, -44.4, 1.95, group="Garden")
     return P
