@@ -236,3 +236,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Interactive street (claude)
 - Added [[Park It Anyway - Interactive Street]]. Updated [[index]], [[2026-12-21]], [[START HERE - Park It Anyway]] and [[Park It Anyway - Sky Garden Lobby]].
+
+## [2026-12-21] update | Rooftop menus (codex)
+- Updated [[2026-12-21]] with Play and shop interface work.
