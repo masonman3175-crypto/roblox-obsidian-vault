@@ -61,7 +61,7 @@ def clip(poly, conv):
 def paving():
     a = Asset("Paving"); rnd = random.Random(12)
     ribbon_pts = [(p.x, p.y) for p in offset(EDGE, -.5, True)]
-    a.prism("Grout", ribbon_pts, -1.0, -.07, 0)
+    a.prism("Grout", ribbon_pts, -1.0, -.11, 0)
     hull = rrect(W - 2.6, D - 2.6, RC - 1.3, 14)
     # rings radiate from the overlook: (inner, outer, colour, tile length); real joints, not painted lines
     rings = [(0, 5, "Terracotta", 0), (5, 6, "StoneA", 5), (6, 14, "StoneC", 6.5), (14, 22, "StoneC", 7), (22, 23.2, "Terracotta", 6), (23.2, 28.6, "StoneB", 7)]
@@ -72,7 +72,7 @@ def paving():
         rings.append((r, r+w, "Terracotta" if w < 2 else ("StoneA" if (k % 4) < 3 else "StoneB"), 9 if w < 2 else 7.4)); r += w
     g = .055
     for ri, ro, col, L in rings:
-        if ri == 0: a.prism(col, circle(ro - g, 40, 0, OC), -.09, 0, 0); continue
+        if ri == 0: a.prism(col, circle(ro - g, 40, 0, OC), -.16, 0, 0); continue
         n = max(8, round(2*math.pi*(ri+ro)/2 / L)); rm = (ri+ro)/2
         for i in range(n):
             t0, t1 = 2*math.pi*i/n, 2*math.pi*(i+1)/n; gi, go = g/ri, g/ro; m = max(1, round((t1-t0)/.09))
@@ -83,7 +83,7 @@ def paving():
             if len(poly) < 3 or abs(area(poly)) < .25: continue
             c = col
             if col.startswith("Stone") and rnd.random() < .16: c = rnd.choice(("StoneA", "StoneB", "StoneC"))
-            a.prism(c, poly, -.09, 0, 0)
+            a.prism(c, poly, -.16, 0, 0)
     a.finish()
     # sweeping inlays: arrival medallion, one ribbon to GO DRIFT, one to CARS
     b = Asset("Inlays")
@@ -91,10 +91,10 @@ def paving():
     for P in (((3.0, -23.2), (12, -17), (17, -17), (24.6, -9.2)), ((-3.0, -23.2), (-11, -15), (-10, -3), (-16.2, 7.4))):
         V0 = [Vector((*p, 0)) for p in P]; n = 40; ts = [i/n for i in range(n+1)]
         mid = [V0[0]*(1-t)**3 + V0[1]*3*t*(1-t)**2 + V0[2]*3*t*t*(1-t) + V0[3]*t**3 for t in ts]
-        for off, w, col, z in ((0, .4, "Bronze", .07), (.95, 1.0, "Terracotta", .045), (-.95, 1.0, "Terracotta", .045)):
+        for off, w, col, z in ((0, .4, "Bronze", .17), (.95, 1.0, "Terracotta", .09), (-.95, 1.0, "Terracotta", .09)):
             ribbon(b, col, offset(mid, off, False), [(-w/2, -.05), (w/2, -.05), (w/2, z), (-w/2, z)])
-    for ro, col, z0, z1 in ((4.2, "Terracotta", -.05, .045), (3.4, "Vanilla", -.05, .08), (.9, "Bronze", -.05, .11)): b.prism(col, circle(ro, 40, 0, -26), z0, z1, 0)
-    for i in range(8): b.prism("Bronze", [(0.28, 1.25), (0, 3.1), (-.28, 1.25)], .0, .11, 0, 1, T(0, -26, 0, rz=i*45))
+    for ro, col, z0, z1 in ((4.2, "Terracotta", -.05, .1), (3.4, "Vanilla", -.03, .18), (.9, "Bronze", 0, .27)): b.prism(col, circle(ro, 40, 0, -26), z0, z1, 0)
+    for i in range(8): b.prism("Bronze", [(0.28, 1.25), (0, 3.1), (-.28, 1.25)], .0, .27, 0, 1, T(0, -26, 0, rz=i*45))
     b.finish()
 
 def crown():
@@ -107,7 +107,7 @@ def crown():
     ribbon(a, "Limestone", path, [(-1.2, -3.3), (0, -3.3), (0, -.5), (.45, -.3), (.55, .0), (.45, .28), (.1, .34), (-.6, .34), (-1.2, .1)], True)
     ribbon(a, "Bronze", path, rect(-.1, .16, -.95, -.72, .03), True); ribbon(a, "Bronze", path, rect(-.1, .16, -3.12, -2.9, .03), True)
     # parapet everywhere except the overlook
-    par = EDGE[NO-1:] + [EDGE[0]]; ribbon(a, "Limestone", par, rect(-1.05, -.1, .3, 2.1, .05)); ribbon(a, "StoneA", par, rect(-1.4, .22, 2.1, 2.5, .12)); ribbon(a, "LimeShade", par, rect(-1.2, -1.0, 0.0, .5, .05))
+    par = EDGE[NO-1:] + [EDGE[0]]; ribbon(a, "Limestone", par, rect(-1.05, -.1, .3, 2.1, .05)); ribbon(a, "StoneA", par, rect(-1.4, .22, 2.1, 2.5, .12)); ribbon(a, "LimeShade", par, rect(-1.36, -.95, -.05, .5, .05))
     ov = EDGE[:NO]; ribbon(a, "StoneA", ov, rect(-1.0, .0, .3, .72, .1))
     a.finish()
     # railing: brass rail, slim posts, clear panels
@@ -126,28 +126,28 @@ def crown():
     c.upright("BronzeDark", arc(1.75, 0, 180, 14, 0, -9.7), -1.95, -1.3, .06)
     for i in range(7):
         t = math.radians(12 + 26*i); c.tube("Bronze", [(0, -1.98, -9.62), (1.62*math.cos(t), -2.0, -9.68 + 1.62*math.sin(t))], [.07, .19], 6)
-    c.upright("Bronze", arc(.42, 0, 180, 8, 0, -9.7), -2.15, -1.8, .05)
+    c.upright("Bronze", arc(.42, 0, 180, 8, 0, -9.62), -2.17, -1.8, .05)
     X = 6.8                                                       # window centred between piers
     def win(w, z0, h): return [(X - w/2, z0), (X + w/2, z0), (X + w/2, z0 + h - w/2)] + [(X + w/2*math.cos(t), z0 + h - w/2 + w/2*math.sin(t)) for t in [math.pi*i/10 for i in range(1, 10)]] + [(X - w/2, z0 + h - w/2)]
     M = T(0, 52.0, 0) @ T(rz=0)
     def bend(col, pts, y0, y1, b): c.upright(col, pts, y0, y1, b, 1, T(0, 52, 0) @ T(rz=7.5) @ T(-X, -51.55, 0))
-    bend("LimeShade", win(5.7, -19.0, 10.0), -.75, .4, .08); bend("BronzeDark", win(4.8, -18.6, 9.2), -.95, 0, .05); bend("WindowGlow", win(4.2, -18.3, 8.6), -1.03, -.6, .02)
-    for x in (-1.05, 1.05, 0): c.box("Bronze", (x, -1.08, -14.6 if x else -14.2), (.16, .14, 7.4 if x else 8.2), .02, 1, T(0, 52, 0) @ T(rz=7.5) @ T(0, -51.55, 0))
-    for z in (-16.4, -14.4, -12.4): c.box("Bronze", (0, -1.09, z), (4.2, .13, .16), .02, 1, T(0, 52, 0) @ T(rz=7.5) @ T(0, -51.55, 0))
+    bend("LimeShade", win(5.7, -19.0, 10.0), -.75, .4, .08); bend("BronzeDark", win(4.8, -18.6, 9.2), -.95, 0, .05); bend("WindowGlow", win(4.2, -18.3, 8.6), -1.06, -.6, .02)
+    for x in (-1.05, 1.05, 0): c.box("Bronze", (x, -1.13, -14.6 if x else -14.2), (.16, .14, 7.4 if x else 8.2), .02, 1, T(0, 52, 0) @ T(rz=7.5) @ T(0, -51.55, 0))
+    for z in (-16.4, -14.4, -12.4): c.box("Bronze", (0, -1.12, z), (4.2, .13, .16), .02, 1, T(0, 52, 0) @ T(rz=7.5) @ T(0, -51.55, 0))
     c.finish()
     # bronze fan for the terrace fascia (origin on the fascia face, z = deck top)
-    f = Asset("FasciaFan"); f.upright("LimeShade", rrect(4.6, 1.75, .25, 3, 0, -1.92), -.14, .1, .05); f.upright("BronzeDark", arc(1.0, 0, 180, 12, 0, -2.55), -.24, -.1, .03)
-    for i in range(5): t = math.radians(18 + 36*i); f.tube("Bronze", [(0, -.24, -2.5), (.92*math.cos(t), -.26, -2.52 + .92*math.sin(t))], [.05, .13], 6)
+    f = Asset("FasciaFan"); f.upright("LimeShade", rrect(4.6, 1.75, .25, 3, 0, -1.92), -.16, .1, .05); f.upright("BronzeDark", arc(1.0, 0, 180, 12, 0, -2.55), -.28, -.1, .03)
+    for i in range(5): t = math.radians(18 + 36*i); f.tube("Bronze", [(0, -.3, -2.5), (.92*math.cos(t), -.32, -2.52 + .92*math.sin(t))], [.05, .13], 6)
     for s in (-1, 1): f.box("Bronze", (s*1.62, -.2, -1.92), (.5, .14, 1.1), .04); f.box("Bronze", (s*1.2, -.2, -2.4), (.2, .14, .3), .03)
     f.finish()
     # console bracket under the projecting overlook (front -Y = outward)
     b = Asset("Bracket"); pr = [(0, -8.1), (-2.2, -8.1), (-2.9, -7.6), (-3.3, -6.9), (-5.0, -6.2), (-7.4, -5.6), (-8.8, -4.8), (-8.8, -4.2), (0, -4.2)]
-    b.prism("Limestone", pr, -.75, .75, .12, 2, Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))); b.prism("LimeShade", [(x*.78 - .25, z*.9 - .75) for x, z in pr], -.84, .84, .04, 1, Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))))
+    b.prism("Limestone", pr, -.75, .75, .12, 2, Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))); b.prism("LimeShade", [(x*.78 - .25, z*.9 - .75) for x, z in pr], -.88, .88, .04, 1, Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))))
     b.finish()
 
 def rear():
     a = Asset("RearScreen"); L = 46         # garden wall behind spawn, front -Y toward terrace once turned
-    a.box("LimeShade", (0, 0, .45), (L + 1, 3.0, .9), .1, 2); a.box("Limestone", (0, .2, 4.1), (L, 1.7, 6.6), .1); a.box("StoneA", (0, .1, 7.6), (L + 1.2, 2.7, .5), .12, 2); a.box("LimeShade", (0, .1, 7.2), (L + .5, 2.2, .35), .06)
+    a.box("LimeShade", (0, 0, .45), (L + 1, 3.0, .9), .1, 2); a.box("Limestone", (0, .2, 4.0), (L, 1.7, 6.3), .1); a.box("StoneA", (0, .1, 7.6), (L + 1.2, 2.7, .5), .12, 2); a.box("LimeShade", (0, .1, 7.2), (L + .5, 2.2, .35), .06)
     for i in range(6):
         x = -L/2 + 1.4 + i*(L - 2.8)/5; a.box("Limestone", (x, -.55, 4.4), (2.6, 1.3, 7.6), .1); a.box("StoneA", (x, -.45, 8.35), (3.1, 2.4, .4), .1, 2); a.box("Bronze", (x, -1.24, 4.4), (.36, .12, 5.0), .03)
         a.upright("BronzeDark", arc(.95, 0, 180, 10, x, 7.1), -1.34, -1.1, .04)
@@ -155,9 +155,9 @@ def rear():
     for i in range(5):
         x = -L/2 + 1.4 + (i + .5)*(L - 2.8)/5; w, z0, h = 5.0, 1.5, 5.2
         A = lambda w, z0, h: [(x - w/2, z0), (x + w/2, z0)] + [(x + w/2*math.cos(t), z0 + h - w*.32 + w*.32*math.sin(t)) for t in [math.pi*q/12 for q in range(13)]]
-        a.upright("LimeShade", A(5.6, 1.2, 5.75), -.82, -.4, .06); a.upright("BronzeDark", A(5.0, 1.45, 5.25), -.9, -.5, .04); a.upright("WindowGlow", A(4.5, 1.65, 4.85), -.95, -.8, .02)
-        for dx in (-1.1, 0, 1.1): a.box("Bronze", (x + dx, -.98, 3.85 if dx else 4.05), (.14, .12, 4.4 if dx else 4.8), .02)
-        for z in (2.9, 4.4): a.box("Bronze", (x, -.99, z), (4.5, .11, .14), .02)
+        a.upright("LimeShade", A(5.6, 1.2, 5.75), -.82, -.4, .06); a.upright("BronzeDark", A(5.0, 1.45, 5.25), -.9, -.5, .04); a.upright("WindowGlow", A(4.5, 1.65, 4.85), -1.02, -.8, .02)
+        for dx in (-1.1, 0, 1.1): a.box("Bronze", (x + dx, -1.09, 3.85 if dx else 4.05), (.14, .12, 4.4 if dx else 4.8), .02)
+        for z in (2.9, 4.4): a.box("Bronze", (x, -1.08, z), (4.5, .11, .14), .02)
     a.finish()
     # GO DRIFT landing: raised curb, planted cheeks, glass guard. Origin = arch origin, extends +Y
     g = Asset("DriftLanding")
@@ -166,7 +166,7 @@ def rear():
         for y in (2.9, 6.7, 10.5, 14.3): g.box("Bronze", (s*8.1, y, 2.35), (.3, .2, 3.4), .04)
     g.box("LimeShade", (0, 14.9, .35), (17.3, 1.1, .7), .08, 2); g.box("Glass", (0, 14.9, 2.35), (15.9, .1, 3.0), 0); g.tube("Brass", [(-8.1, 14.9, 4.1), (8.1, 14.9, 4.1)], .16, 8)
     for x in (-8.0, -4, 0, 4, 8.0): g.box("Bronze", (x, 14.9, 2.35), (.2, .3, 3.4), .04)
-    g.prism("InkSoft", rrect(14.6, 11.2, .8, 4, 0, 8.4), .0, .05, 0)
-    for k in range(3): z = 4.2 + k*3.0; g.prism("Yellow", [(-2.6, z), (0, z + 1.5), (2.6, z), (2.6, z + .8), (0, z + 2.3), (-2.6, z + .8)], .03, .085, 0)
+    g.prism("InkSoft", rrect(14.6, 11.2, .8, 4, 0, 8.4), -.05, .1, 0)
+    for k in range(3): z = 4.2 + k*3.0; g.prism("Yellow", [(-2.6, z), (0, z + 1.5), (2.6, z), (2.6, z + .8), (0, z + 2.3), (-2.6, z + .8)], .03, .2, 0)
     g.finish()
 def build(): paving(); crown(); rear()

@@ -73,7 +73,7 @@ def bench():
         if not full: bm.faces.new(rows[0]); bm.faces.new(rows[-1][::-1])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces); a._add(col, bm)
     annulus("LimeShade", 6.7, 8.15, 2.34, 2.72)                      # planter coping
-    a.lathe("Soil", [(6.75, 2.2), (4.0, 2.5), (0, 2.75)], 32)
+    a.lathe("Soil", [(6.75, 2.42), (4.0, 2.62), (0, 2.82)], 32)
     # horseshoe bench: open on the wall side (away from the terrace)
     A0, A1 = -150, 150; annulus("BronzeDark", 8.3, 8.6, 1.28, 1.5, 60, A0, A1); annulus("BronzeDark", 10.3, 10.6, 1.28, 1.5, 60, A0, A1)
     n = 96
@@ -124,14 +124,14 @@ def planters():
         a.box("LimeShade", (0, 0, .2), (w + .3, d + .3, .4), .08, 2); a.box("Limestone", (0, 0, h/2 + .1), (w, d, h - .4), .06)
         for y in (-1, 1): 
             for i in range(round(w/2.2)):
-                x = -w/2 + w*(i + .5)/round(w/2.2); a.upright("LimeShade", rrect(w/round(w/2.2) - .45, h - 1.25, .14, 2, x, h/2 + .08), y*(d/2 + .05) - .04, y*(d/2 + .05) + .04, .03)
+                x = -w/2 + w*(i + .5)/round(w/2.2); a.upright("LimeShade", rrect(w/round(w/2.2) - .45, h - 1.25, .14, 2, x, h/2 + .08), y*(d/2 + .02) - .09, y*(d/2 + .02) + .09, .03)
         t = .42
         for y in (-1, 1): a.box("StoneA", (0, y*(d/2 - t/2 + .1), h - .02), (w + .36, t + .2, .34), .08, 2)
         for x in (-1, 1): a.box("StoneA", (x*(w/2 - t/2 + .1), 0, h - .021), (t + .2, d - .3, .33), .06, 1)
         a.box("Soil", (0, 0, h - .3), (w - .6, d - .6, .2), .02); a.finish()
     a = Asset("Pier")
     a.box("LimeShade", (0, 0, .25), (3.1, 3.1, .5), .1, 2); a.box("Limestone", (0, 0, 1.95), (2.6, 2.6, 3.1), .1, 2)
-    for r in range(4): a.upright("LimeShade", rrect(1.6, 2.1, .2, 3, 0, 1.95), -1.36, -1.28, .04, 1, T(rz=90*r))
+    for r in range(4): a.upright("LimeShade", rrect(1.6, 2.1, .2, 3, 0, 1.95), -1.42, -1.28, .04, 1, T(rz=90*r))
     a.box("LimeShade", (0, 0, 3.55), (2.9, 2.9, .22), .06); a.box("StoneA", (0, 0, 3.82), (3.25, 3.25, .34), .1, 2); a.finish()
     a = Asset("Lantern")                                    # 2.6 high
     a.box("BronzeDark", (0, 0, .09), (1.15, 1.15, .18), .05, 2); a.box("BronzeDark", (0, 0, .24), (.9, .9, .14), .04)

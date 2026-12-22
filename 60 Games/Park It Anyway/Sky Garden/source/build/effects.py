@@ -18,18 +18,18 @@ def build():
     a.prism("Vanilla", rrect(13.7, 7.5, 1.5, 6), .3, .95, .08, 2)
     a.prism("CoralDeep", rrect(13.2, 7.0, 1.35, 6), .95, 1.12, .03)
     a.prism("Vanilla", rrect(13.4, 7.2, 1.4, 6), 1.12, 2.75, .1, 2)
-    for z in (1.42, 1.86, 2.3): a.prism("Coral", rrect(13.56, 7.36, 1.45, 6), z, z + .22, .05)   # speed bands
+    for z in (1.42, 1.86, 2.3): a.prism("Coral", rrect(13.62, 7.42, 1.48, 6), z, z + .22, .05)   # speed bands
     a.upright("CoralDeep", rrect(5.6, 1.35, .5, 5, 0, 1.94), -3.86, -3.6, .08, 2)              # centre badge
-    a.upright("Vanilla", rrect(5.1, .95, .36, 5, 0, 1.94), -3.93, -3.84, .03)
-    for i, c in enumerate(("Coral", "PinkDeep", "Yellow")): a.upright(c, star(.36, .42, 4, -1.4 + 1.4*i, 1.94, i*.2), -4.0, -3.91, .02)
+    a.upright("Vanilla", rrect(5.1, .95, .36, 5, 0, 1.94), -3.97, -3.84, .03)
+    for i, c in enumerate(("Coral", "PinkDeep", "Yellow")): a.upright(c, star(.36, .42, 4, -1.4 + 1.4*i, 1.94, i*.2), -4.09, -3.93, .02)
     a.prism("Coral", rrect(14.4, 8.2, 1.75, 7), 2.75, 2.98, .06); a.prism("Marble", rrect(14.7, 8.5, 1.85, 7), 2.98, 3.24, .09, 2)
     # cabinet block with one wide plum recess
     a.prism("Coral", rrect(12.6, 3.8, .7, 5, 0, 1.6), 3.24, 8.3, .06)
     a.upright("CoralDeep", rrect(11.4, 4.45, .55, 5, 0, 5.75), -.62, -.2, .12, 2)
     a.upright("Vanilla", rrect(10.9, 3.98, .42, 5, 0, 5.75), -.72, -.55, .05)
-    a.upright("Plum", rrect(10.4, 3.5, .3, 4, 0, 5.75), -.78, -.65, .03)
+    a.upright("Plum", rrect(10.4, 3.5, .3, 4, 0, 5.75), -.84, -.65, .03)
     for x in (-3.45, 0, 3.45):   # three sample niches: plate + brass mount
-        a.upright("PlumMid", rrect(3.1, 2.9, .4, 5, x, 5.8), -.83, -.76, .02)
+        a.upright("PlumMid", rrect(3.1, 2.9, .4, 5, x, 5.8), -.96, -.8, .02)
         a.lathe("Brass", [(.42, 0), (.42, .08), (.18, .14), (.12, .3), (0, .32)], 12, T(x, -1.05, 4.0))
     a.box("PlumMid", (0, -1.05, 3.95), (10.2, .9, .12), .04)
     # flared supports (leaning blades) + curved end shelves
@@ -46,8 +46,8 @@ def build():
         M = T(s*3.4, -2.75, 3.24, rz=-s*10)
         a.prism("Ink", rrect(1.0, .7, .15, 3), 0, .1, .03, 1, M); S = M @ T(0, .05, .55, rx=-35)
         a.box("InkSoft", (0, .22, .3), (.5, .22, .5), .05, 1, M)
-        a.box("Ink", (0, 0, 0), (1.35, .18, 1.05), .07, 2, S); a.box("PlumMid", (0, -.1, 0), (1.14, .04, .84), .015, 1, S)
-        a.upright("FxPink" if s < 0 else "FxAmber", star(.26, .4), -.15, -.1, .005, 1, S)
+        a.box("Ink", (0, 0, 0), (1.35, .18, 1.05), .07, 2, S); a.box("PlumMid", (0, -.13, 0), (1.14, .1, .84), .015, 1, S)
+        a.upright("FxPink" if s < 0 else "FxAmber", star(.26, .4), -.28, -.15, .005, 1, S)
     # jar of sparkle sticks and a small tray on the counter
     a.lathe("Glass", [(.3, 0), (.36, .08), (.36, .6), (.28, .7), (0, .7)], 14, T(-.7, -2.7, 3.24))
     for i, c in enumerate(("Coral", "Yellow", "PinkDeep", "Mint")): a.tube(c, [(-.7 + .1*math.cos(i*1.57), -2.7 + .1*math.sin(i*1.57), 3.3), (-.7 + .3*math.cos(i*1.57), -2.7 + .3*math.sin(i*1.57), 4.35)], .05, 5)
@@ -56,32 +56,32 @@ def build():
     # canopy: three stepped layers with rounded ends
     a.prism("CoralDeep", rrect(14.4, 8.6, 2.0, 8, 0, -.2), 8.3, 8.55, .1, 2)
     a.prism("Coral", rrect(15.6, 9.6, 2.5, 8, 0, -.3), 8.55, 9.5, .22, 3)
-    a.prism("Vanilla", rrect(15.75, 9.75, 2.55, 8, 0, -.3), 8.92, 9.12, .05)
+    a.prism("Vanilla", rrect(15.85, 9.85, 2.6, 8, 0, -.3), 8.92, 9.12, .05)
     a.prism("Coral", rrect(13.6, 7.8, 2.2, 8, 0, .1), 9.5, 10.35, .24, 3)
-    a.prism("CoralDeep", rrect(13.7, 7.9, 2.22, 8, 0, .1), 9.55, 9.72, .04)
+    a.prism("CoralDeep", rrect(13.85, 8.05, 2.28, 8, 0, .1), 9.55, 9.72, .04)
     a.prism("Coral", rrect(10.8, 5.6, 1.9, 8, 0, .5), 10.35, 11.05, .24, 3)
     for x in (-3.9, 0, 3.9):
         a.prism("Vanilla", rrect(1.9, .74, .2, 4, x, -2.9), 8.18, 8.36, .03); a.prism("WarmLight", rrect(1.5, .42, .12, 4, x, -2.9), 8.1, 8.2, .02)
     # sign: squarer capsule, tucked between steps
     a.upright("Coral", rrect(9.9, 2.5, .95, 7, 0, 10.35), -5.75, -3.4, .2, 3)
-    a.upright("Vanilla", rrect(9.3, 1.98, .72, 7, 0, 10.35), -5.84, -5.66, .05); a.upright("Plum", rrect(8.95, 1.66, .58, 7, 0, 10.35), -5.92, -5.78, .04)
-    a.text("Vanilla", "EFFECTS", 1.62, .2, T(0, -5.99, 10.35), spacing=1.05, bevel=.025)
+    a.upright("Vanilla", rrect(9.3, 1.98, .72, 7, 0, 10.35), -5.87, -5.66, .05); a.upright("Plum", rrect(8.95, 1.66, .58, 7, 0, 10.35), -5.98, -5.78, .04)
+    a.text("Vanilla", "EFFECTS", 1.62, .2, T(0, -6.08, 10.35), spacing=1.05, bevel=.025)
     # finished back: roll shutter + vent + kick rail
     a.upright("Vanilla", rrect(7.4, 3.5, .35, 4, -1.4, 5.7), 3.45, 3.62, .06)
-    for i in range(8): a.box("CoralDeep", (-1.4, 3.66, 4.28 + i*.4), (6.8, .14, .34), .06, 2)
+    for i in range(8): a.box("CoralDeep", (-1.4, 3.7, 4.28 + i*.4), (6.8, .14, .34), .06, 2)
     a.lathe("Brass", [(.3, -.05), (.3, .05)], 12, T(-1.4, 3.8, 4.25, rx=90))
-    a.upright("CoralDeep", rrect(1.9, 3.5, .3, 4, 4.45, 5.7), 3.46, 3.58, .05)
-    for i in range(6): a.box("Vanilla", (4.45, 3.62, 4.6 + i*.42), (1.45, .12, .16), .04)
+    a.upright("CoralDeep", rrect(1.9, 3.5, .3, 4, 4.45, 5.7), 3.46, 3.62, .05)
+    for i in range(6): a.box("Vanilla", (4.45, 3.7, 4.6 + i*.42), (1.45, .12, .16), .04)
     a.finish()
 
     # --- samples (origin at niche centre, thin solids; still legible with animation off)
     s1 = Asset("SampleSwoosh")
     p, L, R = ribbon(s1, "Cyan", curve(.1, -.1, 1.05, 205, 20, 18, 1.1, .85), .95, .1, 0); s1.upright("Cyan", p, -.09, .09, .04)
-    p, _, _ = ribbon(s1, "ScreenLine", curve(.2, -.45, 1.0, 190, 45, 14, 1.0, .75), .3, .05, 0); s1.upright("ScreenLine", p, -.15, -.02, .02)
+    p, _, _ = ribbon(s1, "ScreenLine", curve(.2, -.45, 1.0, 190, 45, 14, 1.0, .75), .3, .05, 0); s1.upright("ScreenLine", p, -.2, -.02, .02)
     s1.finish()
     s2 = Asset("SampleSparkle")
     p, _, _ = ribbon(s2, "FxPink", curve(0, 0, .95, 230, -60, 22, 1.05, .9, -.25), .42, .12, 0); s2.upright("FxPink", p, -.08, .08, .03)
-    for r, x, z, t in ((.42, .1, .12, .1), (.24, -.95, .75, .4), (.2, 1.05, .72, 0), (.17, .75, -.85, .3)): s2.upright("White", star(r, .32, 4, x, z, t), -.12, .1, .02)
+    for r, x, z, t in ((.42, .1, .12, .1), (.24, -.95, .75, .4), (.2, 1.05, .72, 0), (.17, .75, -.85, .3)): s2.upright("White", star(r, .32, 4, x, z, t), -.2, .1, .02)
     s2.finish()
     s3 = Asset("SampleChecker")
     c = curve(0, -.25, 1.0, 215, 15, 16, 1.2, .95); _, L, R = ribbon(s3, "FxAmber", c, .85, .85, 0)
@@ -117,21 +117,21 @@ def arch():
                 for j in range(4):
                     cw = .74; x0 = 6.42; z = 3.0 + j*cw
                     x = s*(x0 + cw/2 + i*cw)
-                    a.box("Ink" if (i + j) % 2 == 0 else "White", (x + s*.0, -D/2 - .02, z), (cw, .12, cw), .02, 1, M)
+                    a.box("Ink" if (i + j) % 2 == 0 else "White", (x, -D/2 - .04, z), (cw, .2, cw), .02, 1, M)
         for s in (-1, 1):   # small flags beside the wordmark
             for i in range(4):
                 for j in range(3):
-                    if (i + j) % 2 == 0: a.box("Ink", (s*5.9 + (i - 1.5)*.4, -D/2 - .02, 13.2 + (j - 1)*.4 - .5*s*(i-1.5)*.4), (.4, .1, .4), .01, 1, M)
-        wd = a.text("Ink", "GO DRIFT", 2.25, .22, M @ T(0, -D/2 - .03, 13.95), shear=.24, spacing=1.0, bevel=.02)
+                    if (i + j) % 2 == 0: a.box("Ink", (s*5.9 + (i - 1.5)*.4, -D/2 - .02, 13.2 + (j - 1)*.4 - .5*s*(i-1.5)*.4), (.4, .2, .4), .01, 1, M)
+        wd = a.text("Ink", "GO DRIFT", 2.25, .22, M @ T(0, -D/2 - .06, 13.95), shear=.24, spacing=1.0, bevel=.02)
     # outer side checks wrap
     for s in (-1, 1):
         for i in range(5):
-            for j in range(5): a.box("Ink" if (i + j) % 2 == 0 else "White", (s*(W/2 + .24 - (3.0 + j*.68)*.034), -1.36 + i*.68, 3.0 + j*.68), (.12, .68, .68), .02)
+            for j in range(5): a.box("Ink" if (i + j) % 2 == 0 else "White", (s*(W/2 + .42 - (3.0 + j*.68)*.034), -1.36 + i*.68, 3.0 + j*.68), (.4, .68, .68), .02)
     # threshold: checkered sill + two chevrons set into it
-    a.prism("Ink", rrect(11.0, 5.0, .3, 3), 0, .06, .02)
+    a.prism("Ink", rrect(11.0, 5.0, .3, 3), -.05, .1, .02)
     for i in range(16):
         for j in range(2):
             if (i + j) % 2 == 0:
-                for y in (-2.05, 2.05): a.box("White", (-5.1 + i*.68, y + (j - .5)*.36 * 1, .065), (.68, .36, .05), .005)
-    for k in (-.95, .35): a.prism("Amber", [(-2.2, k), (0, k + 1.0), (2.2, k), (2.2, k + .55), (0, k + 1.55), (-2.2, k + .55)], .05, .09, .01)
+                for y in (-2.05, 2.05): a.box("White", (-5.1 + i*.68, y + (j - .5)*.36, .15), (.68, .36, .1), .005)
+    for k in (-.95, .35): a.prism("Amber", [(-2.2, k), (0, k + 1.0), (2.2, k), (2.2, k + .55), (0, k + 1.55), (-2.2, k + .55)], .05, .2, .01)
     a.finish(); print("wordmark width", wd)
