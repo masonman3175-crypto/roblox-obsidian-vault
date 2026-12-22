@@ -36,11 +36,12 @@ updated: 2026-12-21
 - Driving, drifting, camera, skids, score.
 - One test sedan you can launch, dent and hit again mid-air. Two players see the same crash.
 - Rooftop lobby, loading screen, GO DRIFT into the garage, top scores board, day and night.
+- Smashable street around the garage: 13 parked cars and 68 props that fly, break and come back. See [[Park It Anyway - Interactive Street]].
 - Matching tower, plus one finished street corner with shops and a moving train.
 
 ## Not built yet
 - **Parking.** The gap, the fit check and the double launch are the main idea of the game and are not in Studio.
-- More than one car to hit. `SedanController` handles one target and needs a refactor first.
+- Parked cars in the street launch, but do not dent like the test sedan. `SedanController` still handles one target.
 - CARS and EFFECTS shops (display only), garage, saving anything except best scores, sound, phone and gamepad driving.
 - The rest of the city. Past the first corner it is mostly baseplate.
 
@@ -71,6 +72,7 @@ To skip the lobby while testing driving, set `StartMode = "DrivingTest"` in `Con
 - Update this page when something big ships.
 
 ## Read more
+- Smashable street: [[Park It Anyway - Interactive Street]]
 - Lobby, tower, sky: [[Park It Anyway - Sky Garden Lobby]]
 - How crashes sync: [[Park It Anyway - Multiplayer Destruction]]
 - Hit feel and damage: [[Park It Anyway - Impact Feel and Breakaway Sedan]]

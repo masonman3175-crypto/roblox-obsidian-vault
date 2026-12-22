@@ -233,3 +233,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Park It Anyway handoff (claude)
 - Added [[START HERE - Park It Anyway]], linked it from [[index]], CLAUDE.md, AGENTS.md, README and [[Project Joyride - Game Hub]]. Committed the One Bay prototype files.
+
+## [2026-12-21] update | Interactive street (claude)
+- Added [[Park It Anyway - Interactive Street]]. Updated [[index]], [[2026-12-21]], [[START HERE - Park It Anyway]] and [[Park It Anyway - Sky Garden Lobby]].

@@ -11,7 +11,7 @@ Claude, 2026-12-21. Brief: [[Park It Anyway - Build Sky Garden Lobby]]. Place "u
 | --- | --- |
 | Tower matches the lobby | Cream and bronze stepped tower with arched windows and a garage podium. The old dark neon shaft is gone. |
 | Better loading screen | A real screenshot of the roof. The bar counts lobby meshes that have downloaded. No forced wait. |
-| Leaderboard | Back wall, top 8 best scores. Live servers save all time scores. Studio shows "THIS SERVER" and never saves. |
+| Leaderboard | Glass board, top 8 best scores with headshots. Live servers save all time scores. Studio never saves. Redesign notes: [[Park It Anyway - Interactive Street]]. |
 | More ambience | Drifting clouds, mist at the roof edge, dust by day, fireflies at night, more petals, a small flock of birds. |
 | GO DRIFT works | Walk through the arch and you are in your truck in the garage. H goes back to the roof, T goes to the sedan test lot. |
 | Sunset and night | Tuned looks for day, sunset, dusk and night, on a 15 minute day shared by everyone. Windows light up at sunset. |

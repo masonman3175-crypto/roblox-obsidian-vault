@@ -43,6 +43,7 @@ Rules: see the Wiki schema section in `CLAUDE.md` / `AGENTS.md`. Timeline: [[log
 - [[Overcast Rowhouse Street]] - overcast haze, brick rowhouses, power lines, street cover (idea)
 
 ## Systems
+- [[Park It Anyway - Interactive Street]] - smashable props and parked cars around the garage, config, limits and tests (building)
 - [[START HERE - Park It Anyway]] - setup, controls, what works and what is next for the active game (building)
 - [[Park It Anyway Build Order]] - priority sequence, team split, free-drive layout and test gates (planned)
 - [[Park It Anyway Driving and Impact Feel]] - handling, parking geometry, impact timing, camera and audio priorities (planned)
