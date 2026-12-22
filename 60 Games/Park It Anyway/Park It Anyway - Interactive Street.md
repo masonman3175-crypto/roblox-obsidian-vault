@@ -8,7 +8,7 @@ updated: 2026-12-21
 
 # Park It Anyway - Interactive Street
 
-The streets around the garage are smashable: 81 props, 13 of them parked cars. Part of [[START HERE - Park It Anyway]]. Crash syncing follows the same idea as [[Park It Anyway - Multiplayer Destruction]].
+The streets around the garage are smashable: 103 props, 13 of them parked cars. Part of [[START HERE - Park It Anyway]]. Crash syncing follows the same idea as [[Park It Anyway - Multiplayer Destruction]].
 
 ![[Street Props/screenshots/row-smash.jpg]]
 ![[Street Props/screenshots/parked-cars.jpg]]
@@ -19,6 +19,7 @@ The streets around the garage are smashable: 81 props, 13 of them parked cars. P
 | Light | cone, box, chair, trolley, crate, barrier | Flies easily, almost no speed lost. Crates burst into planks and apples. |
 | Medium | table, can, bench, newspaper box, mailbox, meter, sign, bollard, hydrant | Tumbles and slides. Cans lose the lid, benches lose their legs, hydrants leave a water jet for 7 s. |
 | Heavy | planter, street lamp | Lamps lean from 12 studs/s and snap from 42. Planters break loose from 11. |
+| Tree and light | street tree, cherry tree, traffic light | Solid at a crawl. Snap at the base at speed, with leaves or sparks. |
 | Vehicle | hatch, sedan, taxi, SUV, van | Same collision as the test sedan, using each car's own size and weight. Drops the struck bumper and hubcaps, lights flash. |
 
 Bolted props and parked cars are solid when the truck is slow, so a gentle bump is just a bump.
@@ -51,7 +52,7 @@ Bolted props and parked cars are solid when the truck is slow, so a gentle bump 
 - **Sounds:** edit ids in `StreetConfig.Audio.Sounds`. Empty lists (`Glass`, `Land`, `Alarm`) are hooks with no sound yet. `Audio.Enabled = false` mutes them all.
 - **Debug:** `StreetConfig.Trace = true` prints how each predicted hit compared with the server (Studio only).
 - **Later scoring:** `StreetPropService.Launched`, `Restored` and `PoseOf` are ready for near misses and dodges. Nothing uses them.
-- **New walls:** props bounce off the boxes in `StreetConfig.Walls`. Add one when a building is added.
+- **New walls:** a building needs a box in `Workspace.City.Colliders` (stops the truck) and one in `StreetConfig.Walls` (props bounce off it).
 
 ## Also in this pass
 - **Garage sign:** APEX GARAGE is gone. A brass parking emblem sits over raised GARAGE lettering, backlit (`ApexTower.GarageSign`).
@@ -79,10 +80,9 @@ Bolted props and parked cars are solid when the truck is slow, so a gentle bump 
 
 ## Known gaps
 - About 1 in 10 predicted hits is corrected by the server, mostly second touches on props already flying.
-- Street trees are not solid, and their leaves can block the camera on the sidewalk.
 
 ## Rollback
 `ServerStorage.Backups["BeforeStreetProps_2026-12-21"]` has the old scripts, street furniture, sign and leaderboard. To switch only the smashing off, set `StreetConfig.Enabled = false`.
 
-## Future map task: rooftop view
-Not started, on purpose. From the roof you should see a massive city: skyscrapers, layered distant buildings, moving traffic and haze that adds depth.
+## Rooftop view
+The skyline is built. See [[Park It Anyway - City Look]].

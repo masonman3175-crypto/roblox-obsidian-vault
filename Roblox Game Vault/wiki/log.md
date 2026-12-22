@@ -239,3 +239,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-21] update | Rooftop menus (codex)
 - Updated [[2026-12-21]] with Play and shop interface work.
+
+## [2026-12-21] update | City look pass (claude)
+- Added [[Park It Anyway - City Look]]. Updated [[index]], [[2026-12-21]], [[START HERE - Park It Anyway]] and [[Park It Anyway - Interactive Street]].

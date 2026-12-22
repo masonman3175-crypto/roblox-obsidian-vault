@@ -4,6 +4,8 @@ Claude, 2026-12-21. Brief: [[Park It Anyway - Build Sky Garden Lobby]]. Place "u
 
 ![[60 Games/Park It Anyway/Sky Garden/screenshots/play-spawn.jpg]]
 
+> **Newer:** the loading screen, day lengths, GO DRIFT scene and garage changed after this note. See [[Park It Anyway - City Look]].
+
 ## Update: matching tower, working GO DRIFT, day cycle (same day, later)
 ![[60 Games/Park It Anyway/Sky Garden/screenshots/play-tower-night.jpg]]
 

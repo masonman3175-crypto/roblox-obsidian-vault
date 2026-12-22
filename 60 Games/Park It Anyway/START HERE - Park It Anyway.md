@@ -36,14 +36,16 @@ updated: 2026-12-21
 - Driving, drifting, camera, skids, score.
 - One test sedan you can launch, dent and hit again mid-air. Two players see the same crash.
 - Rooftop lobby, loading screen, GO DRIFT into the garage, top scores board, day and night.
-- Smashable street around the garage: 13 parked cars and 68 props that fly, break and come back. See [[Park It Anyway - Interactive Street]].
-- Matching tower, plus one finished street corner with shops and a moving train.
+- GO DRIFT scene: the garage door opens, the truck drives itself out, the door shuts, then you get the wheel. Any key skips it.
+- Smashable street around the garage: 13 parked cars and 90 props, including trees and traffic lights. See [[Park It Anyway - Interactive Street]].
+- New York style blocks: brownstones, a theatre, a corner cafe, a market, a record shop, an elevated train, and a skyline behind it. See [[Park It Anyway - City Look]].
+- Clear day, sunset and night, with city, engine, skid and crash sounds.
 
 ## Not built yet
 - **Parking.** The gap, the fit check and the double launch are the main idea of the game and are not in Studio.
 - Parked cars in the street launch, but do not dent like the test sedan. `SedanController` still handles one target.
-- CARS and EFFECTS shops (display only), garage, saving anything except best scores, sound, phone and gamepad driving.
-- The rest of the city. Past the first corner it is mostly baseplate.
+- CARS and EFFECTS shops (display only), garage, saving anything except best scores, phone and gamepad driving.
+- The rest of the city. Past these blocks it is skyline and baseplate.
 
 ## Do next
 The order is in [[Park It Anyway Build Order]]. Steps 1 and 2 are built.
@@ -58,7 +60,7 @@ The order is in [[Park It Anyway Build Order]]. Steps 1 and 2 are built.
 | `ReplicatedStorage.Joyride` | `Config` (every tuning number), `TargetPhysics` (flying cars), truck and sedan builders |
 | `ServerScriptService.Joyride` | `Main` and `Services`: vehicles, hit checks, sedan target, score, lobby, leaderboard |
 | `StarterPlayerScripts.Joyride` | `Main` and `Controllers`: driving, camera, effects, HUD, sedan, lobby, sky |
-| `Workspace.ApexTower`, `Workspace.StationQuarter` | Tower with the roof lobby, and the street corner |
+| `Workspace.ApexTower`, `Workspace.City`, `Workspace.StationQuarter` | Tower with the roof lobby and garage, the buildings and skyline, and the roads and train |
 | `ServerStorage.Backups` | Copies from before each big change. Don't delete. |
 
 To skip the lobby while testing driving, set `StartMode = "DrivingTest"` in `Config.Lobby`. Put it back to `"Lobby"` after.
@@ -72,6 +74,7 @@ To skip the lobby while testing driving, set `StartMode = "DrivingTest"` in `Con
 - Update this page when something big ships.
 
 ## Read more
+- Buildings, train, light, sound: [[Park It Anyway - City Look]]
 - Smashable street: [[Park It Anyway - Interactive Street]]
 - Lobby, tower, sky: [[Park It Anyway - Sky Garden Lobby]]
 - How crashes sync: [[Park It Anyway - Multiplayer Destruction]]
