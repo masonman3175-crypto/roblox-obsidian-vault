@@ -171,3 +171,11 @@ Files only, nothing is in the game yet. Each folder has a README with install st
 | `Sky/` | Photo overcast sky and lighting numbers | 6 images |
 | `Road/` | Real asphalt, worn lines, patches, seams | 7 images |
 | `Materials/` | Set A: small roughness maps. Set B: new cockpit pieces with corner shadows (`CockpitAtlas.glb`, only on Cade's PC) | A: 4 images. B: 1 model, 7 images |
+
+### Sky and road picks changed (Cade: the first ones look mid)
+Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 up top to 130,138,153 low down, with a warm strip on the horizon. Road is pale neutral gray, about 85,88,91, smooth with long streaks. The first set was a white noon sky and a bleached dark asphalt, so do NOT upload `Sky/faces` or `Road/maps/asphalt_*`.
+- New picks, both Poly Haven CC0: [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) tinted blue, and [Clean Asphalt](https://polyhaven.com/a/clean_asphalt).
+- Preview is a Blender render, not Roblox. Not baked for the game yet.
+- The video also gets a lot from its roadside (trees, barriers, grass, cars) blurring past. Our test road is empty on purpose until Cade says otherwise.
+
+![[Better match.png]]
