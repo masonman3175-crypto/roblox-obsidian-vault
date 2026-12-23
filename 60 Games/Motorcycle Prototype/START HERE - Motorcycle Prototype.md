@@ -73,19 +73,21 @@ Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not 
 
 **The look he wants, from the video:** all black, big angular mirrors close to the rider, wide black top clamp with cutouts and a chrome center nut, small dash, low clip-on bars, camera low and close.
 
-**Pick, waiting for Cade's OK:** [Sports Bike by appsnation](https://sketchfab.com/3d-models/a80259b859c842d5824c25c61e0fc421) on Sketchfab.
-- License listed: CC Attribution, so games are fine but the author must be credited. The page only says it was made in Blender, nothing more about its source.
-- 641,501 faces, far too heavy. Needs cutting down and splitting under Roblox's 20,000 limit per mesh.
-- Shaped like a real Ducati. Badges and decals must come off.
-- Black was tried in the Sketchfab viewer only. Real paint job still to do.
+**Base model:** ["Sports Bike" by appsnation](https://sketchfab.com/3d-models/a80259b859c842d5824c25c61e0fc421), [CC Attribution](https://creativecommons.org/licenses/by/4.0/). Selling is allowed, but the game must credit appsnation. We changed it.
 
-Skipped:
-- "Yamaha YZF-R1 RACE" and the 2015 R6 by dragos12_ match the video best, but their pages say they were made by Milestone for Ride 4 (taken from a game).
-- Bikes by VTX: license bans use that makes money.
-- Roblox store: mostly real-brand bikes with no source given.
+`Bike/remodel_bike.py` turns the download into our version: `blender -b -P remodel_bike.py -- <sports_bike.glb> <output folder>`. The download itself is not in this repo.
+- Removed: mirrors, brake fluid cup (Cade calls it the bell), every logo decal, the stock gauge screen.
+- Added: tall tinted windscreen, key with a red DON'T CRASH tag, silver center nut.
+- Repainted flat black.
+- 641,000 triangles down to about 156,000 in 28 meshes, all under Roblox's 20,000 limit.
 
-![[Pick Sports Bike Seat.jpg]]
-![[Pick Sports Bike Side.jpg]]
+Still to do: split into moving parts (bars, front wheel, back wheel, tag), check for raised logos, gloves and arms, live dash, upload (Cade sees pictures first), then put it in the game.
+
+Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commercial use), Roblox store bikes (no source given).
+
+![[Superbike Seat.png]]
+![[Superbike Front.png]]
+![[Superbike Key.png]]
 
 ## Tested 2026-12-23, third pass
 - 311 mph in a live run while tucked. In simulation: 300 mph after 25 s tucked, 40 s on W alone. 0-60 in 2.7 s. Stopping from top speed takes about 630 m.
