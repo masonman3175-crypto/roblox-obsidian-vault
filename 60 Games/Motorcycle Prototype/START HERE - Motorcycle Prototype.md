@@ -76,18 +76,23 @@ Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not 
 **Base model:** ["Sports Bike" by appsnation](https://sketchfab.com/3d-models/a80259b859c842d5824c25c61e0fc421), [CC Attribution](https://creativecommons.org/licenses/by/4.0/). Selling is allowed, but the game must credit appsnation. We changed it.
 
 `Bike/remodel_bike.py` turns the download into our version: `blender -b -P remodel_bike.py -- <sports_bike.glb> <output folder>`. The download itself is not in this repo.
-- Removed: mirrors, brake fluid cup (Cade calls it the bell), every logo decal, the stock gauge screen.
-- Added: tall tinted windscreen, key with a red DON'T CRASH tag, silver center nut.
-- Repainted flat black.
-- 641,000 triangles down to about 156,000 in 28 meshes, all under Roblox's 20,000 limit.
+- Removed: mirrors, brake fluid cup (Cade calls it the bell), every logo decal, the stock gauge.
+- Added: frameless windscreen held by two black side mounts, small lit dash, key with a cloth NOT REAL tag, black gloves (`Gloves.blend`) and sleeves.
+- Black body with real metal: chrome forks and bolts, steel bars and discs, gold adjusters, red and white switches.
+- Leather, cloth, grain and brushed metal textures are made by the script, so nothing to license.
+- About 257,000 triangles in 30 meshes, each under Roblox's 20,000 limit. Cockpit keeps full detail. Speed in Roblox not tested, trim the engine and wheels first if it is slow.
+- The tag rests using simple cloth math in the script (gravity, wind, lying on the bike). Reuse it in the game so the tag swings.
+- Tag text is a placeholder. It becomes the game name later.
 
-Still to do: split into moving parts (bars, front wheel, back wheel, tag), check for raised logos, gloves and arms, live dash, upload (Cade sees pictures first), then put it in the game.
+Still to do: split into moving parts (bars, front wheel, back wheel, tag), live dash that glows, upload (needs Cade's OK), then put it in the game.
 
 Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commercial use), Roblox store bikes (no source given).
 
 ![[Superbike Seat.png]]
 ![[Superbike Front.png]]
 ![[Superbike Key.png]]
+![[Superbike Tucked.png]]
+![[Superbike Glove.png]]
 
 ## Tested 2026-12-23, third pass
 - 311 mph in a live run while tucked. In simulation: 300 mph after 25 s tucked, 40 s on W alone. 0-60 in 2.7 s. Stopping from top speed takes about 630 m.
