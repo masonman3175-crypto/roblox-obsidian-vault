@@ -14,21 +14,21 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 - [x] **Play in the lobby** gets you there faster than walking.
 - [ ] **Goals:** keep the button for now. The real menu comes later.
 
-### Round 2, Cade's feedback on version 143 (2026-12-22)
+### Round 2, Cade's feedback on version 143 (2026-12-22, ticked = built and playtested, waiting for his verdict)
 **Likes, keep:** the colours, the crate build-up, Settings popping out and its tilt, unowned cars as ???, lobby Play going straight to the street, the shaky multiplier at the side, prices as they are.
-- [ ] **Crates look too basic** ("I can count the number of shapes on it"). Redo all five in Blender, cartoony but real. Outline is not it, Aura must not be a treasure chest.
-- [ ] **Crate opening** more epic, and different per rarity you are about to get.
-- [ ] **Everything a bit smaller.** The size makes it feel little kiddy. Settings too: plus buttons and sliders run into each other.
-- [ ] **Shop cards:** backgrounds behind the icons need more detail.
-- [ ] **Tune Up stand:** ugly next to the CARS stand, and right in your face when you join. Make it a real car shop you go into (floor underneath, GTA style): your car stands there, press upgrade per part. Maybe a side button too. The Tune Up window goes.
-- [ ] **Trail behind the turning car** in the previews looks awkward.
-- [ ] **New upgrade sound.** Neither the first nor the second was good.
-- [ ] **Music:** none of the ten. Cade looks himself, tell him where it comes from.
-- [ ] **Top button on the street** says Start, not Play.
-- [ ] **Garage marker** says Garage or shows a home, not the ice cream truck.
-- [ ] **Pop-ups last too long,** and a row of giant see-through numbers glitches across the street.
-- [ ] **Results at the side:** back towards the earlier look, one clean smaller panel, not loose see-through pieces. Tilt it like Settings.
-- [ ] **Parking pays only 4 to 5K.** Up by a lot, so it beats just smashing.
+- [x] **Crates look too basic** ("I can count the number of shapes on it"). Redo all five in Blender, cartoony but real. Outline is not it, Aura must not be a treasure chest.
+- [x] **Crate opening** more epic, and different per rarity you are about to get.
+- [x] **Everything a bit smaller.** The size makes it feel little kiddy. Settings too: plus buttons and sliders run into each other.
+- [x] **Shop cards:** backgrounds behind the icons need more detail.
+- [x] **Tune Up stand:** ugly next to the CARS stand, and right in your face when you join. Make it a real car shop you go into (floor underneath, GTA style): your car stands there, press upgrade per part. Maybe a side button too. The Tune Up window goes.
+- [x] **Trail behind the turning car** in the previews looks awkward.
+- [x] **New upgrade sound.** Neither the first nor the second was good.
+- [ ] **Music:** none of the ten. Cade looks himself, told him: Creator Store, audio, by DistroKid and APM Music. Waiting for his picks.
+- [x] **Top button on the street** says Start, not Play.
+- [x] **Garage marker** says Garage or shows a home, not the ice cream truck.
+- [x] **Pop-ups last too long,** and a row of giant see-through numbers glitches across the street.
+- [x] **Results at the side:** back towards the earlier look, one clean smaller panel, not loose see-through pieces. Tilt it like Settings.
+- [x] **Parking pays only 4 to 5K.** Up by a lot, so it beats just smashing.
 - Later, not this round: redo the car models, make upgrades and cosmetics do something, maybe every car its own power.
 
 ## 2. Clean up
@@ -38,10 +38,11 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 
 ## 3. Parking
 - [ ] **Much more satisfying park:** a better animation, maybe something happens in the car with the ice cream.
-- [ ] **Much more money for parking,** so it is worth it next to just smashing.
+- [x] **Much more money for parking,** so it is worth it next to just smashing.
 
 ## 4. Cars, upgrades, crates
 - [ ] **Car models** in Blender, and more cars. Eight designs with sizes and drawings are ready: [[Modeling Handoff]] in `Vehicle Profiles`.
+- [ ] **Upgrades and cosmetics should do more** (Cade, 2026-12-22). Now: top speed +2%, launch +6%, drift boost +10%, smash +12% per level, cosmetics are looks only. Idea: every car its own power. Mind the rule: no pay-to-win.
 - [ ] **Upgrade system:** redo it, he says it is really bad. Ask what is wrong with it first. Later: coin multipliers, scores up to the millions.
 - [x] **Crates:** real 3D crates from Blender with a whole opening animation. Odds, pity and region rules stay as they are.
 
