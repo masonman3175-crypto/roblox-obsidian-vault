@@ -97,7 +97,70 @@ def Coin():
 	for s in (-1, 1): noline(prism(star2(.56), .1, (0, s * .3, z - .03), "White" if s > 9 else "Gold", B, .03)); noline(prism(star2(.42), .1, (0, s * .33, z - .03), "White", B, .03))
 	box((1.3, .7, .34), (0, 0, .1), "Iron", B, .08); box((.4, .3, .4), (0, 0, .3), "Iron", B, .04)
 
-PARTS = [Engine, Stacks, Ram, Rockets, Pipes, Wing, Fins, Clock, Lights, Coin]
+# Slim parts for the low cars and the hot dog: they follow the car's shape instead of sitting on top of it.
+def Scoop():
+	box((1.7, 1.75, .5), (0, 0, .2), "White", T, .14, top=(.86, .72), seg=3); noline(box((1.42, .1, .32), (0, -.84, .2), "Ink", B, 0))
+	for x in (-.36, .36): noline(cyl(.13, .1, (x, -.88, .2), "Red", B, .02, (90, 0, 0), 16))
+	box((1.85, .3, .14), (0, -.75, -.02), "Steel", B, .04); box((1.95, 2.0, .1), (0, .05, -.03), "Iron", B, .03)
+
+def Aero():
+	for s in (-1, 1):
+		for z, w in ((1.0, .62), (1.5, .48)): mesh([(s * 3.0, -6.55, z), (s * (3.05 + w), -6.05, z + .12), (s * (3.05 + w), -5.6, z + .24), (s * 3.0, -5.45, z + .2)] + [(s * 3.0, -6.55, z + .09), (s * (3.05 + w), -6.05, z + .21), (s * (3.05 + w), -5.6, z + .33), (s * 3.0, -5.45, z + .29)], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "White", T, .025)
+		box((.5, 3.9, .14), (s * 3.3, .1, .5), "White", T, .05); box((.12, .75, .5), (s * 3.5, 1.75, .72), "Iron", B, .04, top=(1, .5)); box((.12, .55, .4), (s * 3.5, -1.6, .68), "Iron", B, .04, top=(1, .5))
+	box((4.6, .5, .12), (0, -6.95, .5), "White", T, .04)
+	for s in (-1, 1): box((.14, .5, .42), (s * 2.3, -6.9, .7), "Iron", B, .04)
+
+def Glow():
+	for s in (-1, 1): box((.2, 4.4, .2), (s * 2.85, .1, .38), "White", T, .06); [box((.34, .2, .3), (s * 2.8, y, .46), "Iron", B, .04) for y in (-1.7, .1, 1.9)]
+	for y in (-6.35, 6.35): box((4.4, .2, .2), (0, y, .4), "White", T, .06); [box((.2, .32, .3), (x, y, .48), "Iron", B, .04) for x in (-1.6, 1.6)]
+
+def Tips():
+	box((1.75, .5, .7), (0, -.2, 0), "Iron", B, .1)
+	for x in (-.45, .45): cyl(.4, .9, (x, .3, 0), "White", T, .05, (90, 0, 0), 24); cyl(.43, .18, (x, .74, 0), "Steel", B, .04, (90, 0, 0), 24); noline(cyl(.31, .06, (x, .82, 0), "Ink", B, 0, (90, 0, 0), 20)); noline(cyl(.17, .07, (x, .83, 0), "Yellow", B, 0, (90, 0, 0), 16))
+
+def WheelieBar():
+	for s in (-1, 1):
+		path([(s * .75, -.3, .35), (s * .7, 1.0, .1), (s * .62, 2.0, -.35)], .11, "White", T, n=12); path([(s * .75, -.3, -.2), (s * .66, 1.0, -.25), (s * .62, 2.0, -.35)], .08, "Steel", B, n=10)
+		cyl(.34, .24, (s * .62, 2.05, -.4), "Ink", B, .05, (0, 90, 0), 22); noline(cyl(.18, .28, (s * .62, 2.05, -.4), "Yellow", B, .02, (0, 90, 0), 16)); box((.2, .2, .5), (s * .7, .75, -.03), "Steel", B, .03)
+	cyl(.08, 1.5, (0, 1.0, .1), "Steel", B, 0, (0, 90, 0), 10); box((1.9, .3, .85), (0, -.35, .05), "Iron", B, .08)
+
+def SidePipes():
+	for s in (-1, 1):
+		o = s * 3.44; cyl(.17, 4.5, (o, .1, 0), "Steel", B, .03, (90, 0, 0), 16); box((.16, 3.3, .32), (o + s * .13, -.1, .03), "White", T, .06, seg=3)
+		for i in range(6): noline(box((.05, .26, .08), (o + s * .22, -1.4 + i * .52, .03), "Ink", B, 0))
+		cyl(.2, .4, (o + s * .06, 2.4, 0), "Steel", B, .03, (90, 0, 180 + s * 25), 16, .27); noline(cyl(.2, .04, (o + s * .14, 2.6, 0), "Yellow", B, 0, (90, 0, 180 + s * 25), 16))
+
+def PushBar():
+	for s in (-1, 1): box((.24, .5, 1.35), (s * 1.05, 0, .1), "Iron", B, .07, seg=3)
+	path([(-1.75, .1, -.35), (-1.75, -.12, .5), (-1.4, -.2, .85), (1.4, -.2, .85), (1.75, -.12, .5), (1.75, .1, -.35)], .13, "Steel", B, n=12)
+	box((2.9, .22, .62), (0, -.24, .12), "White", T, .08, seg=3); noline(prism(star2(.24), .1, (0, -.37, .12), "Yellow", B, .02))
+	for s in (-1, 1): noline(cyl(.17, .14, (s * .95, -.38, .12), "Cream", B, .03, (90, 0, 0), 16))
+
+def Bottles():
+	for s in (-1, 1):
+		x = s * 1.85; cyl(.42, 1.6, (x, 0, 0), "White", T, .14, (90, 0, 0), 24); cyl(.42, .3, (x, .92, 0), "Red" if s > 0 else "Yellow", B, .05, (-90, 0, 0), 24, .24); cyl(.17, .7, (x, 1.3, 0), "Red" if s > 0 else "Yellow", B, .02, (-90, 0, 0), 16, .08)
+		noline(cyl(.435, .5, (x, -.05, 0), "Cream", B, 0, (90, 0, 0), 24)); noline(ball(.17, (s * 2.24, -.05, .1), "Red", B, (.35, 1, 1)))
+		for y in (-.5, .45): cyl(.47, .14, (x, y, 0), "Iron", B, .03, (90, 0, 0), 24)
+
+def Fork():
+	for x in (-1.2, -.4, .4, 1.2): box((.26, 1.7, .2), (x, -1.0, .1), "Steel", B, .07, (-6, 0, 0), seg=3); noline(ball(.13, (x, -1.86, .19), "Steel", B, (1, 1.7, .8)))
+	box((3.1, .55, .34), (0, -.1, 0), "White", T, .14, seg=4); box((.7, .7, .3), (0, .3, -.02), "Iron", B, .08)
+	for x in (-.95, 0, .95): noline(cyl(.12, .06, (x, -.1, .18), "Yellow", B, .02, n=14))
+
+
+# the thin parts make thin pictures: these are drawn for the board instead
+def IconAero(): mesh([(-2, -.9, 0), (2, -.9, 0), (2.5, .5, 0), (-2.5, .5, 0), (-2, -.9, .28), (2, -.9, .28), (2.5, .5, .55), (-2.5, .5, .55)], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "White", T, .1); [box((.24, 1.9, 1.15), (s * 2.35, 0, .4), "Iron", B, .1, top=(1, .7), seg=3) for s in (-1, 1)]; [noline(box((.16, .9, .08), (x, -.2, .47), "Ink", B, 0, (10, 0, 0))) for x in (-.8, 0, .8)]
+def IconGlow():
+	for z in (0, 1.0): cyl(.36, 3.3, (0, 0, z), "White", T, .12, (0, 90, 0), 24); [cyl(.42, .55, (s * 1.7, 0, z), "Iron", B, .08, (0, 90, 0), 24) for s in (-1, 1)]; noline(cyl(.12, 2.9, (0, -.3, z + .12), "Cream", B, 0, (0, 90, 0), 12))
+def IconSidePipes():
+	cyl(.34, 3.6, (0, 0, 0), "Steel", B, .05, (0, 90, 0), 24); box((2.5, .5, .62), (-.1, -.16, .08), "White", T, .14, seg=3); [noline(box((.3, .08, .16), (-.95 + i * .55, -.42, .1), "Ink", B, 0)) for i in range(4)]
+	cyl(.36, .6, (1.95, 0, 0), "Steel", B, .05, (0, 90, 0), 24, .55); noline(cyl(.4, .06, (2.24, 0, 0), "Yellow", B, 0, (0, 90, 0), 22)); [path([(-1.3 + i * .6, .1, 1.0), (-1.25 + i * .6, .05, .6), (-1.05 + i * .6, 0, .1)], .17, "Steel", B, n=10) for i in range(3)]
+def IconBottles():
+	for x, c in ((-.62, "Red"), (.62, "Yellow")): cyl(.55, 1.8, (x, 0, 0), "White", T, .18, n=26); cyl(.55, .35, (x, 0, 1.08), c, B, .06, n=26, r2=.3); cyl(.2, .75, (x, 0, 1.55), c, B, .03, n=16, r2=.09); noline(cyl(.57, .6, (x, 0, -.05), "Cream", B, 0, n=26)); noline(ball(.2, (x, -.55, -.05), c, B, (1, .3, 1)))
+
+ALL = [Engine, Stacks, Ram, Rockets, Pipes, Wing, Fins, Clock, Lights, Coin, Scoop, Aero, Glow, Tips, WheelieBar, SidePipes, PushBar, Bottles, Fork]
+names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [] # blender ... -- Scoop Fork: only those, into CarParts_Scoop.glb
+PARTS = [f for f in ALL + [IconAero, IconGlow, IconSidePipes, IconBottles] if (f.__name__ in names if names else f in ALL)]
 clear(); kit.made.clear(); mat = paper()
 img = next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE").image; img.filepath_raw = os.path.join(HERE, "exports", "Parts_palette.png"); img.save()
 ink = bpy.data.materials.new("InkShell"); ink.use_nodes = True; t = ink.node_tree; t.nodes.clear()
@@ -118,4 +181,4 @@ for fn in PARTS:
 	bpy.context.view_layer.objects.active = join_[0]; bpy.ops.object.join(); join_[0].name = join_[0].data.name = name + "_base"; tint = out[(T, False)]; tint.name = tint.data.name = name + "_tint"; final += [join_[0], tint]
 	for o in final[-2:]: print("PART", o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), [round(v, 2) for v in o.dimensions])
 for o in final: o.hide_render = False
-export(final, os.path.join(HERE, "exports", "CarParts.glb"))
+export(final, os.path.join(HERE, "exports", f"CarParts_{names[0]}.glb" if names else "CarParts.glb"))
