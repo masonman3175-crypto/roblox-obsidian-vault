@@ -187,3 +187,10 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Next, each needs his OK: one short roadside stretch (guardrail, grass, trees), speed blur, material set.
 
 ![[In game 2.jpg]]
+
+### Roadside try 1: rejected (2026-12-23), waiting for Astra
+- Cade: not a real road. Three lanes, hay fields and one column of trees. Lighting still a little off too.
+- Nothing uploaded or installed. The pieces are fine to reuse: `Roadside/maps` and its two build scripts. Trees: [Fir Tree 01](https://polyhaven.com/a/fir_tree_01), grass: [Withered Grass](https://polyhaven.com/a/withered_grass), both Poly Haven CC0. Bare trees, standing grass and guardrail made by the scripts.
+- Prompt and pictures for Astra: `Astra Roadside/`. Design the place first (cross section, land, distance), then build.
+
+![[2 roadside layout from above (Blender).png]]
