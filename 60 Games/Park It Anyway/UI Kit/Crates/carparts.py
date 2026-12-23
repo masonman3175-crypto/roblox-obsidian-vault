@@ -155,12 +155,19 @@ def IconGlow():
 def IconSidePipes():
 	cyl(.34, 3.6, (0, 0, 0), "Steel", B, .05, (0, 90, 0), 24); box((2.5, .5, .62), (-.1, -.16, .08), "White", T, .14, seg=3); [noline(box((.3, .08, .16), (-.95 + i * .55, -.42, .1), "Ink", B, 0)) for i in range(4)]
 	cyl(.36, .6, (1.95, 0, 0), "Steel", B, .05, (0, 90, 0), 24, .55); noline(cyl(.4, .06, (2.24, 0, 0), "Yellow", B, 0, (0, 90, 0), 22)); [path([(-1.3 + i * .6, .1, 1.0), (-1.25 + i * .6, .05, .6), (-1.05 + i * .6, 0, .1)], .17, "Steel", B, n=10) for i in range(3)]
+def IconFins(): # the wings side by side, as on a car they are too far apart to read
+	for s in (-1, 1):
+		v = [(0, -1.3), (1.75, .35), (1.75, 1.05), (0, 1.1)]; n = 4
+		q = [(s * x, y, -.13 + x * .22) for x, y in v] + [(s * x, y, .13 + x * .22) for x, y in v]
+		mesh([(x + s * .3, y, z) for x, y, z in q], [(3, 2, 1, 0), (4, 5, 6, 7)] + [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)], "White", T, .07, seg=3)
+		box((.3, 1.3, .8), (s * 2.05, .72, .5), "Red", B, .1, seg=3); cyl(.34, 1.1, (s * 1.25, -.15, -.08), "Steel", B, .1, (90, 0, 0), 20); noline(cyl(.26, .06, (s * 1.25, -.71, -.08), "Ink", B, 0, (90, 0, 0), 18))
+	box((.7, 2.6, .6), (0, 0, .05), "Iron", B, .2)
 def IconBottles():
 	for x, c in ((-.62, "Red"), (.62, "Yellow")): cyl(.55, 1.8, (x, 0, 0), "White", T, .18, n=26); cyl(.55, .35, (x, 0, 1.08), c, B, .06, n=26, r2=.3); cyl(.2, .75, (x, 0, 1.55), c, B, .03, n=16, r2=.09); noline(cyl(.57, .6, (x, 0, -.05), "Cream", B, 0, n=26)); noline(ball(.2, (x, -.55, -.05), c, B, (1, .3, 1)))
 
 ALL = [Engine, Stacks, Ram, Rockets, Pipes, Wing, Fins, Clock, Lights, Coin, Scoop, Aero, Glow, Tips, WheelieBar, SidePipes, PushBar, Bottles, Fork]
 names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [] # blender ... -- Scoop Fork: only those, into CarParts_Scoop.glb
-PARTS = [f for f in ALL + [IconAero, IconGlow, IconSidePipes, IconBottles] if (f.__name__ in names if names else f in ALL)]
+PARTS = [f for f in ALL + [IconAero, IconGlow, IconSidePipes, IconBottles, IconFins] if (f.__name__ in names if names else f in ALL)]
 clear(); kit.made.clear(); mat = paper()
 img = next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE").image; img.filepath_raw = os.path.join(HERE, "exports", "Parts_palette.png"); img.save()
 ink = bpy.data.materials.new("InkShell"); ink.use_nodes = True; t = ink.node_tree; t.nodes.clear()
