@@ -243,17 +243,18 @@ def brownstone(n, wall, dark, trim, doorc, seed, bay=False, w=28, fl=3, top="fla
         cornice(a, w, D, h, trim, dark, .7); a.r(wall, (0, -D/2 + 1, h + 4), (w*.62, 2, 5)); a.r(trim, (0, -D/2 + 1, h + 6.9), (w*.68, 2.8, 1)); roof(a, w, D, h + 2, "box", r)
     else: cornice(a, w, D, h, trim, dark); roof(a, w, D, h + 2.8, {0: "hut", 1: "box", 2: "garden"}[seed % 3], r, wall)
     a.finish()
-def tenement(n, wall, dark, trim, aw1, aw2, sign, seed, w=38, fl=5, rf="tank"):
+def tenement(n, wall, dark, trim, aw1, aw2, sign, seed, w=38, fl=5, rf="tank", shop=True):
     r = random.Random(seed); a = Lite(n); fh = 12; g = 14; h = g + fl*fh; shell(a, wall, w, h); S = sides(w, D); M, L = S["f"]
-    shopfront(a, M, w, g - 1, dark, 0, r, kind=sign); canopy(a, M, w*.86, g - .4, 6.5, aw1, aw2); isign(a, M, g + 1.6, w, 3.6, dark, trim, sign, 2.9); grid(a, M, L, g + 3, fl, fh - .5, 4, 4.4, 7, trim, r, .2); backs(a, w, g, fl, fh, r, 4)
+    if shop: shopfront(a, M, w, g - 1, dark, 0, r, kind=sign); canopy(a, M, w*.86, g - .4, 6.5, aw1, aw2); isign(a, M, g + 1.6, w, 3.6, dark, trim, sign, 2.9)
+    grid(a, M, L, g + 3, fl, fh - .5, 4, 4.4, 7, trim, r, .2); backs(a, w, g, fl, fh, r, 4)
     # fire escape: a deck per floor and one ladder zigzag
     for f in range(1, fl):
         z = g + 3 + f*(fh - .5) - .9; a.r("Iron", (0, -D/2 - 2.4, z), (w*.5, 4, .35)); a.r("Iron", (0, -D/2 - 4.3, z + 2.8), (w*.5, .25, .3)); [a.r("Iron", (q*w*.25, -D/2 - 4.3, z + 1.4), (.3, .3, 2.8), skip="td") for q in (-1, 0, 1)]
         if f < fl - 1: s = 1 if f % 2 else -1; z1 = z + fh - .5; a.hexa("Iron", [(-s*6 - .8, -D/2 - 3.2, z), (-s*6 + .8, -D/2 - 3.2, z), (-s*6 + .8, -D/2 - 1.6, z), (-s*6 - .8, -D/2 - 1.6, z), (s*4 - .8, -D/2 - 3.2, z1), (s*4 + .8, -D/2 - 3.2, z1), (s*4 + .8, -D/2 - 1.6, z1), (s*4 - .8, -D/2 - 1.6, z1)], None, "td")
     cornice(a, w, D, h, trim, dark, 1.2); roof(a, w, D, h + 3.4, rf, r, wall); a.finish()
-def castiron(n, wall, trim, dark, sign, seed, w=60, fl=4):
+def castiron(n, wall, trim, dark, sign, seed, w=60, fl=4, shop=True):  # shop=False: stands on a roof deck, so no shop, no sign
     r = random.Random(seed); a = Lite(n); fh = 15; g = 17; h = g + fl*fh; shell(a, wall, w, h); S = sides(w, D); M, L = S["f"]; k = 5
-    shopfront(a, M, w, g - 1, dark, -w*.2, r, 6, kind=sign); isign(a, M, g + .8, w + .6, 3.8, dark, "Gold", sign[0], 3)
+    if shop: shopfront(a, M, w, g - 1, dark, -w*.2, r, 6, kind=sign); isign(a, M, g + .8, w + .6, 3.8, dark, "Gold", sign[0], 3, 2.5)
     for f in range(fl):
         z = g + 3 + f*(fh - .4)
         for i in range(k):

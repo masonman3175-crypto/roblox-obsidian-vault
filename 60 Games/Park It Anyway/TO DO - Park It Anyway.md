@@ -47,11 +47,20 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 - [x] **Smash sound:** Cade picked 1, 2, 3, 4 and 6. They are in the game, layered.
 - [ ] **Prices:** Cade tests them at the end.
 
+### Round 5, Cade's feedback on version 172 (2026-12-22, ticked = built, waiting for his verdict)
+- [x] **First song** is one he rated high.
+- [x] **Legendary films:** start sooner, one of its own per crate type, Drift too. Continue button on the reveal.
+- [x] **Gold** looks like gold.
+- [x] **Power** is shown while driving and flashes when it works.
+- [x] **Speed** a little down, **coins** grow with every upgrade.
+- [x] **Sounds:** real crashes, engine, skid.
+- [x] **Clipping:** garage exit, shops by the Ferris wheel, then the rest of the map. Leftovers are in the session log (Session 13).
+
 ## 2. Clean up
-- [ ] **REMIND CADE once the UI is locked in:** "fix all the clipping issues".
+- [x] **REMIND CADE once the UI is locked in:** "fix all the clipping issues".
 - [ ] **Plain building sides:** polish them.
-- [ ] **Clipping:** the garage, the stands, and a good number of spots in the city, also round the Ferris wheel. Find them with a script that looks for walls on the same line and pieces poking through each other, then look at each one. Cade can send screenshots of any he sees.
-- [ ] **Garage drive-out clips again** (Cade, 2026-12-22: write it down, not now).
+- [x] **Clipping (first full pass done):** the garage, the stands, and a good number of spots in the city, also round the Ferris wheel. Find them with a script that looks for walls on the same line and pieces poking through each other, then look at each one. Cade can send screenshots of any he sees.
+- [x] **Garage drive-out clips again** (Cade, 2026-12-22: write it down, not now).
 - [x] **Way back to the lobby:** when you drive around with no round running, show a waypoint to the garage.
 
 ## 3. Parking
