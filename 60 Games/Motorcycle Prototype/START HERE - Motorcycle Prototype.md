@@ -179,3 +179,11 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - The video also gets a lot from its roadside (trees, barriers, grass, cars) blurring past. Our test road is empty on purpose until Cade says otherwise.
 
 ![[Better match.png]]
+
+### Sky and road INSTALLED (2026-12-23, place version 26, waiting for Cade's ride)
+- Poly Haven sky, asphalt with color + normal + roughness maps, darker lighting. Ids, values and undo: `Sky/README.md`, `Road/README.md`.
+- Dash screen light 0.8 to 0.12 and less blue. It was tinting the tank and glass.
+- Ride to about 225 mph with turns: no console errors. Frames: median 16.6, p99 18.2, worst 21.2 ms.
+- Next, each needs his OK: one short roadside stretch (guardrail, grass, trees), speed blur, material set.
+
+![[In game 2.jpg]]

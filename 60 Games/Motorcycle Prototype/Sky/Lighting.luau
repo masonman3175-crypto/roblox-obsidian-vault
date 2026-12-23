@@ -1,12 +1,11 @@
--- Overcast recipe. NOT installed. Paste into the Studio command bar (Edit mode) after Cade OKs the uploads.
--- "was:" = value on 2026-12-23, put it back to undo. Start values, not tuned in game.
-local IDS = { -- paste "rbxassetid://..." from Sky/faces
-	SkyboxBk = "", -- was: rbxassetid://6444884337
-	SkyboxDn = "", -- was: rbxassetid://6444884785
-	SkyboxFt = "", -- was: rbxassetid://6444884337
-	SkyboxLf = "", -- was: rbxassetid://6444884337
-	SkyboxRt = "", -- was: rbxassetid://6444884337
-	SkyboxUp = "", -- was: rbxassetid://6412503613
+-- INSTALLED 2026-12-23, tuned against the Limitless video. "was:" = the old value, put it back to undo.
+local IDS = {
+	SkyboxBk = "rbxassetid://113726542589299", -- was: rbxassetid://6444884337
+	SkyboxDn = "rbxassetid://93642095094622", -- was: rbxassetid://6444884785
+	SkyboxFt = "rbxassetid://75919283916536", -- was: rbxassetid://6444884337
+	SkyboxLf = "rbxassetid://97972217151681", -- was: rbxassetid://6444884337
+	SkyboxRt = "rbxassetid://131046988182226", -- was: rbxassetid://6444884337
+	SkyboxUp = "rbxassetid://115272948221287", -- was: rbxassetid://6412503613
 }
 for name, id in IDS do
 	assert(id ~= "", "Missing image id: " .. name) -- stops before anything changes
@@ -16,7 +15,7 @@ local Lighting = game:GetService("Lighting")
 
 -- LightingStyle is already Realistic and GlobalShadows already true.
 Lighting.Brightness = 1.75 -- was: 2
-Lighting.ExposureCompensation = 0.1 -- was: 0.25
+Lighting.ExposureCompensation = -0.2 -- was: 0.25
 Lighting.ShadowSoftness = 0.85 -- was: 1
 Lighting.EnvironmentDiffuseScale = 0.8 -- was: 1
 Lighting.EnvironmentSpecularScale = 1 -- was: 1
@@ -45,4 +44,4 @@ local grade = Lighting.Overcast -- the existing ColorCorrectionEffect
 grade.Brightness = 0 -- was: 0
 grade.Contrast = 0.04 -- was: 0.1
 grade.Saturation = -0.08 -- was: -0.62
-grade.TintColor = Color3.new(1, 1, 1) -- was: 250, 251, 250
+grade.TintColor = Color3.fromRGB(234, 245, 255) -- was: 250, 251, 250

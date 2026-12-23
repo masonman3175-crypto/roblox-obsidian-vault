@@ -1,16 +1,20 @@
-# blender -b --factory-startup -P build_sky.py -- <mud_road_puresky tonemapped .jpg> <output folder>
+# blender -b --factory-startup -P build_sky.py -- <overcast_soil_puresky 4k .hdr> <output folder>
 import bpy, sys
 import numpy as np
 
 src, out = sys.argv[sys.argv.index('--') + 1:]
-S, YAW = 1024, 0.0  # YAW: degrees to spin the sky before baking
-GROUND = np.array([0.23, 0.24, 0.255], np.float32)  # lower half, so undersides don't reflect bright sky
+S, YAW = 1024, -140.4  # YAW: degrees to spin the sky before baking
+GROUND = np.array([0.30, 0.31, 0.32], np.float32)  # lower half, so undersides don't reflect bright sky
 
 im = bpy.data.images.load(src)
 im.scale(4096, 2048)
 a = np.empty(4096 * 2048 * 4, np.float32)
 im.pixels.foreach_get(a)
 pano = a.reshape(2048, 4096, 4)[::-1, :, :3]  # row 0 = straight up
+# Colored to match the Limitless video: darker, a bit more saturated, bluer. Then linear light -> normal image.
+grey = (pano @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+pano = np.clip((grey + (pano - grey) * 1.2) * 0.3 * np.array([0.86, 1.0, 1.28], np.float32), 0, 1)
+pano = np.where(pano <= 0.0031308, pano * 12.92, 1.055 * np.maximum(pano, 1e-6) ** (1 / 2.4) - 0.055)
 
 def save(rgb, path):
     h, w = rgb.shape[:2]
@@ -45,7 +49,6 @@ def render(f, r, u):
     x0, x1, y1 = x0 % 4096, (x0 + 1) % 4096, np.minimum(y0 + 1, 2047)
     c = (pano[y0, x0] * (1 - fx) + pano[y0, x1] * fx) * (1 - fy) + (pano[y1, x0] * (1 - fx) + pano[y1, x1] * fx) * fy
     el = el[..., None]
-    c = c * (0.93 + 0.15 * np.exp(-((el - 6) / 14) ** 2))  # dim the white top a bit, lift the horizon
     g = np.clip(-el / 8, 0, 1)
     return (c * (1 - g) + GROUND * g).astype(np.float32)
 
