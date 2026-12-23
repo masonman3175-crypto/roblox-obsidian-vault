@@ -1,10 +1,10 @@
 """Turns "Sports Bike" by appsnation (Sketchfab, CC Attribution) into our bike:
-no mirrors, fluid cup or logos, frameless screen on side mounts, lit dash, cloth key tag, gloves and sleeves.
+no mirrors, fluid cup or logos, bigger windscreen, small lit dash, heavy key tag, flat black with some chrome.
 Run: blender -b -P remodel_bike.py -- <sports_bike.glb> <output folder>
 Source space: metres, Z up, front is -Y, rider's right is -X."""
 import bpy, bmesh, sys, os, math, json
 import numpy as np
-from mathutils import Vector as V, Matrix, noise
+from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
 
 SRC, OUT = sys.argv[sys.argv.index("--") + 1:][:2]
@@ -13,17 +13,15 @@ LIMIT = 19500  # Roblox refuses meshes over 20,000 triangles
 EYE = V((0, -.05, 1.27))
 # name: base colour (linear), metallic, roughness, tiling texture, strength
 MATS = {
-    "paint": ((.003, .003, .0034), 0, .36, None, 0), "satin": ((.007, .007, .008), .2, .45, "grain", .15),
-    "plastic": ((.010, .010, .011), 0, .58, "grain", .55), "rubber": ((.008, .008, .008), 0, .82, "grain", .8),
-    "tire": ((.010, .010, .010), 0, .88, "grain", .5), "chrome": ((.62, .62, .64), 1, .16, None, 0),
-    "steel": ((.36, .36, .37), 1, .32, "brushed", .25), "alloy": ((.20, .20, .21), 1, .42, "grain", .3),
-    "gunmetal": ((.055, .055, .060), 1, .40, "grain", .25), "gold": ((.50, .27, .06), 1, .28, None, 0),
-    "leather": ((.007, .007, .007), 0, .56, "leather", .9), "pad": ((.018, .018, .019), 0, .5, "leather", .6),
-    "carbon": ((.009, .009, .010), 0, .48, "grain", .4), "stretch": ((.010, .010, .010), 0, .85, "weave", .8),
-    "cloth": ((.010, .010, .011), 0, .90, "weave", 1.0), "lens": ((.05, .055, .06), 0, .08, None, 0),
+    "paint": ((.0040, .0040, .0045), 0, .60, "grain", .10), "satin": ((.009, .009, .010), .4, .55, "grain", .15),
+    "plastic": ((.0065, .0065, .007), 0, .64, "grain", .4), "rubber": ((.006, .006, .006), 0, .82, "grain", .8),
+    "tire": ((.007, .007, .007), 0, .88, "grain", .5), "chrome": ((.58, .58, .60), 1, .20, None, 0),
+    "steel": ((.20, .20, .21), 1, .36, "brushed", .25), "alloy": ((.035, .035, .038), .9, .45, "grain", .3),
+    "gunmetal": ((.014, .014, .015), .7, .48, "grain", .25), "gold": ((.36, .20, .05), 1, .34, None, 0),
+    "leather": ((.005, .005, .005), 0, .70, "leather", .9), "lens": ((.02, .022, .025), 0, .12, None, 0),
     "amber": ((.45, .11, .006), 0, .25, None, 0), "redLens": ((.35, .006, .006), 0, .2, None, 0),
     "btnRed": ((.50, .012, .010), 0, .45, None, 0), "btnWhite": ((.62, .62, .60), 0, .5, None, 0),
-    "screen": ((.035, .04, .045), 0, .05, None, 0), "decals": (None, 0, .6, None, 0),
+    "screen": ((.01, .012, .014), 0, .08, None, 0), "decals": (None, 0, .6, None, 0),
     "dash": (None, 0, .2, None, 0), "tag": (None, 0, .92, None, 0),
 }
 TILE = {"leather": .045, "grain": .03, "weave": .016, "brushed": .05}
@@ -94,10 +92,8 @@ def material(name):
         links.new(img.outputs[0], nm.inputs["Color"])
         links.new(nm.outputs[0], n.inputs["Normal"])
     if name == "screen":
-        n.inputs["Alpha"].default_value = .13
+        n.inputs["Alpha"].default_value = .34
         m.surface_render_method = "BLENDED"
-    if name == "paint":
-        n.inputs["Coat Weight"].default_value, n.inputs["Coat Roughness"].default_value = .35, .12
     return m
 
 
@@ -274,32 +270,26 @@ def top(x, y):
     return hit.z if hit else .9
 
 
-# ---------- windscreen: no frame, held by two side mounts ----------
-ROWS, COLS = 18, 40
+# Bigger windscreen: bottom edge follows the nose, top is a tall rounded bubble
+ROWS, COLS = 16, 32
 bm, grid = bmesh.new(), []
 for i in range(ROWS + 1):
-    row = []
+    t, row = i / ROWS, []
     for j in range(COLS + 1):
-        q = (j / COLS - .5) * math.pi
-        s, t = math.sin(q), i / ROWS
-        base = V((.156 * s, -.765 + .185 * s * s, 0))
-        base.z = min(top(base.x, base.y), .955) - .004
-        tip = V((.184 * s, -.490 - .075 * s * s, .985 + .245 * max(0, math.cos(q)) ** .95))
-        row.append(bm.verts.new(base.lerp(tip, t) + V((.010 * s, -.026 * (1 - s * s * .6), .010)) * math.sin(math.pi * t)))
+        a = j / COLS * 2 - 1
+        base = V((.142 * a, -.765 + .20 * a * a, 0))
+        base.z = top(base.x, base.y) - .004
+        tip = V((.165 * a, -.500 + .075 * a * a, 1.245 - .15 * abs(a) ** 2.6))
+        p = base.lerp(tip, t)
+        bulge = math.sin(math.pi * t)
+        row.append(bm.verts.new(p + V((.012 * a, -.022 * (1 - a * a * .6), .012)) * bulge))
     grid.append(row)
 for i in range(ROWS):
     for j in range(COLS):
         bm.faces.new((grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]))
-bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.0028)
-add("screen", obj("windscreen", bm), 60)
-
-ARM = [(.058, .990), (.090, 1.001), (.170, 1.003), (.232, 1.014), (.238, 1.006), (.226, .962), (.203, .955), (.190, .975), (.160, .983), (.118, .979), (.090, .966), (.058, .960)]
-for m in (1, -1):
-    sweep = lambda a, d: V((m * a, -.600 + 1.75 * a * a + d - .009, 0))
-    add("satin", obj("arm", slab(ARM, lambda a, b, d: sweep(a, d) + V((0, 0, b)), .009, .0018)), 40)
-    for a, z in ((.212, .984), (.140, .991), (.082, .983)):
-        add("chrome", obj("bolt", tube([sweep(a, .007) + V((0, 0, z)), sweep(a, .0115) + V((0, 0, z))], .0042, seg=6)), 30)
+rim = [grid[i][0].co.copy() for i in range(ROWS)] + [v.co.copy() for v in grid[-1]] + [grid[i][-1].co.copy() for i in range(ROWS - 1, -1, -1)]
+add("screen", obj("windscreen", bm), 180)
+add("plastic", obj("screenRim", tube(rim, .0022, seg=8)))
 
 # ---------- dash: small lit screen ----------
 W, H = .058, .0335
@@ -324,152 +314,60 @@ add("dash", obj("dashScreen", bm))
 add("satin", obj("dashStem", slab([(-.030, -.045), (.030, -.045), (.022, .01), (-.022, .01)], lambda a, b, d: face(a, b - .012, d - .040), .028, .003)))
 
 # ---------- key, ring, tag ----------
-KEY = V((.036, -.432, .955))
-add("steel", obj("keyLock", tube([V((KEY.x, KEY.y, top(KEY.x, KEY.y) - .01)), KEY], .0105, seg=28)))
+KEY = V((.050, -.428, .958))
+add("steel", obj("keyLock", tube([V((KEY.x, KEY.y, top(KEY.x, KEY.y) - .01)), KEY], .013, seg=28)))
 bm = bmesh.new()
 bmesh.ops.create_cube(bm, size=1)
 for v in bm.verts:
-    v.co = V((v.co.x * .006, v.co.y * .019, v.co.z * .030)) + KEY + V((0, 0, .014))
-bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.0024, segments=3, affect="EDGES")
+    v.co = V((v.co.x * .007, v.co.y * .020, v.co.z * .034)) + KEY + V((0, 0, .015))
+bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.0022, segments=2, affect="EDGES")
 add("plastic", obj("keyHead", bm))
-c = KEY + V((0, .0165, .0150))  # ring hangs down from the hole in the key
-add("chrome", obj("keyRing", tube([c + V((.0015 * math.sin(a), .0105 * math.cos(a), .0080 * math.sin(a) - .0035 * math.cos(a))) for a in [k * math.tau / 32 for k in range(32)]], .0010, True)))
+c = KEY + V((.006, .012, .026))
+add("chrome", obj("keyRing", tube([c + V((.012 * math.cos(a), .009 * math.sin(a), .006 * math.cos(a))) for a in [k * math.tau / 32 for k in range(32)]], .0013, True)))
 
-# Cloth settled by hand: gravity, a little wind from the front, lying on a height map of the bike.
-# shortcut: Blender's own cloth explodes at this size
-LEN, HALF, NU, NV = .135, .0130, 54, 10
-hang = np.array(c + V((0, .0100, -.0030)))
-STEP, X0, Y0, NX, NY = .002, -.045, -.47, 80, 190
-ground = np.array([[top(X0 + i * STEP, Y0 + j * STEP) for i in range(NX)] for j in range(NY)])
-ground = np.maximum(ground, .915)
-for _ in range(10):  # cloth spans small gaps
-    pad = np.pad(ground, 1, mode="edge")
-    ground = np.maximum(ground, (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:]) / 4)
-
-
-def floor(q):
-    u, v = np.clip((q[..., 0] - X0) / STEP, 0, NX - 1.001), np.clip((q[..., 1] - Y0) / STEP, 0, NY - 1.001)
-    i, j = u.astype(int), v.astype(int)
-    u, v = u - i, v - j
-    return (ground[j, i] * (1 - u) + ground[j, i + 1] * u) * (1 - v) + (ground[j + 1, i] * (1 - u) + ground[j + 1, i + 1] * u) * v
-
-
-jj, ii = np.meshgrid(np.arange(NV + 1), np.arange(NU + 1))
-pos = hang + np.dstack(((jj / NV - .5) * 2 * HALF, LEN * ii / NU, .012 * ii / NU + .0006 * np.sin(ii * .35 + jj * .3)))
-old, held = pos.copy(), (ii == 0) & (np.abs(jj - NV / 2) < 4)
-fixed = pos[held].copy()
-
-
-def pull(di, dj, stiff):
-    """Keep neighbours their woven distance apart, in passes that never share a point."""
-    want = math.hypot(di * LEN / NU, dj * 2 * HALF / NV)
-    for turn in (0, 1):
-        axis = ii // di if di else jj // dj
-        pick = (axis % 2 == turn) & (ii + di <= NU) & (jj + dj <= NV) & (jj + dj >= 0)
-        a, b = (ii[pick], jj[pick]), (ii[pick] + di, jj[pick] + dj)
-        gap = pos[b] - pos[a]
-        size = np.linalg.norm(gap, axis=1, keepdims=True) + 1e-9
-        move = gap * (1 - want / size) * .5 * stiff
-        pos[a] += move
-        pos[b] -= move
-
-
-for step in range(900):
-    gust = 3.2 + 1.5 * math.sin(step * .05)
-    speed = np.clip((pos - old) * .975, -.002, .002)
-    old = pos.copy()
-    pos = pos + speed + np.array((0, gust, -9.8)) / 240 ** 2
-    for _ in range(14):
-        for di, dj, stiff in ((1, 0, 1), (0, 1, 1), (1, 1, .5), (1, -1, .5), (3, 0, .10), (0, 3, .35)):
-            pull(di, dj, stiff)
-        pos[held] = fixed
-    low = floor(pos) + .0012
-    under = pos[..., 2] < low
-    old[under] += (pos[under] - old[under]) * .8  # friction
-    pos[..., 2] = np.maximum(pos[..., 2], low)
-bm = bmesh.new()
+# Tag: thick stitched webbing. It sags under its own weight and rests on the bike.
+LEN, HALF, THICK, N = .135, .0135, .0034, 90
+start, way = V((.054, -.410, 0)), V((.05, .999, 0)).normalized()
+side = V((way.y, -way.x, 0))
+low = []
+for i in range(N + 1):
+    p = start + way * (LEN * i / N)
+    low.append(max(top(*(p + side * v).xy) for v in (-HALF, -HALF / 2, 0, HALF / 2, HALF)) + .0004)
+z = low[:]
+z[0] = max(low[0], c.z - .010)
+for _ in range(4000):
+    for i in range(1, N):
+        z[i] = max(low[i], (z[i - 1] + z[i + 1]) / 2 - .000012)
+    z[N] = max(low[N], 2 * z[N - 1] - z[N - 2] - .000012)
+for _ in range(12):  # thick webbing can't fold sharply
+    z = [z[0]] + [max(low[i], (z[i - 1] + 2 * z[i] + z[i + 1]) / 4) for i in range(1, N)] + [z[N]]
+line = [start + way * (LEN * i / N) + V((0, 0, z[i])) for i in range(N + 1)]
+EDGE = [(-1, .30), (-.95, .08), (-.80, 0), (.80, 0), (.95, .08), (1, .30), (1, .70), (.95, .92), (.80, 1), (.4, 1), (0, 1), (-.4, 1), (-.80, 1), (-.95, .92), (-1, .70)]
+bm, rings = bmesh.new(), []
 uv = bm.loops.layers.uv.new("UVMap")
-g = [[bm.verts.new(pos[i, j]) for j in range(NV + 1)] for i in range(NU + 1)]
-for i in range(NU):
-    for j in range(NV):
-        f = bm.faces.new((g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j]))
-        for loop, (a, b) in zip(f.loops, ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))):
-            loop[uv].uv = (a / NU, 1 - b / NV)
+for i, p in enumerate(line):
+    d = (line[min(i + 1, N)] - line[max(i - 1, 0)]).normalized()
+    lift = side.cross(d)
+    if lift.z < 0:
+        lift = -lift
+    end = min(i, N - i)
+    squash, narrow = (.45, .97) if end == 0 else (.85, .995) if end == 1 else (1, 1)
+    rings.append([bm.verts.new(p + side * (a * HALF * narrow) + lift * ((b - .5) * THICK * squash + THICK / 2)) for a, b in EDGE])
+K = len(EDGE)
+for i in range(N):
+    for k in range(K):
+        q = (k + 1) % K
+        f = bm.faces.new((rings[i][k], rings[i][q], rings[i + 1][q], rings[i + 1][k]))
+        for loop, (row, e) in zip(f.loops, ((i, k), (i, q), (i + 1, q), (i + 1, k))):
+            loop[uv].uv = (.004 + .992 * row / N, .5 - EDGE[e][0] * .49)
+for ring, u in ((rings[0], .004), (rings[-1], .996)):
+    for loop in bm.faces.new(ring).loops:
+        loop[uv].uv = (u, .5)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-print("TAG", pos.min((0, 1)).round(3), pos.max((0, 1)).round(3), "stretch", round(float(np.linalg.norm(np.diff(pos, axis=0), axis=2).sum(0).mean() / LEN), 3))
-bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.0009)
-add("tag", obj("tag", bm), 70)
-e = V(pos[2, NV // 2]) + V((0, 0, .0006))
-add("chrome", obj("eyelet", tube([e + V((.0030 * math.cos(a), .0030 * math.sin(a), 0)) for a in [k * math.tau / 24 for k in range(24)]], .0008, True, 8)))
-
-# ---------- gloves and sleeves ----------
-with bpy.data.libraries.load(HERE + "/Gloves.blend") as (have, want):
-    want.objects = have.objects
-GLOVE = {"Leather": "leather", "LeatherGrey": "pad", "Carbon": "carbon", "Stretch": "stretch"}
-
-
-def frame(x, y, z, at):
-    m = Matrix((x, y, z)).transposed().to_4x4()
-    m.translation = at
-    return m
-
-
-def sleeve(path, r0, r1, seed, folds):
-    """Jacket sleeve along path with cloth folds gathered at folds = (where, width, depth)."""
-    bm, rings, u = bmesh.new(), [], None
-    for i, a in enumerate(path):
-        t, ring = i / (len(path) - 1), []
-        d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
-        u = d.orthogonal().normalized() if u is None else (u - d * u.dot(d)).normalized()
-        w = d.cross(u)
-        for k in range(48):
-            q = k * math.tau / 48
-            r = r0 + (r1 - r0) * t + .0035 * noise.noise(V((math.cos(q) * 1.3 + seed, math.sin(q) * 1.3, t * 5)))
-            wob = noise.noise(V((math.cos(q) * 1.1, math.sin(q) * 1.1, seed + t * 4)))
-            for at, wide, deep in folds:
-                r += deep * math.exp(-((t - at) / wide) ** 2) * math.sin(t * 62 + 7 * wob + 1.6 * math.sin(q + seed))
-            ring.append(bm.verts.new(a + (u * math.cos(q) + w * math.sin(q)) * (r if i else r * .86)))
-        rings.append(ring)
-    for p, q in zip(rings, rings[1:]):
-        for k in range(48):
-            bm.faces.new((p[k], p[(k + 1) % 48], q[(k + 1) % 48], q[k]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return bm
-
-
-for side, m in (("R", -1), ("L", 1)):
-    out = V((m * .0655, .0295, -.013)).normalized()  # along the grip, away from the middle
-    shoulder = EYE + V((m * .185, .13, -.23))
-    grip = V((m * .284, -.3605, .9505)) - out * .022
-    x = out if side == "R" else -out
-    back = shoulder + V((m * .30, -.02, -.10)) - grip  # forearm runs back towards the elbow
-    z = (back - x * back.dot(x)).normalized()
-    hand = frame(x, z.cross(x), z, grip)
-    s = 1 if side == "R" else -1
-    for ob in [o for o in want.objects if o and o.name.split("_")[0][-1] == side]:
-        bm = bmesh.new()  # the part of the glove hidden in the sleeve would poke through
-        bm.from_mesh(ob.data)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > .108], context="VERTS")
-        bm.to_mesh(ob.data)
-        bm.free()
-        ob.data.transform(hand)
-        bpy.context.scene.collection.objects.link(ob)
-        add(GLOVE[ob.name.split("_")[1].split(".")[0]], ob, 80)
-    wrist = hand @ V((s * .026, -.006, .105))
-    reach = shoulder - wrist
-    dist = min(reach.length, .595)
-    along = reach.normalized()
-    hint = V((m, .1, -.30))
-    elbow = wrist + along * dist / 2 + (hint - along * hint.dot(along)).normalized() * math.sqrt(max(.30 ** 2 - (dist / 2) ** 2, 0))
-    cuff = hand @ V((s * .0265, -.003, .086))
-    bend = cuff + z * .10
-    path = [cuff] + [(cuff * (1 - t) + bend * t) * (1 - t) + (bend * (1 - t) + elbow * t) * t for t in (k / 90 for k in range(91))][1:]
-    path[0], path[1] = cuff + z * .004, cuff + z * .0005  # rolled hem
-    add("cloth", obj("fore" + side, sleeve(path, .0425, .0560, 3 + m, [(.14, .12, .0036), (.95, .2, .0045)])), 80)
-    add("cloth", obj("upper" + side, sleeve([elbow.lerp(shoulder, k / 60) for k in range(61)], .0560, .0680, 9 + m, [(.05, .2, .0045)])), 80)
-    ball = bmesh.new()
-    bmesh.ops.create_icosphere(ball, subdivisions=4, radius=.0565, matrix=Matrix.Translation(elbow))
-    add("cloth", obj("elbow" + side, ball), 80)
+add("tag", obj("tag", bm), 60)
+e = line[4] + V((0, 0, THICK + .0009))
+add("chrome", obj("eyelet", tube([e + V((.0034 * math.cos(a), .0034 * math.sin(a), 0)) for a in [k * math.tau / 24 for k in range(24)]], .0009, True, 8)))
+print("TAG height at key, middle, end", *(round(z[i], 4) for i in (0, N // 2, N)), "resting on", sum(z[i] - low[i] < .0005 for i in range(N + 1)), "of", N + 1)
 
 # ---------- join by material, check the limit, export ----------
 report = []
