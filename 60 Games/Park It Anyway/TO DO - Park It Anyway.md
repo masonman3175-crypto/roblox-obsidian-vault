@@ -44,7 +44,7 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 - [x] **Results:** awning and ribbon are back, "Go again" is a real button.
 - [x] **Garage:** door opens faster, the marker is only a small icon with an outline.
 - [x] **Admin button** (only Cade, and anyone in Studio): coins, luck for the next crate, unlock items, max upgrades, and eight smash sounds to listen to.
-- [ ] **Smash sound:** Cade picks one or more in the Admin window. Nothing is wired in yet.
+- [x] **Smash sound:** Cade picked 1, 2, 3, 4 and 6. They are in the game, layered.
 - [ ] **Prices:** Cade tests them at the end.
 
 ## 2. Clean up
@@ -67,7 +67,7 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 
 ## 5. Sound
 - [x] **New music:** he hates the current track.
-- [ ] **Sound effects that make smashing feel good.** The last ones were harsh and annoying. Claude collects a few choices per sound, Cade listens and picks. Claude cannot hear them. Hit sounds stay off until he has picked.
+- [x] **Sound effects that make smashing feel good.** Picked by Cade, on since 2026-12-22. Waiting for his verdict in the game.
 
 ## 6. Multiplayer
 - [ ] **Cade's ideas, keep brainstorming with him:** cars that crash send each other flying, a donut rolling event, crashing into some buildings, a meteor.
