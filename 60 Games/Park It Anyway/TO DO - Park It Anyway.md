@@ -14,6 +14,23 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 - [x] **Play in the lobby** gets you there faster than walking.
 - [ ] **Goals:** keep the button for now. The real menu comes later.
 
+### Round 2, Cade's feedback on version 143 (2026-12-22)
+**Likes, keep:** the colours, the crate build-up, Settings popping out and its tilt, unowned cars as ???, lobby Play going straight to the street, the shaky multiplier at the side, prices as they are.
+- [ ] **Crates look too basic** ("I can count the number of shapes on it"). Redo all five in Blender, cartoony but real. Outline is not it, Aura must not be a treasure chest.
+- [ ] **Crate opening** more epic, and different per rarity you are about to get.
+- [ ] **Everything a bit smaller.** The size makes it feel little kiddy. Settings too: plus buttons and sliders run into each other.
+- [ ] **Shop cards:** backgrounds behind the icons need more detail.
+- [ ] **Tune Up stand:** ugly next to the CARS stand, and right in your face when you join. Make it a real car shop you go into (floor underneath, GTA style): your car stands there, press upgrade per part. Maybe a side button too. The Tune Up window goes.
+- [ ] **Trail behind the turning car** in the previews looks awkward.
+- [ ] **New upgrade sound.** Neither the first nor the second was good.
+- [ ] **Music:** none of the ten. Cade looks himself, tell him where it comes from.
+- [ ] **Top button on the street** says Start, not Play.
+- [ ] **Garage marker** says Garage or shows a home, not the ice cream truck.
+- [ ] **Pop-ups last too long,** and a row of giant see-through numbers glitches across the street.
+- [ ] **Results at the side:** back towards the earlier look, one clean smaller panel, not loose see-through pieces. Tilt it like Settings.
+- [ ] **Parking pays only 4 to 5K.** Up by a lot, so it beats just smashing.
+- Later, not this round: redo the car models, make upgrades and cosmetics do something, maybe every car its own power.
+
 ## 2. Clean up
 - [ ] **Clipping:** the garage, the stands, and a good number of spots in the city, also round the Ferris wheel. Find them with a script that looks for walls on the same line and pieces poking through each other, then look at each one. Cade can send screenshots of any he sees.
 - [ ] **Garage drive-out clips again** (Cade, 2026-12-22: write it down, not now).
