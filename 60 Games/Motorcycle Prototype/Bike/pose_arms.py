@@ -261,17 +261,12 @@ for i in range(len(P)):
     bm.verts[i].co = new_hand[i] if is_glove[i] else new_arm[i]
 
 
-def piece(name, keep):
-    b = bm.copy()
-    b.verts.ensure_lookup_table()
-    bmesh.ops.delete(b, geom=[v for v in b.verts if not keep(v.index)], context="VERTS")
-    me = bpy.data.meshes.new(name)
-    b.to_mesh(me)
-    b.free()
-    return me
+# Bones for the game. Wrist and Elbow turn half as much as the joint bends, so the sleeve curves instead of folding.
+hinge = lambda w: (np.clip(1 - 2 * w, 0, 1), 1 - np.abs(2 * w - 1), np.clip(2 * w - 1, 0, 1))
+f0, half_w, hand_w = hinge(np.where(is_glove, 1, wrist_w))
+f1, half_e, up_w = hinge(np.where(is_glove, 0, elbow_w))
+SKIN = {"Hand": hand_w, "Wrist": half_w, "Fore": np.clip(f0 + f1 - 1, 0, 1), "Elbow": half_e, "Upper": up_w}
 
-
-pieces = {"hand": lambda i: is_glove[i], "fore": lambda i: not is_glove[i] and P[i][1] < ELBOW.y + 6, "upper": lambda i: not is_glove[i] and P[i][1] > ELBOW.y - 6}
 for m in (bpy.data.materials.get("arms"),):
     if m:
         bpy.data.materials.remove(m)
@@ -295,18 +290,22 @@ orm.pixels.foreach_set(q.ravel())
 orm.update()
 orm.scale(1024, 1024)
 orm.pack()
-for name, keep in pieces.items():
-    me = piece(name, keep)
-    for side in "RL":
-        d = me.copy()
-        if side == "L":
-            d.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
-            d.flip_normals()
-        d.materials.clear()
-        d.materials.append(mat)
-        d.polygons.foreach_set("use_smooth", [True] * len(d.polygons))
-        o = bpy.data.objects.new(f"{name}{side}__arms_1", d)
-        bpy.context.scene.collection.objects.link(o)
+for side in "RL":
+    d = bpy.data.meshes.new("arm" + side)
+    bm.to_mesh(d)
+    if side == "L":
+        d.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+        d.flip_normals()
+    d.materials.clear()
+    d.materials.append(mat)
+    d.polygons.foreach_set("use_smooth", [True] * len(d.polygons))
+    o = bpy.data.objects.new(f"arm{side}__arms_1", d)
+    bpy.context.scene.collection.objects.link(o)
+    for name, w in SKIN.items():
+        g = o.vertex_groups.new(name=name)
+        for i, x in enumerate(w):
+            if x > .001:
+                g.add([i], float(x), "REPLACE")
 game = lambda p: [-p.x, p.z, p.y]
 json.dump({"wrist": game(wrist), "elbow": game(elbow), "shoulder": game(shoulder), "grip": game(grip), "out": game(out), "fore": FORE, "upper": UPPER}, open(OUT + "/arms.json", "w"))
 print("ARM wrist", wrist, "elbow", elbow, "shoulder gap", round((shoulder - elbow).length, 3), "BASE", base.name, "tone", px[..., :3].mean((0, 1)))

@@ -60,6 +60,26 @@ def export(name, obs):
     bpy.ops.export_scene.gltf(filepath=f"{OUT}/{name}.glb", use_selection=True, export_animations=False, export_yup=True)
 
 
+# Each arm is one mesh that bends on five bones. The game moves the bones.
+joints = json.load(open(SRC + "/arms.json"))
+for ob in list(arms):
+    m = 1 if ob.name.startswith("armR") else -1
+    rig = bpy.data.objects.new(ob.name[:4] + "Rig", bpy.data.armatures.new(ob.name[:4] + "Bones"))
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, at in (("Hand", "wrist"), ("Wrist", "wrist"), ("Fore", "elbow"), ("Elbow", "elbow"), ("Upper", "shoulder")):
+        x, y, z = joints[at]
+        b = rig.data.edit_bones.new(name + ob.name[3])  # the importer mixes up arms whose bones share names
+        b.head = V((m * x, -z, y))
+        b.tail = b.head + V((0, 0, .02))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for g in ob.vertex_groups:
+        g.name += ob.name[3]
+    ob.parent = rig
+    ob.modifiers.new("rig", "ARMATURE").object = rig
+    arms.append(rig)
+
 if ONLY:
     export("SuperbikeFix", [o for o in bike + arms if o.name in ONLY])
     print("PARTS", {n: parts[n] for n in ONLY})

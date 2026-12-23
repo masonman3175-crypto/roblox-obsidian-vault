@@ -80,7 +80,7 @@ Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not 
 - Removed: mirrors, brake fluid cup (Cade calls it the bell), every logo decal, the stock gauge.
 - Cade picked the first look over the shiny one: flat black, tall tinted windscreen with no line on top, only thin black strips up the lower sides. Don't make the body glossy.
 - Added: small lit dash (he likes it), chrome bolts, forks and adjusters, red and white switches, key with a thick NOT REAL strap that sags and rests on the tank.
-- Arms: ["Fps arms" by DJMaesen](https://sketchfab.com/3d-models/9452ce4cddde4110a4fd73e555a8e412), CC Attribution. Posed on the grips by `Bike/pose_arms.py`. Hand-built arms were rejected.
+- Arms: ["Fps arms" by DJMaesen](https://sketchfab.com/3d-models/9452ce4cddde4110a4fd73e555a8e412), CC Attribution. Posed on the grips by `Bike/pose_arms.py`. Hand-built arms were rejected. Each arm is one mesh that bends on five bones (hand, wrist, forearm, elbow, upper). `MaxLag`, `LowestHead` and `LeanHeadRoom` in `BikeConfig.Camera` limit how far the head trails the bike.
 - About 195,000 triangles in 57 pieces, each under Roblox's 20,000 limit.
 - The tag should move like a heavy strap in the game, never like paper.
 - Tag text is a placeholder. It becomes the game name later.
@@ -93,7 +93,8 @@ Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not 
 | --- | --- |
 | Superbike Body | 77258287145370 |
 | Superbike Gas Cap Fix (replaces two body pieces) | 132005248897299 |
-| Superbike Arms | 113780396467112 |
+| Superbike Arms Bendable 2 (in use, 5 bones per arm) | 103285354770184 |
+| Superbike Arms (old, stiff pieces, not used) | 113780396467112 |
 | Superbike Arms Color (lighter glove texture) | 131502547587098 |
 | Superbike Tag (strap with 10 bones) | 79656763377830 |
 
