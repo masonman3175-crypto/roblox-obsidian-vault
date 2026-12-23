@@ -24,7 +24,8 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 - [x] **Tune shop look:** felt like a candy store. Now a service floor in the parking tower that looks out over our real city ([[Park It Anyway - Tune Up City View]]). Waiting for Cade's feedback.
 - [x] **Trail behind the turning car** in the previews looks awkward.
 - [x] **New upgrade sound.** Neither the first nor the second was good.
-- [ ] **Music:** none of the ten. Cade looks himself, told him: Creator Store, audio, by DistroKid and APM Music. Waiting for his picks.
+- [x] **Music:** none of the ten. Wants chill: acoustic, guitar, piano, strings, no upbeat synth. Twelve new ones are in, waiting for his verdict.
+- [x] **Menu sounds:** his picks for hover and click are in (`UIKit.Sounds`), two more hover sounds are noted there as spares.
 - [x] **Top button on the street** says Start, not Play.
 - [x] **Garage marker** says Garage or shows a home, not the ice cream truck.
 - [x] **Pop-ups last too long,** and a row of giant see-through numbers glitches across the street.
