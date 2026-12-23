@@ -138,4 +138,29 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 ## Astra review (2026-12-23)
 
-Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Open problem: the wrist folds and the outside forearm swings out in hard turns.
+Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
+
+### Arms fixed (waiting for Cade's ride)
+The old elbow was 43 cm out to the side, so the hand and forearm disagreed by about 62 degrees even when stopped. Now both shoulders hang from one chest that leans late and turns into the corner, the elbows hang down, and the hand sits 10 degrees turned in on the grip and rolls to follow the forearm. Numbers are in `BikeConfig.Rider`. Same uploaded arms, bike, camera and handling.
+
+| Wrist bend, degrees | Before avg / worst | After avg / worst |
+| --- | --- | --- |
+| Stopped | 62 / 63 | 16 / 18 |
+| Hard left | 63 / 77 | 15 / 19 |
+| Side to side flick | 64 / 83 | 16 / 21 |
+| Flick at 257 mph | 66 / 80 | 16 / 19 |
+| Tucked turn | 73 / 84 | 17 / 20 |
+| Hard braking | 64 / 77 | 16 / 19 |
+| Slow tight turn | 64 / 75 | 15 / 27 |
+| U-turn | 64 / 79 | 15 / 31 |
+
+- Elbows went from up to 50 cm out to about 25 cm. Arm bones never stretch.
+- Left over: U-turns briefly pass 25 degrees, a small gap by the thumb shows in a tuck or hard braking, and the sleeves end before the shoulder (only seen from outside).
+- Head trail is still 24 in the config. 14 keeps both hands on screen in flicks, 10 feels glued on. Cade picks.
+- Real key ride: median 16.6 ms, slowest 1% 41.7 ms, no errors. Another chat was rendering in Blender then, so time it again. The arm code itself takes 0.3 ms.
+
+![[Before and After 1.jpg]]
+![[Before and After 2.jpg]]
+
+### Other work from the review
+Four chats prepared files in `Sky/`, `Materials/`, `Road/` and `Speed/`. Nothing from them is in the game yet.
