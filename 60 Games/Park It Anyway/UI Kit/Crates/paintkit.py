@@ -21,6 +21,7 @@ LOOK = dict( # kind, colour, second colour (what shows where the edge is worn, o
 	Heat=("heat", "8E93A6", "3E6BE0"))
 
 MOTTLE = 1 # how blotchy the paint is; big clean rooms turn it down
+SHADE, REACH = "2A1C50", 1.1 # colour of the soft shade in corners, and how far it reaches
 def _mat(name):
 	m = bpy.data.materials.get("P_" + name)
 	if m: return m
@@ -52,7 +53,7 @@ def _mat(name):
 	bev = N("ShaderNodeBevel"); bev.samples = 8; bev.inputs[0].default_value = .07
 	dot = N("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"; link(bev.outputs[0], dot.inputs[0]); link(geo.outputs["Normal"], dot.inputs[1])
 	edge = ramp(val("SUBTRACT", 1, dot.outputs["Value"]), .015, .16)
-	ao = N("ShaderNodeAmbientOcclusion"); ao.samples = 16; ao.inputs["Distance"].default_value = 1.1
+	ao = N("ShaderNodeAmbientOcclusion"); ao.samples = 16; ao.inputs["Distance"].default_value = REACH
 	shade = ramp(ao.outputs["AO"], .15, .95)
 	sep = N("ShaderNodeSeparateXYZ"); link(geo.outputs["Normal"], sep.inputs[0]); up = sep.outputs[2]
 	rnd, grad = attr("rnd"), attr("grad")
@@ -79,6 +80,14 @@ def _mat(name):
 		col = mix(ramp(noise(1.5, detail=6, rough=.65), .3, .7), mix(.35, c1, "191430"), c2)
 		v = N("ShaderNodeTexVoronoi"); v.feature = "DISTANCE_TO_EDGE"; v.inputs["Scale"].default_value = 1.15; link(attr("loc", 1), v.inputs[0])
 		col = mix(val("MULTIPLY", val("SUBTRACT", 1, ramp(v.outputs[0], .0, .05)), .6), col, "221A3A"); col = mix(val("MULTIPLY", edge, .7), col, mix(.35, c2, "FFFFFF"))
+	elif kind == "concrete": # poured slabs; a faint sweep of tyre marks from the front to the turntable
+		px = N("ShaderNodeSeparateXYZ"); link(geo.outputs["Position"], px.inputs[0])
+		col = mix(ramp(noise(.45, detail=5), .3, .7), mix(.07, c1, "2B3550"), mix(.10, c1, "FFFFFF")); col = mix(val("MULTIPLY", rnd, .10), col, c2)
+		side = val("ABSOLUTE", val("SUBTRACT", val("ABSOLUTE", val("ADD", px.outputs[0], val("MULTIPLY", val("SINE", val("MULTIPLY", px.outputs[1], .16)), 1.1))), 3.1))
+		sweep = val("MULTIPLY", val("SUBTRACT", 1, ramp(side, .35, .75)), ramp(noise(1.6, (.3, 1, 1), 3), .25, .7)); sweep = val("MULTIPLY", sweep, val("SUBTRACT", 1, ramp(px.outputs[1], -11, -8)))
+		col = mix(val("MULTIPLY", sweep, .26), col, "3A3F4C"); col = mix(val("MULTIPLY", edge, .35), col, "FFFFFF")
+	elif kind == "lime": # smooth cut stone
+		col = mix(ramp(noise(.8, detail=5), .3, .7), mix(.10, c1, c2), mix(.10, c1, "FFFFFF")); col = mix(val("MULTIPLY", edge, .4), col, "FFF8EA")
 	elif kind == "crystal":
 		face = val("FRACT", val("ADD", val("MULTIPLY", N("ShaderNodeNewGeometry").outputs["Normal"], 1), 0)) if False else None
 		s2 = N("ShaderNodeSeparateXYZ"); link(geo.outputs["Normal"], s2.inputs[0])
@@ -106,11 +115,12 @@ def _mat(name):
 	else:
 		col = mix(val("MULTIPLY", edge, .5), c1, c2)
 	if kind not in ("glow",):
-		col = mix(1, col, mix(shade, mix(dark, "2A1C50", "FFFFFF"), "FFFFFF"), "MULTIPLY") # soft violet shade where pieces meet
+		col = mix(1, col, mix(shade, mix(dark, SHADE, "FFFFFF"), "FFFFFF"), "MULTIPLY") # soft violet shade where pieces meet
 		col = mix(val("MULTIPLY", ramp(up, .3, 1), .10), col, "FFFFFF")
 	em, out = N("ShaderNodeEmission"), N("ShaderNodeOutputMaterial"); link(col, em.inputs[0]); link(em.outputs[0], out.inputs[0])
 	return m
 kit.mat = _mat
+GLOSS = dict(paint=(.55, 0), metal=(.4, .6), wood=(.7, 0), rubber=(.92, 0), concrete=(.78, 0), lime=(.85, 0), cloth=(.95, 0), glow=(1, 0)) # roughness, metalness
 
 rng = random.Random(7)
 def bolt(at, axis, r=.13, color="Steel", group="Body"):
@@ -184,7 +194,7 @@ def tyre(at, r, w, group, rot=(0, 0, 0), tread=22, spokes=5, rim="Chrome", far=F
 		for s in (1,) if far else (-1, 1): put(box((r * .52, r * .13, w * .14), (r * .3 * math.cos(p), r * .3 * math.sin(p), s * w * .27), rim, group, 0 if far else .03, (0, 0, math.degrees(p)), top=(1, .7)))
 	for s in (-1, 1): put(cyl(r * .13, w * .16, (0, 0, s * w * .32), rim, group, .03, n=12))
 
-def finish(name, size=1024, groups=None, samples=6):
+def finish(name, size=1024, groups=None, samples=6, pbr=False):
 	"join per group, one shared layout, bake. Returns the objects, each with one textured material."
 	objs = []
 	by = {}
@@ -255,10 +265,22 @@ def finish(name, size=1024, groups=None, samples=6):
 			d2 = ((P[i:i + 40000, None, :] - L[None, :, :3]) ** 2).sum(-1); w = np.exp(-d2 / .16) * L[None, :, 6]
 			k = w.argmax(1); add[i:i + 40000] = L[k, 3:6] * w[np.arange(len(k)), k][:, None]
 		px[:, :3] = 1 - (1 - np.clip(px[:, :3], 0, 1)) * (1 - .62 * add)
+	if pbr: # second picture: how shiny (green) and how metallic (blue) each spot is
+		gloss = bpy.data.images.new(name + "_mr", size // 2, size // 2); gloss.colorspace_settings.name = "Non-Color"; keep = [[s_.material for s_ in o.material_slots] for o in objs]; seen = {}
+		for o in objs:
+			for s_ in o.material_slots:
+				k = s_.material.name
+				if k not in seen:
+					m = seen[k] = bpy.data.materials.new("mr"); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); e, u, i_ = t.nodes.new("ShaderNodeEmission"), t.nodes.new("ShaderNodeOutputMaterial"), t.nodes.new("ShaderNodeTexImage")
+					e.inputs[0].default_value = (1, *GLOSS.get(k[2:], GLOSS.get(LOOK[k[2:]][0], (.7, 0))), 1); t.links.new(e.outputs[0], u.inputs[0]); i_.image = gloss; t.nodes.active = i_
+				s_.material = seen[k]
+		sc.cycles.samples = 1; bpy.ops.object.bake(type="EMIT"); gloss.filepath_raw = os.path.join(HERE, "exports", name + "_mr.png"); gloss.file_format = "PNG"; gloss.save()
 	g_ = px[:, :3].mean(1, keepdims=True); px[:, :3] = np.clip(g_ + (px[:, :3] - g_) * 1.18, 0, 1); img.pixels = px.ravel()
 	path_ = os.path.join(HERE, "exports", name + ".png"); img.filepath_raw = path_; img.file_format = "PNG"; img.save()
 	m = bpy.data.materials.new("T_" + name); m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Roughness"].default_value = .6
 	n = m.node_tree.nodes.new("ShaderNodeTexImage"); n.image = img; m.node_tree.links.new(n.outputs[0], b.inputs["Base Color"])
+	if pbr:
+		n = m.node_tree.nodes.new("ShaderNodeTexImage"); n.image = gloss; q = m.node_tree.nodes.new("ShaderNodeSeparateColor"); m.node_tree.links.new(n.outputs[0], q.inputs[0]); m.node_tree.links.new(q.outputs[1], b.inputs["Roughness"]); m.node_tree.links.new(q.outputs[2], b.inputs["Metallic"])
 	for o in objs:
 		o.data.materials.clear(); o.data.materials.append(m)
 		for p in o.data.polygons: p.material_index = 0

@@ -21,6 +21,7 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 - [x] **Everything a bit smaller.** The size makes it feel little kiddy. Settings too: plus buttons and sliders run into each other.
 - [x] **Shop cards:** backgrounds behind the icons need more detail.
 - [x] **Tune Up stand:** ugly next to the CARS stand, and right in your face when you join. Make it a real car shop you go into (floor underneath, GTA style): your car stands there, press upgrade per part. Maybe a side button too. The Tune Up window goes.
+- [x] **Tune shop look:** felt like a candy store. Now a service floor in the parking tower that looks out over our real city ([[Park It Anyway - Tune Up City View]]). Waiting for Cade's feedback.
 - [x] **Trail behind the turning car** in the previews looks awkward.
 - [x] **New upgrade sound.** Neither the first nor the second was good.
 - [ ] **Music:** none of the ten. Cade looks himself, told him: Creator Store, audio, by DistroKid and APM Music. Waiting for his picks.

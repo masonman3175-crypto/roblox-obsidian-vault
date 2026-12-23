@@ -3,7 +3,7 @@ import bpy, sys, os, math
 from mathutils import Vector
 a = sys.argv[sys.argv.index("--") + 1:]; c = [float(v) for v in a[1:]]; H = os.path.dirname(os.path.abspath(__file__))
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-for n in ("Floor", "Shell", "Left", "Back", "Right", "Table"): bpy.ops.import_scene.gltf(filepath=os.path.join(H, "exports", f"Tune_{n}.glb"))
+for n in ("Floor", "Shell", "Walls", "Left", "Wheels", "Back", "Right", "Table"): bpy.ops.import_scene.gltf(filepath=os.path.join(H, "exports", f"Tune_{n}.glb"))
 for m in bpy.data.materials:
 	if m.node_tree:
 		t = m.node_tree; i = next((n for n in t.nodes if n.type == "TEX_IMAGE"), None); u = next((n for n in t.nodes if n.type == "OUTPUT_MATERIAL"), None)

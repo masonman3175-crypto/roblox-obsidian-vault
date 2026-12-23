@@ -9,6 +9,8 @@ updated: 2026-12-22
 # Park It Anyway - UI Kit
 
 > **Update 2026-12-22, round 2:** everything a bit smaller (`Glass.fit`). Painted stages behind pictures (`Glass.scene`, from `Crates/backdrops.py`). Crates and the tune shop room come from `Crates/crates2.py` and `Crates/tuneshop.py`, painted by `paintkit.py`. Panels that leave the game in view are tilted boards (`TiltBoard`).
+>
+> **Tune shop, city view:** `Crates/tuneshop.py` builds the room in eight sets, each under 18,500 triangles (the limit before `paintkit` thins it out and ruins round shapes). `finish(..., pbr=True)` also bakes how shiny and metallic things are. Pictures: `Screens/Tune shop *.jpg`.
 
 > **Update 2026-12-22, later: pastel pink and blue.** Wins over everything below. No hanging art, no decorations breaking the window edge, no dark violet. Colours live in `Glass.Tones`. Pictures of outlines and auras use a car (`Glass.lined`). Big numbers are short (`Glass.short`). Crates come from `Crates/crates.py`, icons from `source/`.
 
