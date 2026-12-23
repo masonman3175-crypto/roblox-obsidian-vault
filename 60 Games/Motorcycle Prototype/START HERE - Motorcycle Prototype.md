@@ -15,7 +15,7 @@ First-person realistic motorcycle on an empty test surface. The goal is ride fee
 ## Phases (stop for Cade's OK after each)
 1. Rough bike, handling, camera. Done.
 2. Tune handling and camera from feedback. Done, Cade likes the ride. Third pass (300 mph, faster shake, engine, line blur) waiting for his ride.
-3. Detailed cockpit, gloves, arms (Blender). **Started 2026-12-23.** First model is built, not in the game yet. See Bike model below.
+3. Detailed cockpit, gloves, arms (Blender). **Started 2026-12-23.** First model rejected, using a ready-made bike instead. See Bike model below.
 4. Layered engine audio, asphalt, lighting.
 5. Polish, edge-blur tests, performance.
 
@@ -69,22 +69,30 @@ Roblox has no directional motion blur, and full-screen Blur is just blur. So eac
 - Not tried: [ghosting the screen with CaptureService](https://devforum.roblox.com/t/how-would-i-create-a-blur-drag-effect-like-amnesia-tdd/4807845). It is only an idea in that thread, and it would smear the bike too.
 
 ## Bike model (Phase 3)
-`Bike/build_bike.py` makes the whole thing in Blender: `blender -b -P build_bike.py -- <output folder>`. Original design, no brand. It writes `Bike.glb`, `manifest.json` (where each piece goes) and preview pictures.
-- 57 meshes, about 146,000 triangles, all under Roblox's 20,000 limit each.
-- Pieces are made around the same moving frames as `BikeModel`, so hands, levers and bars should move as they do now.
-- Uploading to Roblox needs Cade's OK. Then: import, set colors and materials, swap out the simple shapes.
-- Still missing: real leather, carbon and paint textures.
+Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not the vibe of the video. Do not upload it. Use a ready-made street superbike instead.
 
-![[Preview Rider.png]]
-![[Preview Hand.png]]
-![[Preview Tucked.png]]
+**The look he wants, from the video:** all black, big angular mirrors close to the rider, wide black top clamp with cutouts and a chrome center nut, small dash, low clip-on bars, camera low and close.
+
+**Pick, waiting for Cade's OK:** [Sports Bike by appsnation](https://sketchfab.com/3d-models/a80259b859c842d5824c25c61e0fc421) on Sketchfab.
+- License listed: CC Attribution, so games are fine but the author must be credited. The page only says it was made in Blender, nothing more about its source.
+- 641,501 faces, far too heavy. Needs cutting down and splitting under Roblox's 20,000 limit per mesh.
+- Shaped like a real Ducati. Badges and decals must come off.
+- Black was tried in the Sketchfab viewer only. Real paint job still to do.
+
+Skipped:
+- "Yamaha YZF-R1 RACE" and the 2015 R6 by dragos12_ match the video best, but their pages say they were made by Milestone for Ride 4 (taken from a game).
+- Bikes by VTX: license bans use that makes money.
+- Roblox store: mostly real-brand bikes with no source given.
+
+![[Pick Sports Bike Seat.jpg]]
+![[Pick Sports Bike Side.jpg]]
 
 ## Tested 2026-12-23, third pass
 - 311 mph in a live run while tucked. In simulation: 300 mph after 25 s tucked, 40 s on W alone. 0-60 in 2.7 s. Stopping from top speed takes about 630 m.
 - Far past any stock road bike. On purpose, Cade asked for it.
 - 60 fps (16.7 ms, worst 18.7). No console errors.
 - Engine pulsing 6% at speed. The bare loop used before measured 23%. Not checked by ear.
-- All shake moves 35% faster and is a bit bigger.
+- Shake is a bit bigger. Its speed was raised 35%, then put back the same day because Cade did not want it faster (`Effects.Quickness` = 1).
 - Not tested: gamepad, phones, other PCs.
 
 ## Tested 2026-12-23, Phase 2 second pass (scripted, not by feel)
