@@ -33,7 +33,23 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 - [x] **Parking pays only 4 to 5K.** Up by a lot, so it beats just smashing.
 - Later, not this round: redo the car models, make upgrades and cosmetics do something, maybe every car its own power.
 
+### Round 3, Cade's feedback on version 160 (2026-12-22, ticked = built, waiting for his verdict)
+**Likes, keep:** lobby size, Start button, the wrench and chime upgrade sound, results tilt, money for parking, amount of traffic, the corner. "Game's feeling pretty fun."
+- [x] **Music:** the twelve chill songs are out. Twelve new ones: chill hip hop and lo-fi, more piano than guitar, a bit upbeat, nothing sad.
+- [x] **Clicks:** the old hover and click are back. Sliders are silent. Buying an upgrade only makes the wrench sound.
+- [x] **Every car has its own power and its own four upgrades,** paid per car, and each upgrade is a part you see on the car. Colour shows the level: steel, green, blue, pink, gold.
+- [x] **Max** does nothing when pressed.
+- [x] **Crates:** less tacky. Simple toy shapes with a dark outline, on a dark blue and purple space background.
+- [x] **Shop:** a bit smaller, "What's inside" fills its panel evenly, a tab is only built when you open it (lag).
+- [x] **Results:** awning and ribbon are back, "Go again" is a real button.
+- [x] **Garage:** door opens faster, the marker is only a small icon with an outline.
+- [x] **Admin button** (only Cade, and anyone in Studio): coins, luck for the next crate, unlock items, max upgrades, and eight smash sounds to listen to.
+- [ ] **Smash sound:** Cade picks one or more in the Admin window. Nothing is wired in yet.
+- [ ] **Prices:** Cade tests them at the end.
+
 ## 2. Clean up
+- [ ] **REMIND CADE once the UI is locked in:** "fix all the clipping issues".
+- [ ] **Plain building sides:** polish them.
 - [ ] **Clipping:** the garage, the stands, and a good number of spots in the city, also round the Ferris wheel. Find them with a script that looks for walls on the same line and pieces poking through each other, then look at each one. Cade can send screenshots of any he sees.
 - [ ] **Garage drive-out clips again** (Cade, 2026-12-22: write it down, not now).
 - [x] **Way back to the lobby:** when you drive around with no round running, show a waypoint to the garage.
@@ -44,8 +60,9 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 
 ## 4. Cars, upgrades, crates
 - [ ] **Car models** in Blender, and more cars. Eight designs with sizes and drawings are ready: [[Modeling Handoff]] in `Vehicle Profiles`.
-- [ ] **Upgrades and cosmetics should do more** (Cade, 2026-12-22). Now: top speed +2%, launch +6%, drift boost +10%, smash +12% per level, cosmetics are looks only. Idea: every car its own power. Mind the rule: no pay-to-win.
-- [ ] **Upgrade system:** redo it, he says it is really bad. Ask what is wrong with it first. Later: coin multipliers, scores up to the millions.
+- [x] **Upgrades should do more, every car its own power** (done in round 3; cosmetics are still looks only) (Cade, 2026-12-22). Now: top speed +2%, launch +6%, drift boost +10%, smash +12% per level, cosmetics are looks only. Idea: every car its own power. Mind the rule: no pay-to-win.
+- [x] **Upgrade system:** redone in round 3, per car. Later: coin multipliers, scores up to the millions.
+- [ ] **Later, not now:** a car for about 100 Robux. Cars have powers now, so check it against the no pay-to-win rule first. Coins must never be sold for Robux either.
 - [x] **Crates:** real 3D crates from Blender with a whole opening animation. Odds, pity and region rules stay as they are.
 
 ## 5. Sound
@@ -53,6 +70,7 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 - [ ] **Sound effects that make smashing feel good.** The last ones were harsh and annoying. Claude collects a few choices per sound, Cade listens and picks. Claude cannot hear them. Hit sounds stay off until he has picked.
 
 ## 6. Multiplayer
+- [ ] **Cade's ideas, keep brainstorming with him:** cars that crash send each other flying, a donut rolling event, crashing into some buildings, a meteor.
 - [ ] **A reason to say "yo, join me in this game".** Right now there is none. Cade's ideas: events, random destruction, running into another player's car makes it explode or something like that. Pick the ideas with him before building.
 
 ## Still open from version 128

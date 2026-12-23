@@ -290,3 +290,6 @@ Recent: `grep "^## \[" log.md | tail -5`
 
 ## [2026-12-22] update | Park It Anyway chill music and button sounds (claude)
 - Updated [[START HERE - Park It Anyway]], [[TO DO - Park It Anyway]], [[2026-12-22]] and the session log.
+
+## [2026-12-22] update | Park It Anyway UI round 3: car powers, visible upgrades, new crates (claude)
+- Updated [[START HERE - Park It Anyway]], [[TO DO - Park It Anyway]], [[2026-12-22]] and the session log.
