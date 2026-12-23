@@ -85,3 +85,11 @@ Cade's list, 2026-12-22, given after place version 128. Tick things off here. Ru
 ## Still open from version 128
 - [ ] Cade's verdict on: amount of traffic, lag, the awkward corner, prices and payouts.
 - [ ] Test on phones, controllers and with two players.
+
+## Round 6 (2026-12-22, feedback on v181)
+- [x] Films: no blur, no flicker, longer, build-up
+- [x] Quieter crashes
+- [x] Car power in the Cars tab and Your Ride
+- [x] Plain building sides
+- [ ] Cade: watch all five films, listen to crashes, look from the lookout
+- [ ] Check frame rate with the new houses, on a phone too

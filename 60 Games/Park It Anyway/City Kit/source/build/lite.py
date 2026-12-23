@@ -115,10 +115,10 @@ def roof(a, w, d, z, kind, rnd, wall="Conc", full=True):
 def door(a, M, x, w, h, col, trim, z=0): a.w(trim, x, z + h/2 + .4, w + 1.8, h + .8, .7, M); a.w2(col, x, z + h/2, w, h, M, .82); a.w2("PaneB", x, z + h*.68, w*.6, h*.36, M, .92)
 # ------------------------------------------------------------------ icon signs and shop windows
 def disc(a, col, M, x, z, r, y, n=12): a.poly(col, [(x + r*math.cos(k*2*math.pi/n), -y, z + r*math.sin(k*2*math.pi/n)) for k in range(n)], M)
-def sym(a, M, x, z, kind, s, y):
+def sym(a, M, x, z, kind, s, y, gap=.04):
     """Flat picture about 2s across, y out from the wall. Pictures instead of words."""
     o = [y]
-    def up(): o[0] += .04
+    def up(): o[0] += gap
     def d(c, u, v, r, n=12): up(); disc(a, c, M, x + u*s, z + v*s, r*s, o[0], n)
     def b(c, u, v, w, h): up(); a.w2(c, x + u*s, z + v*s, w*s, h*s, M, o[0])
     def p(c, *q): up(); a.poly(c, [(x + u*s, -o[0], z + v*s) for u, v in q], M)
@@ -223,9 +223,45 @@ def stoop(a, M, x, trim, n=4, w=7, h=5.2):
 # ------------------------------------------------------------------ houses (depth 50)
 D = 50
 def shell(a, wall, w, h, d=D): a.r(wall, (0, 0, h/2), (w, d, h), skip="d")
-def backs(a, w, z0, fl, fh, rnd, n=3, d=D):
-    S = sides(w, d); flat(a, *S["b"], z0, fl, fh, n, 3.4, 5.6, rnd, .15)
-    for s in "lr": flat(a, *S[s], z0, fl, fh, 3, 3.4, 5.6, rnd, .15)
+# One painted picture per kind of house, on one side only: (picture, wall colour, stripe). The others get ivy.
+MURAL = {"Brown": ("cone", "Aqua", "Milk"), "TealHouse": ("donut", "Blush", "Cream"), "Ochre": ("record", "Teal", "Lemon"), "TenRed": ("cup", "Blush", "Coral"), "TenPlum": ("skate", "Lemon", "Aqua"), "CastCream": ("star", "Indigo", "Coral"), "CastSage": ("flower", "Teal", "Cream"), "ShopCafe": ("cup", "RoseL", "Cream"), "ShopRecords": ("record", "Lemon", "Coral"), "ShopMarket": ("apple", "Aqua", "Milk"), "ShopWash": ("wash", "Blush", "Lemon"), "ShopDonut": ("donut", "Teal", "Lemon"), "Firehouse": ("flame", "Indigo", "Cream"), "PrewarRed": ("cone", "Teal", "Lemon"), "PrewarTan": ("star", "Coral", "Cream")}
+def foot(a, S, L, trim, dark, own, high=0):
+    """Street level of a side wall: plinth, back door, two posters. high: a tall stone base also gets a row of barred windows."""
+    a.w(dark, 0, 1.8, L, 3.6, .4, S); u = L*own.choice((-.3, .3)); a.w2(trim, u, 5, 6, 10, S, .5); a.w2("Iron", u, 4.7, 4.6, 9, S, .64); a.w2("PaneB", u, 7.4, 3, 2.4, S, .78)
+    for q in (-.16, .19) if u > 0 else (.16, -.19):
+        c = own.choice(("Coral", "Lemon", "Aqua", "Blossom")); a.w2("Cream", L*q, 7.6, 4, 5.4, S, .22); a.w2(c, L*q, 7.6, 3.4, 4.8, S, .36); disc(a, "Milk", S, L*q, 8, 1.1, .5, 8)
+    if high:
+        a.w(trim, 0, 11.6, L, .8, .5, S)
+        for i in range(4): x = -L/2 + (i + .5)*L/4; a.w2(dark, x, high - 4.2, 7, 4.4, S, .22); a.w2("PaneB", x, high - 4.2, 5.8, 3.2, S, .36); [a.w2("Iron", x + k*1.5, high - 4.2, .3, 3.2, S, .5) for k in (-1, 0, 1)]
+def side(a, S, L, z0, fl, fh, n, ww, wh, trim, dark, rnd, lit=.15, key="b", top=None, base=True):
+    """A side or back wall: framed windows with sills, corner stones, a belt per few floors and one thing to look at. Cheap: about 20 triangles a window."""
+    own = random.Random(f"{a.name}{key}{z0}"); top = top or z0 + fl*fh; name = a.name.replace("Flat", ""); m = MURAL.get(name) if key == "l" and fl > 1 else None; hide = set()
+    if m:   # painted wall: covers the first columns, from the second floor up
+        cols = 2 if n < 5 else 3; W = cols*L/n - 2.4; H = min(W*1.25, (fl - 1)*fh - 1.6, 34); x, z = -L/2 + cols*L/n/2, z0 + fl*fh - .8 - H/2; q = min(W, H)
+        hide = {(i, f) for i in range(cols) for f in range(fl) if z0 + (f + 1)*fh > z - H/2 + .6}
+        a.w2(trim, x, z, W + 1.4, H + 1.4, S, .25); a.w2(m[1], x, z, W, H, S, .42); disc(a, m[2], S, x, z, q*.42, .6, 18); [a.w2(m[2], x, z + s*(H/2 - 1.1), W, 1.1, S, .6) for s in (-1, 1)]; sym(a, S, x, z, m[0], q*.31, .75, .1)
+    for f in range(fl):
+        for i in range(n):
+            g = glass(rnd, lit); x, z = -L/2 + (i + .5)*L/n, z0 + (f + .5)*fh
+            if (i, f) in hide: continue
+            a.w2(trim, x, z, ww + 1.3, wh + 1.2, S, .22); a.w2(g, x, z, ww, wh, S, .36); a.w2(trim, x, z, ww, .32, S, .6); a.w(trim, x, z - wh/2 - .8, ww + 2, .6, .9, S, 0, "bt"); a.w2(dark, x, z + wh/2 + 1.0, ww + 2, .8, S, .34)
+            if g != "CityGlow": a.poly("PaneC", [(x - ww*.42, -.48, z + wh*.05), (x - ww*.1, -.48, z + wh*.44), (x + ww*.12, -.48, z + wh*.44), (x - ww*.42, -.48, z - wh*.18)], S)
+            k = own.random()
+            if k < .16: a.w("Machine", x, z - wh/2 + 1.1, 2.8, 2, 1.6, S); a.w2("MachineD", x, z - wh/2 + 1.1, 2.1, 1.2, S, 1.64)
+            elif k < .32: a.w("PlankD", x, z - wh/2 - .3, ww + .6, 1, 1.3, S); a.w(own.choice(("Leafy", "LeafyL", "BlossomD")), x, z - wh/2 + .5, ww, .8, 1.1, S, .1)
+    k, z = 0, z0 + .8
+    while z < top - 2.4:   # corner stones, long and short in turn
+        wide = 2.6 if k % 2 == 0 else 1.7; [a.w2(trim, s*(L/2 - wide/2), z + 1, wide, 1.9, S, .26) for s in (-1, 1)]; z += 2.9; k += 1
+    a.w(trim, 0, z0 - .3, L, 1, .5, S)
+    if fl > 3 and not m: a.w(trim, 0, z0 + (fl - 1)*fh - .1, L, .7, .4, S)
+    if base: foot(a, S, L, trim, dark, own)
+    if key == "r": a.w("Iron", L/2 - 3.4, top/2, .5, top, .6, S, 0, "bt")
+    if not m and key != "b":   # ivy up one corner
+        x0 = L/2 - 5 if key == "l" else -L/2 + 5; high = min(top*.62, 40); c = int(high/1.5)
+        for k in range(c): t = k/c; disc(a, own.choice(("Leafy", "LeafyL", "Leaf")), S, x0 + own.uniform(-3.4, 3.4)*(1 - t*.75), 1.2 + k*1.5, own.uniform(1.3, 2.7)*(1 - t*.5), .7 + (k % 4)*.09, 6)
+def backs(a, w, z0, fl, fh, rnd, n=3, d=D, trim="Trim", dark="ConcD"):
+    S = sides(w, d)
+    for s in "blr": side(a, *S[s], z0, fl, fh, n if s == "b" else 3, 3.8, 6, trim, dark, rnd, .15, s)
 def brownstone(n, wall, dark, trim, doorc, seed, bay=False, w=28, fl=3, top="flat"):
     r = random.Random(seed); a = Lite(n); fh = 13; g = 14; h = g + fl*fh; shell(a, wall, w, h); S = sides(w, D); M, L = S["f"]
     a.w(dark, 0, 2.6, w, 5.2, .5, M); door(a, M, -w*.27, 4.6, 9, doorc, trim, 5.2); stoop(a, M, -w*.27, dark)
@@ -235,7 +271,7 @@ def brownstone(n, wall, dark, trim, doorc, seed, bay=False, w=28, fl=3, top="fla
         x = w*.19; a.prism(wall, [(x - 7.5, -D/2), (x + 7.5, -D/2), (x + 4.6, -D/2 - 3.4), (x - 4.6, -D/2 - 3.4)], g + 1, h - 1.5, 0); a.prism(trim, [(x - 8.3, -D/2), (x + 8.3, -D/2), (x + 5.2, -D/2 - 4.2), (x - 5.2, -D/2 - 4.2)], h - 2.5, h - 1, 0)
         for f in range(fl): win(a, T(x, -D/2 - 3.4, 0), 0, g + f*fh + 2.6, 5.6, 7.6, trim, r, .3); win(a, M, -w*.32, g + f*fh + 2.6, 4.2, 7.6, trim, r, .2)
     else: grid(a, M, L, g, fl, fh, 3, 4.6, 7.6, trim, r, .22, None)
-    backs(a, w, g, fl, fh, r)
+    backs(a, w, g, fl, fh, r, 3, D, trim, dark)
     if top == "mansard":
         a.loft("Slate", [(h + 2.2, [(-w/2, -D/2), (w/2, -D/2), (w/2, D/2), (-w/2, D/2)]), (h + 11, [(-w/2 + 2.6, -D/2 + 4), (w/2 - 2.6, -D/2 + 4), (w/2 - 2.6, D/2 - 4), (-w/2 + 2.6, D/2 - 4)])]); a.r(trim, (0, 0, h + 1.1), (w + 2, D + 2, 2.2))
         for x in (-w*.24, w*.24): a.r(trim, (x, -D/2 + 2, h + 6), (6, 5, 7), skip="d"); a.w2("PaneB", x, h + 6, 3.8, 4.8, M, -.45 + .5 + .02)
@@ -246,7 +282,7 @@ def brownstone(n, wall, dark, trim, doorc, seed, bay=False, w=28, fl=3, top="fla
 def tenement(n, wall, dark, trim, aw1, aw2, sign, seed, w=38, fl=5, rf="tank", shop=True):
     r = random.Random(seed); a = Lite(n); fh = 12; g = 14; h = g + fl*fh; shell(a, wall, w, h); S = sides(w, D); M, L = S["f"]
     if shop: shopfront(a, M, w, g - 1, dark, 0, r, kind=sign); canopy(a, M, w*.86, g - .4, 6.5, aw1, aw2); isign(a, M, g + 1.6, w, 3.6, dark, trim, sign, 2.9)
-    grid(a, M, L, g + 3, fl, fh - .5, 4, 4.4, 7, trim, r, .2); backs(a, w, g, fl, fh, r, 4)
+    grid(a, M, L, g + 3, fl, fh - .5, 4, 4.4, 7, trim, r, .2); backs(a, w, g, fl, fh, r, 4, D, trim, dark)
     # fire escape: a deck per floor and one ladder zigzag
     for f in range(1, fl):
         z = g + 3 + f*(fh - .5) - .9; a.r("Iron", (0, -D/2 - 2.4, z), (w*.5, 4, .35)); a.r("Iron", (0, -D/2 - 4.3, z + 2.8), (w*.5, .25, .3)); [a.r("Iron", (q*w*.25, -D/2 - 4.3, z + 1.4), (.3, .3, 2.8), skip="td") for q in (-1, 0, 1)]
@@ -261,11 +297,11 @@ def castiron(n, wall, trim, dark, sign, seed, w=60, fl=4, shop=True):  # shop=Fa
             x = -w/2 + (i + .5)*w/k; a.w2(glass(r, .25), x, z + 5.6, 8.4, 9, M, .16); a.w2("PaneC", x - 1.6, z + 6, 1.4, 7, M, .26); a.w2(trim, x, z + 5.4, .5, 9, M, .36)
         a.w(trim, 0, z + 11.9, w + 1, 1.7, 1.6, M)
     for i in range(k + 1): a.w(trim, -w/2 + .9 + i*(w - 1.8)/k, (g + h)/2 + 1, 2.0, h - g - 2, 1.1, M)
-    backs(a, w, g, fl, fh, r, 5); cornice(a, w, D, h, trim, dark, 1.4); roof(a, w, D, h + 4, "hut", r, wall); a.finish()
+    backs(a, w, g, fl, fh, r, 5, D, trim, dark); cornice(a, w, D, h, trim, dark, 1.4); roof(a, w, D, h + 4, "hut", r, wall); a.finish()
 def firehouse():
     r = random.Random(3); a = Lite("Firehouse"); w = 36; h = 48; shell(a, "BrickRed", w, h); S = sides(w, D); M, L = S["f"]
     a.w("Trim", 0, 9, 24, 18, .8, M); a.w2("Cherry", 0, 8, 19, 16, M, .9); [a.w2("CherryD", 0, 3 + k*4, 19, .5, M, 1.0) for k in range(4)]; [a.w2("PaneB", x, 13, 4.4, 2.8, M, 1.0) for x in (-6, 0, 6)]
-    isign(a, M, 21, 30, 4.4, "CherryD", "Trim", "flame", 3); grid(a, M, L, 25, 2, 11, 3, 5, 6.4, "Trim", r, .2); backs(a, w, 12, 3, 12, r)
+    isign(a, M, 21, 30, 4.4, "CherryD", "Trim", "flame", 3); grid(a, M, L, 25, 2, 11, 3, 5, 6.4, "Trim", r, .2); backs(a, w, 12, 3, 12, r, 3, D, "Trim", "BrickRedD")
     cornice(a, w, D, h, "Trim", "BrickRedD"); a.r("BrickRed", (0, -D/2 + 1.2, h + 6), (13, 2.4, 7)); a.r("Trim", (0, -D/2 + 1.2, h + 10), (15, 3.4, 1.2)); a.lathe("Gold", [(2.4, 0), (2.4, .5), (0, .5)], 12, M @ T(0, .1, h + 6, rx=90)); a.say("CherryD", 0, h + 6, "7", 3, M, .45)
     roof(a, w, D, h + 2.8, "box", r); a.finish()
 def theatre():
@@ -275,11 +311,11 @@ def theatre():
     a.r("Cherry", (0, -D/2 - 2.6, 43), (8.4, 4.4, 42)); a.r("Gold", (0, -D/2 - 2.6, 64.6), (10, 5.4, 1.2)); a.r("Gold", (0, -D/2 - 2.6, 21.8), (10, 5.4, 1.2))
     [sym(a, M, 0, 58 - i*7.5, "star", 2.6, 4.9) for i in range(5)]
     for s in (-1, 1): [a.w("Trim", s*(12 + k*7), 36, 2.4, 28, 1, M) for k in range(3)]; [a.w2("PaneA", s*(15.5 + k*7), 36, 3.6, 24, M, .16) for k in range(2)]
-    backs(a, w, 14, 3, 12, r, 4); cornice(a, w, D, h, "Trim", "RoseD", 1.4); roof(a, w, D, h + 4, "box", r); a.finish()
+    backs(a, w, 14, 3, 12, r, 4, D, "Trim", "RoseD"); cornice(a, w, D, h, "Trim", "RoseD", 1.4); roof(a, w, D, h + 4, "box", r); a.finish()
 def shop(n, wall, dark, trim, aw1, aw2, sign, seed, topper, w=44, fl=2, h0=15):
     r = random.Random(seed); a = Lite(n); fh = 12; h = h0 + 4 + fl*fh; shell(a, wall, w, h); S = sides(w, D); M, L = S["f"]
     shopfront(a, M, w, h0 - 1, dark, w*.24, r, kind=sign); canopy(a, M, w*.94, h0 + .3, 8, aw1, aw2, 7, 3); isign(a, M, h0 + 3, w + .6, 4.4, dark, trim, sign)
-    grid(a, M, L, h0 + 5, fl, fh - .4, 4, 5, 6.8, trim, r, .25); backs(a, w, h0, fl, fh, r, 4); cornice(a, w, D, h, trim, dark, .9); z = h + 2.5; roof(a, w, D, z, "hut", r, wall); y = -D/2 + 7
+    grid(a, M, L, h0 + 5, fl, fh - .4, 4, 5, 6.8, trim, r, .25); backs(a, w, h0, fl, fh, r, 4, D, trim, dark); cornice(a, w, D, h, trim, dark, .9); z = h + 2.5; roof(a, w, D, z, "hut", r, wall); y = -D/2 + 7
     if topper == "cup":
         a.lathe("Cream", [(3.4, z), (4.8, z + 9), (4.4, z + 9)], 12, T(0, y, 0)); a.lathe("PlankD", [(4.5, z + 8.4), (0, z + 8.5)], 12, T(0, y, 0)); a.lathe("Cream", [(7, z), (7.4, z + .8), (0, z + .8)], 12, T(0, y, 0)); a.tube("Cream", [(4.6, y, z + 7.4), (7.4, y, z + 6.6), (7.2, y, z + 3.4), (4, y, z + 2.6)], .75, 5); a.lathe("Coral", [(4.45, z + 4.6), (4.72, z + 6.6)], 12, T(0, y, 0))
     elif topper == "record":
@@ -293,10 +329,10 @@ def shop(n, wall, dark, trim, aw1, aw2, sign, seed, topper, w=44, fl=2, h0=15):
     a.finish()
 def prewar(n, wall, trim, dark, seed, w=66, h1=84, h2=36, h3=20):
     r = random.Random(seed); a = Lite(n); g = 20; S = sides(w, D); M, L = S["f"]; shell(a, trim, w, g); a.r(wall, (0, 0, (g + h1)/2), (w - 1, D - 1, h1 - g), skip="d")
-    shopfront(a, M, w*.98, 15, dark, 0, r, 8); canopy(a, M, 16, 17, 9, dark, dark, 1, 1.4); a.r(trim, (0, 0, g + .6), (w + 2, D + 2, 1.4)); n1 = int((h1 - g)/13)
-    Q = sides(w - 1, D - 1); grid(a, *Q["f"], g + 2, n1, 12.6, 5, 5, 7.6, trim, r, .2); [flat(a, *Q[s], g + 2, n1, 12.6, 3 if s != "b" else 5, 4.6, 7.4, r, .2) for s in "lrb"]
+    shopfront(a, M, w*.98, 15, dark, 0, r, 8); canopy(a, M, 16, 17, 9, dark, dark, 1, 1.4); a.r(trim, (0, 0, g + .6), (w + 2, D + 2, 1.4)); n1 = int((h1 - g)/13); [foot(a, *S[s], trim, dark, random.Random(n + s), 20) for s in "lrb"]
+    Q = sides(w - 1, D - 1); grid(a, *Q["f"], g + 2, n1, 12.6, 5, 5, 7.6, trim, r, .2); [side(a, *Q[s], g + 2, n1, 12.6, 3 if s != "b" else 5, 4.6, 7.4, trim, dark, r, .2, s, h1, False) for s in "lrb"]
     a.r(trim, (0, 0, h1 + .7), (w + 1.6, D + 1.6, 1.8)); w2, d2 = w*.68, D*.7; a.r(wall, (0, 2, h1 + h2/2), (w2, d2, h2), skip="d"); a.r(trim, (0, 2, h1 + h2 + .7), (w2 + 2, d2 + 2, 1.6)); Q = {k: (T(0, 2, 0) @ v[0], v[1]) for k, v in sides(w2, d2).items()}
-    for s in "flrb": flat(a, *Q[s], h1 + 2, int(h2/12), 12, 3, 4.6, 7.4, r, .3)
+    for s in "flrb": side(a, *Q[s], h1 + 2, int(h2/12), 12, 3, 4.6, 7.4, trim, dark, r, .3, "b", h1 + h2, False)
     w3, d3 = w*.34, D*.4; a.r(wall, (0, 2, h1 + h2 + h3/2), (w3, d3, h3), skip="d"); a.r(trim, (0, 2, h1 + h2 + h3 + .6), (w3 + 2, d3 + 2, 1.6)); a.loft("Copper" if seed % 2 else "Green", [(h1 + h2 + h3 + 1.4, [(-w3/2, 2 - d3/2), (w3/2, 2 - d3/2), (w3/2, 2 + d3/2), (-w3/2, 2 + d3/2)]), (h1 + h2 + h3 + 13, [(-1.5, .5), (1.5, .5), (1.5, 3.5), (-1.5, 3.5)])]); a.finish()
 def flatiron():
     """Wedge: nose toward -Y, 58 deep, tail 54 wide."""
@@ -305,13 +341,17 @@ def flatiron():
     ang = math.degrees(math.atan2(23.4, 58)); L = math.hypot(23.4, 58)
     for s in (-1, 1):
         M = T(s*15.3, -1, 0, s*(90 - ang)); N = T(s*14.9, -1, 0, s*(90 - ang)); shopfront(a, M, L - 2, 14, "GreenD", s*8, r, 5); grid(a, N, L - 3, g + 2, 6, 12.2, 5, 5.4, 7.6, "Trim", r, .22); grid(a, N, L - 3, H - 24, 1, 21, 5, 5.4, 13, "Trim", r, .3)
-    B = T(0, 27.3, 0, 180); flat(a, B, 48, g + 2, 7, 13, 5, 4.6, 7.4, r); N = T(0, -29.2, 0); [win(a, N, 0, g + 5 + f*12.2, 3.6, 7.4, "Trim", r, .2) for f in range(6)]; a.finish()
+    B = T(0, 27.3, 0, 180); side(a, B, 48, g + 2, 7, 13, 5, 4.6, 7.4, "Trim", "TrimD", r, .2, "b", H, False); N = T(0, -29.2, 0); [win(a, N, 0, g + 5 + f*12.2, 3.6, 7.4, "Trim", r, .2) for f in range(6)]; a.finish()
 def modern(n, wall, glass1, glass2, trim, seed, w=52, fl=6):
     """Calm glass block with planted terraces."""
-    r = random.Random(seed); a = Lite(n); fh = 13; g = 16; S = sides(w, D); M, L = S["f"]; shell(a, trim, w, g); shopfront(a, M, w, 14, "Ink", -w*.2, r, 7); z = g
+    r = random.Random(seed); a = Lite(n); fh = 13; g = 16; S = sides(w, D); M, L = S["f"]; shell(a, trim, w, g); shopfront(a, M, w, 14, "Ink", -w*.2, r, 7); z = g; [foot(a, *S[s], trim, "Slate", random.Random(n + s), 16.5) for s in "lrb"]
     for f in range(fl):
         q = 6 if f >= fl - 2 else 0; y = q/2; a.r(glass1 if f % 2 else glass2, (0, y, z + fh/2), (w - 2 - q, D - 2 - q, fh), skip="td"); a.r(wall, (0, y if f != fl - 2 else 0, z + .5), (w + (0 if f <= fl - 2 else -q), D + (0 if f <= fl - 2 else -q), 1.6))
         for i in range(5): a.w2("CityGlow" if r.random() < .3 else "PaneC", -w/2 + q/2 + (i + .5)*(w - q)/5, z + fh/2 + .6, (w - q)/5 - 2.4, fh - 4, T(0, y - (D - 2 - q)/2, 0), .18)
+        own = random.Random(f"{n}{f}")
+        for N, L2, k in ((T((w - 2 - q)/2, y, 0, 90), D - 2 - q, 4), (T(-(w - 2 - q)/2, y, 0, -90), D - 2 - q, 4), (T(0, y + (D - 2 - q)/2, 0, 180), w - 2 - q, 5)):
+            for i in range(k): x = -L2/2 + (i + .5)*L2/k; a.w2("CityGlow" if own.random() < .22 else "PaneC", x, z + fh/2 + .6, L2/k - 2.4, fh - 4, N, .18); a.w(trim, x + L2/k/2 - (.4 if i == k - 1 else 0), z + fh/2, .8, fh, .5, N, 0, "bt")
+            if f in (1, fl - 2): a.w("PlankD", 0, z + 1.9, L2*.6, 1, 1.6, N); a.w("LeafyL", 0, z + 2.9, L2*.58, 1.3, 1.4, N, .1)
         if f in (2, fl - 2): a.r("Leafy", (0, -D/2 + 1.4, z + 2.2), (w - 6, 2, 2.2), skip="d")
         z += fh
     a.r(wall, (0, 3, z + .7), (w - 5, D - 5, 1.8)); roof(a, w - 8, D - 8, z + 1.7, "garden", r); a.finish()
