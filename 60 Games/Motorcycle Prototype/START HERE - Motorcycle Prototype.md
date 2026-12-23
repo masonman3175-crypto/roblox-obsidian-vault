@@ -14,8 +14,8 @@ First-person realistic motorcycle on an empty test surface. The goal is ride fee
 
 ## Phases (stop for Cade's OK after each)
 1. Rough bike, handling, camera. Done.
-2. Tune handling and camera from feedback. **Second pass 2026-12-23, waiting for Cade's ride.**
-3. Detailed cockpit, gloves, arms (Blender).
+2. Tune handling and camera from feedback. Done, Cade likes the ride. Third pass (300 mph, faster shake, engine, line blur) waiting for his ride.
+3. Detailed cockpit, gloves, arms (Blender). **Started 2026-12-23.** First model is built, not in the game yet. See Bike model below.
 4. Layered engine audio, asphalt, lighting.
 5. Polish, edge-blur tests, performance.
 
@@ -27,7 +27,7 @@ First-person realistic motorcycle on an empty test surface. The goal is ride fee
 | `Moto.RiderCamera` | Head on springs, separate from the bike |
 | `Moto.BikeModel` | Rough bike, arms, dash |
 | `Moto.TestGround` | Endless ground: repeats every 560 m and moves the bike back one repeat |
-| `Moto.SpeedBlur` | Speed blur, see below |
+| `Moto.SpeedBlur` | Draws the lane dashes and posts so they can smear, see below |
 | `Moto.BikeAudio`, `Moto.Telemetry` | Placeholder sound, F3 numbers |
 | `ReplicatedStorage.Inputs.RideContext` | Key and gamepad bindings |
 | `StarterPlayerScripts.RideBike` | Runs it all each frame |
@@ -59,12 +59,33 @@ Let go of A/D and the rider steers the bike straight along the road again. Only 
 ## How the shake works now
 Road height changes move the bike and the head follows. Wind gusts shove and tilt the head together. Short flutter bursts happen inside gusts. Engine buzz on top. Each has its own number in `Config.Effects`.
 
-## Speed blur
-Roblox has no directional motion blur. This blurs everything past the bike with DepthOfField, and flat clear Glass sheets in the middle of the view keep the road ahead sharp.
-- Seen working at Studio quality 17, 19 and 21. Not at 14 or lower, where the glass shows as faint rings. 15 and 16 not tried.
-- Only Glass works. Neon, SmoothPlastic and ForceField did not.
-- Scripts can't read the real level on Automatic graphics, so there it starts off and B turns it on.
+## Motion blur
+Roblox has no directional motion blur, and full-screen Blur is just blur. So each moving thing gets stretched instead. Lane dashes and roadside posts are soft-ended Beams that get longer and fainter with speed. Around 130 mph the dashes become one white line. Works at every graphics level, B toggles it.
+- The old DepthOfField and Glass trick is gone. It showed as a strange light on low graphics.
+- A Beam's fade is only read at its segment points, so `Segments` must stay well above 1.
 - EditableImage and EditableMesh are turned off for this experience, so nothing uses them.
+- Same idea elsewhere: [NVIDIA stretches moving geometry](https://archive.docs.nvidia.com/gameworks/content/gameworkslibrary/graphicssamples/opengl_samples/motionblures2sample.htm), [Roblox bullet tracers](https://devforum.roblox.com/t/making-bullet-tracer-motion-blur-look-smooth/3632008).
+- For Phase 4: [fade the fine road texture out as speed rises](https://shawnhargreaves.com/detail_blur/detail_blur.html), or it will flicker and seem to run backwards.
+- Not tried: [ghosting the screen with CaptureService](https://devforum.roblox.com/t/how-would-i-create-a-blur-drag-effect-like-amnesia-tdd/4807845). It is only an idea in that thread, and it would smear the bike too.
+
+## Bike model (Phase 3)
+`Bike/build_bike.py` makes the whole thing in Blender: `blender -b -P build_bike.py -- <output folder>`. Original design, no brand. It writes `Bike.glb`, `manifest.json` (where each piece goes) and preview pictures.
+- 57 meshes, about 146,000 triangles, all under Roblox's 20,000 limit each.
+- Pieces are made around the same moving frames as `BikeModel`, so hands, levers and bars should move as they do now.
+- Uploading to Roblox needs Cade's OK. Then: import, set colors and materials, swap out the simple shapes.
+- Still missing: real leather, carbon and paint textures.
+
+![[Preview Rider.png]]
+![[Preview Hand.png]]
+![[Preview Tucked.png]]
+
+## Tested 2026-12-23, third pass
+- 311 mph in a live run while tucked. In simulation: 300 mph after 25 s tucked, 40 s on W alone. 0-60 in 2.7 s. Stopping from top speed takes about 630 m.
+- Far past any stock road bike. On purpose, Cade asked for it.
+- 60 fps (16.7 ms, worst 18.7). No console errors.
+- Engine pulsing 6% at speed. The bare loop used before measured 23%. Not checked by ear.
+- All shake moves 35% faster and is a bit bigger.
+- Not tested: gamepad, phones, other PCs.
 
 ## Tested 2026-12-23, Phase 2 second pass (scripted, not by feel)
 - Full left to full right: 1.0 to 1.3 s, like Phase 1. Turns 20% harder for the same lean (`TurnHelp`).
