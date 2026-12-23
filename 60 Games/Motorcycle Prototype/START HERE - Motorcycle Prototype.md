@@ -15,7 +15,7 @@ First-person realistic motorcycle on an empty test surface. The goal is ride fee
 ## Phases (stop for Cade's OK after each)
 1. Rough bike, handling, camera. Done.
 2. Tune handling and camera from feedback. Done, Cade likes the ride. Third pass (300 mph, faster shake, engine, line blur) waiting for his ride.
-3. Detailed cockpit, gloves, arms (Blender). **Started 2026-12-23.** First model rejected, using a ready-made bike instead. See Bike model below.
+3. Detailed cockpit, gloves, arms (Blender). **Started 2026-12-23.** The superbike and arms are in the game, waiting for Cade's ride. See Bike model below.
 4. Layered engine audio, asphalt, lighting.
 5. Polish, edge-blur tests, performance.
 
@@ -25,7 +25,8 @@ First-person realistic motorcycle on an empty test surface. The goal is ride fee
 | `ReplicatedStorage.Moto.BikeConfig` | Every tuning number, with notes |
 | `Moto.BikeSim` | Physics in meters. No Roblox physics used |
 | `Moto.RiderCamera` | Head on springs, separate from the bike |
-| `Moto.BikeModel` | Rough bike, arms, dash |
+| `Moto.BikeModel` | Moves the bike, arms and wheels, live dash, key strap |
+| `Moto.BikeMeshes` | The uploaded bike and arm pieces. Names are `<moving group>__<material>_<number>` |
 | `Moto.TestGround` | Endless ground: repeats every 560 m and moves the bike back one repeat |
 | `Moto.SpeedBlur` | Draws the lane dashes and posts so they can smear, see below |
 | `Moto.BikeAudio`, `Moto.Telemetry` | Placeholder sound, F3 numbers |
@@ -77,14 +78,33 @@ Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not 
 
 `Bike/remodel_bike.py` turns the download into our version: `blender -b -P remodel_bike.py -- <sports_bike.glb> <output folder>`. The download itself is not in this repo.
 - Removed: mirrors, brake fluid cup (Cade calls it the bell), every logo decal, the stock gauge.
-- Cade picked the first look over the shiny one: flat black, tall tinted windscreen with a thin black edge. Don't make the body glossy.
+- Cade picked the first look over the shiny one: flat black, tall tinted windscreen with no line on top, only thin black strips up the lower sides. Don't make the body glossy.
 - Added: small lit dash (he likes it), chrome bolts, forks and adjusters, red and white switches, key with a thick NOT REAL strap that sags and rests on the tank.
-- Hand-built arms were rejected (you could count the shapes). Use a real model: "Fps arms" by DJMaesen, Sketchfab 9452ce4cddde4110a4fd73e555a8e412, CC Attribution, 4,760 triangles, no skeleton. Not downloaded yet, needs Cade's OK.
-- About 187,000 triangles in 24 meshes, each under Roblox's 20,000 limit. Speed in Roblox not tested.
+- Arms: ["Fps arms" by DJMaesen](https://sketchfab.com/3d-models/9452ce4cddde4110a4fd73e555a8e412), CC Attribution. Posed on the grips by `Bike/pose_arms.py`. Hand-built arms were rejected.
+- About 195,000 triangles in 57 pieces, each under Roblox's 20,000 limit.
 - The tag should move like a heavy strap in the game, never like paper.
 - Tag text is a placeholder. It becomes the game name later.
 
-Still to do: split into moving parts (bars, front wheel, back wheel, tag), live dash that glows, upload (needs Cade's OK), then put it in the game.
+**Credit both authors on a screen players can see before this goes public.** Right now it is only an attribute on `BikeMeshes`.
+
+`Bike/export_roblox.py` makes the upload files. The big GLBs stay on Cade's PC. `exports/layout.json` says where each piece goes.
+
+| Uploaded 2026-12-23 | Asset |
+| --- | --- |
+| Superbike Body | 77258287145370 |
+| Superbike Gas Cap Fix (replaces two body pieces) | 132005248897299 |
+| Superbike Arms | 113780396467112 |
+| Superbike Arms Color (lighter glove texture) | 131502547587098 |
+| Superbike Tag (strap with 10 bones) | 79656763377830 |
+
+Good to know:
+- Most colors are the part's Color, not a texture, so they can be changed in Studio.
+- Changing textures on many pieces at once hits a Roblox upload limit. Do it slowly, one piece every few seconds.
+- SurfaceGui text stops growing at size 100, so the dash is drawn on a small canvas.
+
+![[In Game Riding.jpg]]
+![[In Game Leaning.jpg]]
+![[In Game Tucked.jpg]]
 
 Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commercial use), Roblox store bikes (no source given).
 
@@ -92,6 +112,11 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 ![[Superbike Front.png]]
 ![[Superbike Key.png]]
 ![[Superbike Tucked.png]]
+
+## Tested 2026-12-23, superbike in the game
+- 60 fps (16.6 ms, worst 18.8) on Cade's PC with the full bike. 315 mph on the dash. No script errors.
+- Camera moved closer to the bars and looks down more. In a hard lean the head stays more over the bike, so the bars stay in view.
+- Not tested: gamepad, phones, other PCs, sound by ear.
 
 ## Tested 2026-12-23, third pass
 - 311 mph in a live run while tucked. In simulation: 300 mph after 25 s tucked, 40 s on W alone. 0-60 in 2.7 s. Stopping from top speed takes about 630 m.

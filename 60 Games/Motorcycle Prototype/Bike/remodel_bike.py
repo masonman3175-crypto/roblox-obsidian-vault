@@ -1,6 +1,7 @@
 """Turns "Sports Bike" by appsnation (Sketchfab, CC Attribution) into our bike:
-no mirrors, fluid cup or logos, bigger windscreen, small lit dash, heavy key tag, flat black with some chrome.
+no mirrors, fluid cup or logos, bigger windscreen with no line on top, small lit dash, heavy key tag, flat black with some chrome.
 Run: blender -b -P remodel_bike.py -- <sports_bike.glb> <output folder>
+Meshes come out named <moving group>__<material>_<n>.
 Source space: metres, Z up, front is -Y, rider's right is -X."""
 import bpy, bmesh, sys, os, math, json
 import numpy as np
@@ -36,6 +37,18 @@ def save_normal(name, h, strength):
     img.colorspace_settings.name = "Non-Color"
     img.pixels.foreach_set(np.dstack((n * .5 + .5, np.ones_like(h))).astype(np.float32).ravel())
     img.filepath_raw, img.file_format = f"{OUT}/n_{name}.png", "PNG"
+    img.save()
+    return img
+
+
+def save_image(name, rgb, srgb):
+    if srgb:  # linear to sRGB, the way PNG colours are stored
+        rgb = np.where(rgb <= .0031308, rgb * 12.92, 1.055 * np.maximum(rgb, 1e-9) ** (1 / 2.4) - .055)
+    h, w = rgb.shape[:2]
+    img = bpy.data.images.new(name, w, h)
+    img.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
+    img.pixels.foreach_set(np.dstack((rgb, np.ones((h, w)))).astype(np.float32).ravel())
+    img.filepath_raw, img.file_format = f"{OUT}/{name}.png", "PNG"
     img.save()
     return img
 
@@ -77,7 +90,20 @@ def material(name):
     m = bpy.data.materials.new("bike_" + name)
     n, nodes, links = principled(m), m.node_tree.nodes, m.node_tree.links
     n.inputs["Metallic"].default_value, n.inputs["Roughness"].default_value = metal, rough
-    if color:
+    if color and name not in ("screen", "lens"):
+        spots = np.clip(SPOTS, -2.5, 2.5)[..., None]
+        packed = np.dstack((np.ones_like(SPOTS), np.clip(rough * (1 + .10 * SPOTS), .05, 1), np.full_like(SPOTS, metal)))
+        for kind, rgb in (("color", np.array(color) * (1 + .07 * spots)), ("orm", packed)):
+            img = nodes.new("ShaderNodeTexImage")
+            img.image = save_image(f"{kind}_{name}", rgb, kind == "color")
+            if kind == "color":
+                links.new(img.outputs[0], n.inputs["Base Color"])
+            else:
+                split = nodes.new("ShaderNodeSeparateColor")
+                links.new(img.outputs[0], split.inputs[0])
+                links.new(split.outputs[1], n.inputs["Roughness"])
+                links.new(split.outputs[2], n.inputs["Metallic"])
+    elif color:
         n.inputs["Base Color"].default_value = (*color, 1)
     if name in ("dash", "tag"):
         img = nodes.new("ShaderNodeTexImage")
@@ -107,7 +133,7 @@ def obj(name, bm):
     return ob
 
 
-def add(mat, ob, smooth=38):
+def add(mat, ob, smooth=38, group="body"):
     """Register a finished piece: material, shading, tiling UVs."""
     me = ob.data
     if mat != "decals":
@@ -125,7 +151,7 @@ def add(mat, ob, smooth=38):
             for li in f.loop_indices:
                 c = me.vertices[me.loops[li].vertex_index].co
                 uv[li].uv = (c[i] / size, c[j] / size)
-    made.append((mat, ob))
+    made.append((mat, ob, group))
     return ob
 
 
@@ -185,6 +211,31 @@ def slab(outline, place, thick, bevel):
 
 
 # ---------- sort every loose piece of the bought model ----------
+def moves(mat, lo, hi):
+    """Which moving part of the bike a piece belongs to."""
+    mid, wide = (lo + hi) / 2, max(abs(lo.x), abs(hi.x))
+    if mat == "metal_black" and hi.x - lo.x > .17 and lo.z > .9 and hi.z < .96:
+        return "brakeLever" if mid.x < 0 else "clutchLever"
+    if mat == "paintGoldSemi" and lo.y < -.6:
+        return "bars"  # upper fork tubes
+    if lo.z > .86 and lo.y > -.53 and hi.y < -.30:
+        return "body" if wide < .062 and lo.y > -.411 else "bars"
+    for wheel, y, z in (("frontWheel", -.7285, .2965), ("rearWheel", .7455, .3165)):
+        reach = math.hypot(max(abs(lo.y - y), abs(hi.y - y)), max(abs(lo.z - z), abs(hi.z - z)))
+        centred = math.hypot(mid.y - y, mid.z - z) < .02
+        if mat in ("tire_sw", "paintRed") and centred:
+            return wheel
+        if wheel == "frontWheel" and wide < .0645 and reach < .24 and mat != "metal_frey":
+            return wheel
+        if wheel == "rearWheel" and (centred and wide < .177 or lo.x > .1 and wide < .145 and reach < .15):
+            return wheel
+    if hi.y < -.49 and hi.z < .63 and wide < .14 and math.hypot(mid.y + .7285, mid.z - .2965) < .34 and mat != "plastic_rough_grey":
+        return "frontFork"
+    if mid.y > .42 and hi.y > .5 and lo.z < .57 and hi.z < .6 and wide < .215 and mat != "metal_rough":
+        return "rearFork"
+    return "body"
+
+
 def verdict(mat, lo, hi):
     """Which of our materials a loose piece gets, or drop."""
     mid, near = (lo + hi) / 2, lo.z > .9 and hi.y < -.25
@@ -221,6 +272,7 @@ def verdict(mat, lo, hi):
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 TEX, made = textures(), []
+SPOTS = fourier(np.random.default_rng(3), 24)[::4, ::4]
 bpy.ops.import_scene.gltf(filepath=SRC)
 for o in [o for o in bpy.data.objects if o.type == "MESH"]:
     mat = o.data.materials[0].name
@@ -234,10 +286,10 @@ for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         what, seen = verdict(mat, lo, hi), hi.z > .86 and lo.y < -.22 and hi.y < .2
         if what != "drop":
             # seen from the seat keeps every triangle, big pieces go alone
-            key = (what, seen, len(made) + len(groups) if seen and len(part) > 1500 else 0)
+            key = (what, moves(mat, lo, hi), seen, len(made) + len(groups) if seen and len(part) > 1500 else 0)
             groups.setdefault(key, set()).update(part)
     bm.verts.index_update()
-    for (what, seen, _), verts in groups.items():
+    for (what, group, seen, _), verts in groups.items():
         keep = {v.index for v in verts}
         piece = bm.copy()
         piece.verts.ensure_lookup_table()
@@ -253,12 +305,12 @@ for o in [o for o in bpy.data.objects if o.type == "MESH"]:
             bpy.context.view_layer.objects.active = ob
             ob.modifiers.new("slim", "DECIMATE").ratio = ratio
             bpy.ops.object.modifier_apply(modifier="slim")
-        add(what, ob)
+        add(what, ob, group=group)
     bm.free()
     bpy.data.objects.remove(o)
 
 bm = bmesh.new()
-for mat, ob in made:
+for mat, ob, _ in made:
     if mat not in ("decals", "lens"):
         bm.from_mesh(ob.data)
 surface = BVHTree.FromBMesh(bm)
@@ -276,10 +328,10 @@ bm, grid = bmesh.new(), []
 for i in range(ROWS + 1):
     t, row = i / ROWS, []
     for j in range(COLS + 1):
-        a = j / COLS * 2 - 1
+        a = math.sin((j / COLS - .5) * math.pi)
         base = V((.142 * a, -.765 + .20 * a * a, 0))
         base.z = top(base.x, base.y) - .004
-        tip = V((.165 * a, -.500 + .075 * a * a, 1.245 - .15 * abs(a) ** 2.6))
+        tip = V((.165 * a, -.500 + .075 * a * a, 1.055 + .19 * math.sqrt(max(0, 1 - abs(a) ** 2.8))))
         p = base.lerp(tip, t)
         bulge = math.sin(math.pi * t)
         row.append(bm.verts.new(p + V((.012 * a, -.022 * (1 - a * a * .6), .012)) * bulge))
@@ -287,9 +339,17 @@ for i in range(ROWS + 1):
 for i in range(ROWS):
     for j in range(COLS):
         bm.faces.new((grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]))
-rim = [grid[i][0].co.copy() for i in range(ROWS)] + [v.co.copy() for v in grid[-1]] + [grid[i][-1].co.copy() for i in range(ROWS - 1, -1, -1)]
+for j in (0, -1):
+    side = [row[j].co.copy() for row in grid]
+    n = len(side) - 1
+    bm2 = tube(side, 1, seg=8)
+    bm2.verts.ensure_lookup_table()
+    for i, p in enumerate(side):
+        size = .0026 * min(1, (n - i) / 5 + .12)
+        for v in bm2.verts[i * 8:i * 8 + 8]:
+            v.co = p + (v.co - p) * size
+    add("plastic", obj("screenRim", bm2))
 add("screen", obj("windscreen", bm), 180)
-add("plastic", obj("screenRim", tube(rim, .0022, seg=8)))
 
 # ---------- dash: small lit screen ----------
 W, H = .058, .0335
@@ -315,15 +375,15 @@ add("satin", obj("dashStem", slab([(-.030, -.045), (.030, -.045), (.022, .01), (
 
 # ---------- key, ring, tag ----------
 KEY = V((.050, -.428, .958))
-add("steel", obj("keyLock", tube([V((KEY.x, KEY.y, top(KEY.x, KEY.y) - .01)), KEY], .013, seg=28)))
+add("steel", obj("keyLock", tube([V((KEY.x, KEY.y, top(KEY.x, KEY.y) - .01)), KEY], .013, seg=28)), group="bars")
 bm = bmesh.new()
 bmesh.ops.create_cube(bm, size=1)
 for v in bm.verts:
     v.co = V((v.co.x * .007, v.co.y * .020, v.co.z * .034)) + KEY + V((0, 0, .015))
 bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.0022, segments=2, affect="EDGES")
-add("plastic", obj("keyHead", bm))
+add("plastic", obj("keyHead", bm), group="bars")
 c = KEY + V((.006, .012, .026))
-add("chrome", obj("keyRing", tube([c + V((.012 * math.cos(a), .009 * math.sin(a), .006 * math.cos(a))) for a in [k * math.tau / 32 for k in range(32)]], .0013, True)))
+add("chrome", obj("keyRing", tube([c + V((.012 * math.cos(a), .009 * math.sin(a), .006 * math.cos(a))) for a in [k * math.tau / 32 for k in range(32)]], .0013, True)), group="bars")
 
 # Tag: thick stitched webbing. It sags under its own weight and rests on the bike.
 LEN, HALF, THICK, N = .135, .0135, .0034, 90
@@ -364,16 +424,16 @@ for ring, u in ((rings[0], .004), (rings[-1], .996)):
     for loop in bm.faces.new(ring).loops:
         loop[uv].uv = (u, .5)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-add("tag", obj("tag", bm), 60)
+add("tag", obj("tag", bm), 60, "tag")
 e = line[4] + V((0, 0, THICK + .0009))
-add("chrome", obj("eyelet", tube([e + V((.0034 * math.cos(a), .0034 * math.sin(a), 0)) for a in [k * math.tau / 24 for k in range(24)]], .0009, True, 8)))
+add("chrome", obj("eyelet", tube([e + V((.0034 * math.cos(a), .0034 * math.sin(a), 0)) for a in [k * math.tau / 24 for k in range(24)]], .0009, True, 8)), group="tag")
 print("TAG height at key, middle, end", *(round(z[i], 4) for i in (0, N // 2, N)), "resting on", sum(z[i] - low[i] < .0005 for i in range(N + 1)), "of", N + 1)
 
 # ---------- join by material, check the limit, export ----------
 report = []
-for name in dict.fromkeys(n for n, _ in made):
+for group, name in dict.fromkeys((g, n) for n, _, g in made):
     chunks, room = [[]], LIMIT
-    for o in sorted((o for n, o in made if n == name), key=lambda o: -len(o.data.polygons)):
+    for o in sorted((o for n, o, g in made if (g, n) == (group, name)), key=lambda o: -len(o.data.polygons)):
         o.data.calc_loop_triangles()
         n = len(o.data.loop_triangles)
         if n > room:
@@ -389,10 +449,12 @@ for name in dict.fromkeys(n for n, _ in made):
         if len(chunk) > 1:
             bpy.ops.object.join()
         o = chunk[0]
-        o.name = f"{name}_{k + 1}"
+        o.name = f"{group}__{name}_{k + 1}"
         o.data.calc_loop_triangles()
         report.append((o.name, len(o.data.loop_triangles)))
         assert report[-1][1] < 20000, report[-1]
 print("MESHES", len(report), "TRIS", sum(n for _, n in report), report)
+json.dump({"start": [*start], "way": [*way], "floor": low, "rest": z, "length": LEN, "half": HALF, "thick": THICK,
+           "dash": [[*face(0, 0, .0004)], [*right], [*up], [*tilt], W, H]}, open(OUT + "/tag.json", "w"))
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=OUT + "/Superbike.blend")
