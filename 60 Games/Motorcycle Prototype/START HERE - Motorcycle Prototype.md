@@ -135,3 +135,7 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 - Shake size is close to the video, up and down a bit less in the big hits.
 - High graphics looks darker and hides the clouds. Fix in the lighting phase.
 - Not tested: gamepad, phones, other PCs, how the sound actually sounds.
+
+## Astra review (2026-12-23)
+
+Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Open problem: the wrist folds and the outside forearm swings out in hard turns.
