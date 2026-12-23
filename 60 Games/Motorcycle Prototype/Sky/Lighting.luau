@@ -45,3 +45,10 @@ grade.Brightness = 0 -- was: 0
 grade.Contrast = 0.04 -- was: 0.1
 grade.Saturation = -0.08 -- was: -0.62
 grade.TintColor = Color3.fromRGB(234, 245, 255) -- was: 250, 251, 250
+
+--[[ TEST SET 2, not installed. Astra's values. Everything not listed stays as above.
+atmosphere.Density = 0.25 -- look for: far trees and road stay clearer, but still fade to blue-gray
+atmosphere.Haze = 1.4 -- look for: a softer, brighter horizon with no hard line where sky meets land
+grade.Contrast = 0.06 -- look for: a bit more punch in the clouds and road, with the black gloves still readable
+The new faces were matched to the installed Atmosphere, so check the low sky (130, 138, 151) again with this set.
+]]
