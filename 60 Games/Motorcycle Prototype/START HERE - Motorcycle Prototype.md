@@ -157,10 +157,17 @@ The old elbow was 43 cm out to the side, so the hand and forearm disagreed by ab
 - Elbows went from up to 50 cm out to about 25 cm. Arm bones never stretch.
 - Left over: U-turns briefly pass 25 degrees, a small gap by the thumb shows in a tuck or hard braking, and the sleeves end before the shoulder (only seen from outside).
 - Head trail is still 24 in the config. 14 keeps both hands on screen in flicks, 10 feels glued on. Cade picks.
-- Real key ride: median 16.6 ms, slowest 1% 41.7 ms, no errors. Another chat was rendering in Blender then, so time it again. The arm code itself takes 0.3 ms.
+- Real key ride, PC quiet: median 16.7 ms, worst 18.7 ms, no errors. An earlier run hit 42 ms only while another chat was rendering in Blender.
 
 ![[Before and After 1.jpg]]
 ![[Before and After 2.jpg]]
 
 ### Other work from the review
-Four chats prepared files in `Sky/`, `Materials/`, `Road/` and `Speed/`. Nothing from them is in the game yet.
+Files only, nothing is in the game yet. Each folder has a README with install steps.
+
+| Folder | What | Needs uploads |
+| --- | --- | --- |
+| `Speed/` | New blur: dashes stay separate, no crosses on posts. Camera numbers for less zoom | No |
+| `Sky/` | Photo overcast sky and lighting numbers | 6 images |
+| `Road/` | Real asphalt, worn lines, patches, seams | 7 images |
+| `Materials/` | Set A: small roughness maps. Set B: new cockpit pieces with corner shadows (`CockpitAtlas.glb`, only on Cade's PC) | A: 4 images. B: 1 model, 7 images |
