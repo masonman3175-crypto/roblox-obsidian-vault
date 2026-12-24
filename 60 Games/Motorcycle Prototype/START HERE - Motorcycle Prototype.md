@@ -143,9 +143,17 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Settings page, lit speedometer, less bike blur (newest)
+### Easier dodging, normal view 96 (newest, waiting for Cade's ride)
+Place version 68.
+- **The lean did not change.** Making the lean faster felt light and fake, and did not feel more responsive. Don't do that again.
+- **The path did:** the turn now starts with your key instead of waiting for the heavy lean, and moves further. `MoveLead`, `MoveSpeed`, `MoveHelp` in `BikeConfig.Handling`, used in `BikeSim` `updateLean`.
+- Simulated: first 30 cm at 280 mph after 0.40 s (was 0.87). One lane done in 1.2 s (was 2.8). At 100 mph 0.35 s (was 0.65).
+- **Normal view is 96** (was 80), with the eyes moved forward to match.
+- To undo: roll the place back to version 67.
+
+### Settings page, lit speedometer, less bike blur
 Place version 67. Photos and the Astra prompt: `Astra Traffic/`.
-- **Settings page:** P opens it. Field of view 60 to 120 (120 is Roblox's limit), normal 80. You keep riding while it's open. Not remembered when you leave the game. Code: `Speed/Settings.luau`.
+- **Settings page:** P opens it. Field of view 60 to 120 (120 is Roblox's limit), normal 96. You keep riding while it's open. Not remembered when you leave the game. Code: `Speed/Settings.luau`.
 - **Wider = closer:** your eyes move forward 3.2 mm per degree, so the hands don't fill the view. `WideForward` in `BikeConfig.Camera`.
 - **Speedometer:** smears a little when your head shakes (`DashMost` in `BikeConfig.MotionBlur`, 0.007 was unreadable). The light around it changes it, and the sky shows on its glass (`BikeConfig.Dash`).
 - **Bike blur down:** `Bike` 4 (was 7), `BikeMost` 0.018 (was 0.032).
