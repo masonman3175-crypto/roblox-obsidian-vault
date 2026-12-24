@@ -143,7 +143,14 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Car paint and lamps, first pass (newest, waiting for Cade's feedback)
+### American 18-wheeler (newest, built, NOT in the game yet)
+Preview: `Traffic/18-wheeler preview.png`. Made by `Traffic/semi.py`, files: `Traffic/exports/Semi.glb` and `Trailer.png`.
+- Long nose truck with a sleeper cab and a 53 foot trailer, 21.8 m long, 18 wheels, 16,818 triangles.
+- The truck is ["Semi Truck" by Burhan3D](https://sketchfab.com/3d-models/0b777f18e4e64173a4a8b69b65023581), **CC Attribution, must be credited in the game.** The trailer and its picture are our own.
+- **Needs Cade's OK to upload:** 1 model and 1 picture. After that: add the kind `Semi` to `Traffic.luau` (slow lane, both directions, look `Trailer` tinted with the box color, length 21.8).
+- **Bug found in the car pictures that are in the game:** they were saved without the "do not tint" layer, so grilles, chrome and window frames came out plain black. Fixed in `cars.py`, new pictures in `Traffic/exports/fixed/`. Also needs Cade's OK to upload (7 pictures).
+
+### Car paint and lamps, first pass (waiting for Cade's feedback)
 Place version 75. Astra's "first traffic realism pass". Before and after photos (before is left): `Photos/Paint and Lamps/`. Full answer: `Astra Traffic/Astra Answer.md`.
 - **Paint:** every car picture now has the same light gray under the tint, trim and chrome are not tinted (`TintMask`), and paint is smoother than plastic (one roughness picture per car).
 - **Lamps:** real lens, reflector and housing with a small lit part, instead of a solid Neon block. One shared picture and one glow picture for all cars. A brake strip is in the picture but not used yet.

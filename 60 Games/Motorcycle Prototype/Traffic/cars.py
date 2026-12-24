@@ -295,7 +295,7 @@ def rear(o):
 
 
 def texture(a, name):
-    new = bpy.data.images.new(name, a.shape[1], a.shape[0])
+    new = bpy.data.images.new(name, a.shape[1], a.shape[0], alpha=True)  # without alpha it saves the untinted parts black
     new.pixels.foreach_set(a.ravel())
     new.filepath_raw, new.file_format = os.path.join(OUT, name + ".png"), "PNG"
     new.save()
