@@ -1,7 +1,8 @@
 -- Other cars. They hold their lane and their speed, and slow down behind a slower one.
 -- Cars you leave behind are used again far ahead, with a new color.
 -- Hitting them is in Crash.
--- shortcut: no lane changes, and they don't move when you hit them
+-- To pass, they blink, check that it's safe (Traffic:clear) and move over one lane.
+-- shortcut: they don't move when you hit them
 local Config = require(script.Parent.BikeConfig)
 local Meshes = script.Parent.TrafficMeshes
 
@@ -21,6 +22,15 @@ local LANES = {
 	{ x = -21.4, way = -1, mph = { 64, 72 }, kinds = { "Van", "Hatchback", "Minivan" } },
 	{ x = -17.75, way = -1, mph = { 74, 82 }, kinds = { "Sedan", "Wagon", "Suv" } },
 	{ x = -14.25, way = -1, mph = { 86, 96 }, kinds = { "Sedan", "Coupe" } },
+}
+for i, lane in LANES do
+	lane.left = if lane.way == 1 and LANES[i + 1].way == 1 then LANES[i + 1] else nil
+	lane.right = if lane.way == 1 then LANES[i - 1] else nil
+end
+-- Where the right blinker is, m. Measured on the models. The left one is the mirror image.
+local BLINKERS = {
+	Compact = V(0.53, 0.71, 1.43), Coupe = V(0.52, 0.69, 1.94), Hatchback = V(0.6, 0.83, 1.71), Minivan = V(0.72, 0.89, 2.14), Sedan = V(0.61, 0.67, 2.06),
+	Suv = V(0.68, 0.94, 2.18), Wagon = V(0.63, 0.68, 2.01), Van = V(0.87, 1.05, 2.78), Truck = V(1.12, 0.97, 6.98), Semi = V(1.1, 1.1, 10.94),
 }
 local LONG = { Sedan = 4.4, Wagon = 4.4, Hatchback = 4, Compact = 3.3, Coupe = 4.2, Minivan = 4.6, Suv = 4.6, Van = 6, Truck = 14.2, Semi = 21.8 } -- m
 local HOVER = { Van = 0.083 } -- m. This model's wheels hang above the road, so it gets lowered.
@@ -147,6 +157,23 @@ local function shade(kind, folder)
 	return { part = part, look = "Shade", offset = CFrame.new(0, 0.02 * S, 0) }
 end
 
+-- An amber dot with a glow around it. At least a few pixels big, so you can see it from far away.
+local function blinker(kind, side, folder)
+	local part = Instance.new("Part")
+	part.Name, part.Size, part.Transparency, part.Anchored = "Blinker", Vector3.one * 0.1, 1, true
+	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
+	local gui = Instance.new("BillboardGui")
+	gui.Size, gui.StudsOffset, gui.LightInfluence, gui.MaxDistance = UDim2.new(0.55 * S, 14, 0.55 * S, 14), V(0, 0, 0.2), 0, 300 * S
+	gui.Brightness, gui.Enabled = 1.6, false
+	local dot = Instance.new("ImageLabel")
+	dot.Size, dot.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	dot.Image, dot.ImageColor3 = "rbxassetid://78654479314482", LOOK.BlinkColor -- Traffic/exports/blinker_glow.png
+	dot.Parent = gui
+	gui.Parent = part
+	part.Parent = folder
+	return { part = part, look = "Blinker", side = side, gui = gui, offset = CFrame.new(BLINKERS[kind] * V(side, 1, 1) * S) }
+end
+
 function Traffic.new(loop)
 	local c = Config.Traffic
 	local self = setmetatable({ cars = {}, ghosts = {}, parts = {}, targets = {}, loop = loop, lap = 0, random = Random.new() }, Traffic)
@@ -174,7 +201,11 @@ function Traffic.new(loop)
 				half = math.max(half, math.abs(at.Z) + size.Z / 2)
 			end
 			table.insert(list, shade(kind, self.folder))
-			local car = { wide = wide, half = half, kind = kind, lane = lane, long = LONG[kind], list = list, first = #self.parts, z = 0, speed = 0, want = 0 }
+			if way == 1 then
+				table.insert(list, blinker(kind, 1, self.folder))
+				table.insert(list, blinker(kind, -1, self.folder))
+			end
+			local car = { home = lane, wide = wide, half = half, kind = kind, lane = lane, long = LONG[kind], list = list, first = #self.parts, z = 0, speed = 0, want = 0 }
 			for _, body in list do
 				table.insert(self.parts, body.part)
 			end
@@ -203,6 +234,8 @@ end
 -- Puts a car somewhere free between two distances ahead of you.
 function Traffic:drop(car, s, from, to)
 	local way = car.lane.way
+	car.lane, car.to, car.move, car.rest = car.home, nil, nil, self.random:NextNumber(0, Config.Traffic.Restless[2])
+	self:blink(car)
 	for _ = 1, 20 do
 		local z = s.z - self.random:NextNumber(from, to)
 		local free, beside = true, nil
@@ -211,10 +244,10 @@ function Traffic:drop(car, s, from, to)
 				continue
 			end
 			local gap = math.abs(other.z - z) - (other.long + car.long) / 2
-			if other.lane == car.lane then
+			if other.lane == car.lane or other.to == car.lane then
 				free = gap > GAP
-			elseif gap < Config.Traffic.Row then
-				free = not beside or beside == other.lane
+			elseif gap < Config.Traffic.Row * 2 then -- twice, so they have room to brake
+				free = not other.to and (not beside or beside == other.lane)
 				beside = other.lane
 			end
 			if not free then
@@ -240,6 +273,103 @@ function Traffic:drop(car, s, from, to)
 	car.placed = false
 end
 
+-- Turns the right blinker (1), the left one (-1) or none on.
+function Traffic:blink(car, side)
+	if side ~= car.blinking then
+		car.blinking = side
+		for _, body in car.list do
+			if body.gui then
+				body.gui.Enabled = body.side == side
+			end
+		end
+	end
+end
+
+-- Is it safe to move over to this lane?
+function Traffic:clear(car, lane, s, mine, time)
+	local c = Config.Traffic
+	for _, other in self.cars do
+		if other == car or not other.placed or other.lane.way ~= lane.way then
+			continue
+		end
+		local off = car.z - other.z -- above 0 = it's in front
+		local free = math.abs(off) - (car.long + other.long) / 2
+		if other.lane == lane or other.to == lane then
+			local closing = if off > 0 then car.speed - other.speed else other.speed - car.speed
+			local need = if off > 0 then math.max(25, 1.2 * car.speed) else math.max(35, 1.5 * other.speed)
+			if free < math.max(need, closing * 5) then
+				return false
+			end
+		end
+		-- It fills two lanes while it moves over. Nobody may be in a third one next to it, or get there soon.
+		local soon = math.max(0, if off > 0 then car.speed - other.speed else other.speed - car.speed) * 2.5
+		for _, taken in { other.lane, other.to } do
+			if taken ~= lane and taken ~= car.lane and free < c.Row + 10 + soon then
+				return false
+			end
+		end
+	end
+	-- You: never start if you could get here before it's done, even when you speed up (4 m/s2).
+	local behind = s.z - car.z
+	local closing = math.max(0, mine - car.speed)
+	local away = math.min(math.abs(s.x - lane.x), math.abs(s.x - car.x))
+	local left = if away > 4.5 then 2.5 else time + 1 -- s. Less when it stays far from the lane you're in
+	return behind < -30 or behind > closing * left + 2 * left * left + 15 + car.long / 2
+end
+
+-- Wanting to pass, blinking, and moving over. gap, ahead: the car in front.
+function Traffic:change(car, s, mine, gap, ahead, dt)
+	local c = Config.Traffic
+	local move = car.move
+	if not move then
+		car.rest -= dt
+		if car.rest > 0 or not c.LaneChanges then
+			return
+		end
+		local lane
+		if gap < 80 and car.want - ahead > 1 then
+			lane = car.lane.left -- stuck behind a slower one
+		elseif car.lane ~= car.home then
+			lane = if car.home.x < car.lane.x then car.lane.left else car.lane.right
+		else
+			lane = if self.random:NextNumber() < 0.5 then car.lane.left else car.lane.right
+		end
+		if not lane or car.long > 10 and lane.right and lane.right.right then -- trucks stay in the two slow lanes
+			return
+		end
+		local time = self.random:NextNumber(c.ChangeTime[1], c.ChangeTime[2]) * (if car.long > 10 then 1.5 else 1)
+		if self:clear(car, lane, s, mine, c.Blink + time) then
+			car.move = { lane = lane, side = if lane == car.lane.left then -1 else 1, time = time, t = 0 }
+		else
+			car.rest = 0.5 -- looks again in a moment
+		end
+		return
+	end
+	move.t += dt
+	self:blink(car, if move.t % 0.66 < 0.33 then move.side else nil)
+	if move.t < c.Blink then
+		if not self:clear(car, move.lane, s, mine, c.Blink - move.t + move.time) then -- changed its mind
+			car.move, car.rest = nil, 3
+			self:blink(car)
+		end
+		return
+	end
+	if not move.from then
+		car.to, move.from, move.goal = move.lane, car.x, move.lane.x + self.random:NextNumber(-0.25, 0.25) * (if car.long > 10 then 0.4 else 1)
+	end
+	local p = math.min((move.t - c.Blink) / move.time, 1)
+	local x = move.from + (move.goal - move.from) * p * p * p * (p * (6 * p - 15) + 10) -- starts and ends softly
+	car.turn = CFrame.Angles(0, math.clamp((car.x - x) / math.max(car.speed * dt, 0.01), -0.08, 0.08), 0)
+	car.x = x
+	if p == 1 and car.to then
+		car.lane, car.to, car.turn = move.lane, nil, CFrame.identity
+	end
+	if move.t > c.Blink + move.time + 0.3 then
+		car.move, car.rest = nil, self.random:NextNumber(c.Restless[1], c.Restless[2])
+		self:blink(car)
+	end
+end
+
 function Traffic:drive(car, s, mine, dt)
 	local way = car.lane.way
 	-- Who is in front of me? Distances count in the direction this lane drives.
@@ -252,19 +382,27 @@ function Traffic:drive(car, s, mine, dt)
 		end
 		local off = (car.z - other.z) * way
 		local free = off - (car.long + other.long) / 2
-		if other.lane == car.lane then
+		if other.lane == car.lane or other.to == car.lane or car.to and (other.lane == car.to or other.to == car.to) then
 			if free > -1 and free < gap then
 				gap, ahead = free, other.speed
 			end
 		elseif off > 0 then
-			if free < gap1 then
-				if other.lane ~= lane1 then
-					gap2, speed2 = gap1, speed1
+			for _, lane in { other.lane, other.to } do -- one that moves over fills both
+				if free < gap1 then
+					if lane ~= lane1 then
+						gap2, speed2 = gap1, speed1
+					end
+					lane1, gap1, speed1 = lane, free, other.speed
+				elseif lane ~= lane1 and free < gap2 then
+					gap2, speed2 = free, other.speed
 				end
-				lane1, gap1, speed1 = other.lane, free, other.speed
-			elseif other.lane ~= lane1 and free < gap2 then
-				gap2, speed2 = free, other.speed
 			end
+		end
+	end
+	if way == 1 then
+		self:change(car, s, mine, gap, ahead, dt)
+		if car.to then
+			gap2, speed2 = gap1, speed1
 		end
 	end
 	if way == 1 and math.abs(s.x - car.x) < 1.5 then -- you are in this lane
@@ -317,13 +455,15 @@ function Traffic:update(s, eye, shutter, dt)
 	end
 	local jump = (lap - self.lap) * self.loop -- the road was moved back by a repeat, so the cars move too
 	self.lap = lap
+	for _, car in self.cars do -- all of them first, because they look at each other below
+		car.z += jump
+	end
 	local mine = s.speed * math.cos(s.heading)
 	for _, set in self.ghosts do
 		set.car, set.far = nil, math.huge
 	end
 	for _, car in self.cars do
 		if car.placed then
-			car.z += jump
 			self:drive(car, s, mine, dt)
 			local ahead = s.z - car.z
 			if car.lane.way == -1 then

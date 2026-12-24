@@ -471,3 +471,15 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Photos: `Photos/Title screen/Cruise, real grass.jpg`, `Photos/Traffic/Brake lights.jpg`. No script errors. Not run again: the frame time test.
 - To undo: version 98.
 - Next in Astra order, needs Cade's OK: blinkers, then lane changes.
+
+### Blinkers and lane changes (2026-12-24, version 104, waiting for Cade's ride)
+- Cars going your way pass slower ones and sometimes just move over. They blink 1.5 s first, take about 4 s (trucks 6), and trucks stay in the two slow lanes. The other side of the wall doesn't.
+- **Fair to you** (`Traffic:clear`): a car only starts when you can't reach it before it's done, even if you speed up. If that changes while it blinks, it calls it off.
+- A car that moves over counts as filling two lanes, so the "never 3 in a row" rule still holds.
+- Old bug fixed: when the road loops, new cars were placed using out-of-date positions, which could put 3 side by side far ahead.
+- Tested: 20 simulated rides, 67 minutes, 60 to 300 mph: 3 lanes blocked within 20 m 0%, cars through each other 0, moved into the rider 0. About 2 lane changes a minute start within 300 m ahead of you. Test: `Traffic/LaneCheck.luau` (put in ServerStorage, call with Moto folder, slowest mph, fastest mph, x, seconds, seed).
+- Frame time at 283 to 307 mph: average 20.0 and 20.1 ms, worst 1% 40 and 42 (18.4 and 18.8, 37 and 38 for version 98). An earlier run was slower, but the bike lost speed in it. The lane change code itself costs about 0.05 ms.
+- Uploaded: 1 picture, the glow, 78654479314482 (`Traffic/exports/blinker_glow.png`).
+- Numbers: `Config.Traffic` (`LaneChanges`, `Blink`, `ChangeTime`, `Restless`: lower = busier), `BlinkColor` in `Config.TrafficLook`. Photos: `Photos/Traffic/`.
+- To undo: version 100. For only the lane changes: `LaneChanges = false`.
+- Next in Astra order, needs Cade's OK: windows, dirt and headlights on the cars.
