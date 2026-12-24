@@ -1,9 +1,10 @@
 -- Every menu: the start screen, the pause menu (P), and the black screen after a crash.
--- mode: "start", "pause", "dead", or nil while you ride.
+-- mode: "start", "pause", "dead", "photo" (see FreeCam), or nil while you ride.
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Config = require(script.Parent.BikeConfig)
+local Keys = require(script.Parent.Keys)
 
 local Menus = {}
 Menus.__index = Menus
@@ -11,10 +12,8 @@ Menus.__index = Menus
 local PALE, GRAY = Color3.fromRGB(226, 228, 230), Color3.fromRGB(150, 153, 157) -- same as the loading screen
 local LEAST, MOST = 60, 120 -- degrees up-down. 120 is the widest Roblox can go.
 local WIDE, TALL = 380, 46 -- pixels, one row
-local KEYS = {
-	{ "Gas", "W" }, { "Brake", "S" }, { "Lean", "A / D" }, { "Get low", "Shift" },
-	{ "Gear down / up", "Q / E" }, { "Automatic / manual", "M" }, { "Start over", "R" }, { "Pause", "P" },
-}
+local FONT = "rbxasset://fonts/families/Inconsolata.json"
+local PLAIN, BOLD = Font.new(FONT), Font.new(FONT, Enum.FontWeight.SemiBold)
 
 local function make(class, parent, values)
 	local thing = Instance.new(class)
@@ -25,8 +24,8 @@ local function make(class, parent, values)
 	return thing
 end
 
-local function fade(thing, seconds, values)
-	local tween = TweenService:Create(thing, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), values)
+local function fade(thing, seconds, values, direction)
+	local tween = TweenService:Create(thing, TweenInfo.new(seconds, Enum.EasingStyle.Sine, direction or Enum.EasingDirection.Out), values)
 	tween:Play()
 	return tween
 end
@@ -34,7 +33,7 @@ end
 -- changed(mode): called every time a menu opens or closes. restart(): puts the bike back at the start.
 -- choices: { { name, get(), next() } }, settings you click through.
 function Menus.new(playerGui, changed, restart, choices)
-	local self = setmetatable({ changed = changed, restart = restart, choices = {}, first = {}, pages = {}, sounds = {} }, Menus)
+	local self = setmetatable({ changed = changed, restart = restart, choices = {}, first = {}, pages = {}, sounds = {}, rides = 0 }, Menus)
 	self.gui = make("ScreenGui", playerGui, { Name = "Menus", ResetOnSpawn = false, DisplayOrder = 10, ScreenInsets = Enum.ScreenInsets.None })
 	self.dim = make("CanvasGroup", self.gui, { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(8, 9, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0, GroupTransparency = 1, Visible = false })
 	self.black = make("Frame", self.gui, { Name = "Black", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BorderSizePixel = 0, Visible = false })
@@ -43,16 +42,15 @@ function Menus.new(playerGui, changed, restart, choices)
 	end
 
 	local function text(class, parent, words, align)
-		local label = make(class, parent, { Text = words, Size = UDim2.new(1, 0, 0, TALL), BackgroundTransparency = 1, TextColor3 = GRAY, TextSize = 24, TextXAlignment = align or Enum.TextXAlignment.Left })
-		label.FontFace = Font.fromEnum(Enum.Font.BuilderSansMedium)
+		local label = make(class, parent, { Text = words, Size = UDim2.new(1, 0, 0, TALL), BackgroundTransparency = 1, TextColor3 = GRAY, FontFace = PLAIN, TextSize = 26, TextXAlignment = align or Enum.TextXAlignment.Left })
 		return label
 	end
-	local function page(title)
+	local function page(title, words)
 		local frame = make("Frame", self.dim, { Name = title, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.08, 0.5), Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false })
 		make("UIListLayout", frame, { SortOrder = Enum.SortOrder.LayoutOrder })
-		local head = text("TextLabel", frame, title)
-		head.Size, head.TextColor3, head.TextSize, head.TextYAlignment = UDim2.new(1, 0, 0, 72), PALE, 46, Enum.TextYAlignment.Top
-		head.FontFace = Font.fromEnum(Enum.Font.BuilderSansBold)
+		local head = text("TextLabel", frame, words or title)
+		head.Size, head.TextColor3, head.TextSize, head.TextYAlignment = UDim2.new(1, 0, 0, 72), PALE, 48, Enum.TextYAlignment.Top
+		head.FontFace = BOLD
 		self.pages[title] = frame
 		return frame
 	end
@@ -88,11 +86,11 @@ function Menus.new(playerGui, changed, restart, choices)
 	end
 	local function back(parent)
 		button(parent, "Back", "Close", function()
-			self:show(if self.mode == "start" then "Ready?" else "Paused")
+			self:show(if self.mode == "start" then "Start" else "Paused")
 		end)
 	end
 
-	local start = page("Ready?")
+	local start = page("Start", Config.Title)
 	button(start, "Ride", "Close", function()
 		self:set(nil)
 	end)
@@ -111,9 +109,34 @@ function Menus.new(playerGui, changed, restart, choices)
 	link(main, "Controls")
 
 	local controls = page("Controls")
-	for _, key in KEYS do
-		text("TextLabel", text("TextLabel", controls, key[1]), key[2], Enum.TextXAlignment.Right).TextColor3 = PALE
+	-- Click a row, then press the new key
+	local asking
+	local function done()
+		if asking then
+			asking.value.Text, asking.value.TextColor3 = Keys.label(asking), PALE
+			asking = nil
+			task.defer(function() -- the same key press may still reach the menu keys
+				self.asking = asking ~= nil
+			end)
+		end
 	end
+	for _, key in Keys.List do
+		local row = button(controls, key.name, "Press", function()
+			done()
+			asking, self.asking = key, true
+			key.value.Text, key.value.TextColor3 = "press a key", GRAY
+		end)
+		key.value = text("TextLabel", row, Keys.label(key), Enum.TextXAlignment.Right)
+		key.value.TextColor3 = PALE
+		table.insert(self.choices, { value = key.value, get = function()
+			return Keys.label(key)
+		end })
+	end
+	button(controls, "Reset keys", "Press", function()
+		done()
+		Keys.reset()
+		self:refresh()
+	end)
 	back(controls)
 
 	-- Field of view
@@ -151,6 +174,16 @@ function Menus.new(playerGui, changed, restart, choices)
 		end
 	end)
 	self.links = {
+		UserInputService.InputBegan:Connect(function(input)
+			if asking and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
+				if input.KeyCode ~= Enum.KeyCode.Escape then -- Escape belongs to Roblox, here it means never mind
+					Keys.set(asking, input.KeyCode)
+				end
+				self:play("Press")
+				done()
+				self:refresh()
+			end
+		end),
 		UserInputService.InputChanged:Connect(function(input)
 			if held and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
 				drag(input)
@@ -171,12 +204,18 @@ function Menus.new(playerGui, changed, restart, choices)
 		end)
 		value = text("TextLabel", row, "", Enum.TextXAlignment.Right)
 		value.TextColor3 = PALE
-		table.insert(self.choices, { value = value, get = choice.get })
+		table.insert(self.choices, { value = value, get = choice.get, next = choice.next, name = choice.name })
 	end
 	button(settings, `View back to {normal}`, "Press", function()
 		setView(normal)
 	end)
 	back(settings)
+
+	self.setView = setView
+	self.stopAsking = done
+
+	-- Small reminder at the bottom for the first few rides
+	self.hint = make("TextLabel", self.gui, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.new(), BorderSizePixel = 0, TextColor3 = PALE, FontFace = PLAIN, TextSize = 15, BackgroundTransparency = 1, TextTransparency = 1, ZIndex = 0 })
 
 	-- After a crash
 	self.again = button(self.black, "Respawn?", "Press", function()
@@ -201,23 +240,79 @@ function Menus:select(row)
 	GuiService.SelectedObject = if row and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then row else nil
 end
 
+function Menus:refresh()
+	for _, choice in self.choices do -- the keys may have changed them
+		choice.value.Text = choice.get()
+	end
+end
+
+-- Everything worth remembering, and putting it back
+function Menus:export()
+	local choices = {}
+	for _, choice in self.choices do
+		if choice.name then
+			choices[choice.name] = choice.get()
+		end
+	end
+	return { fov = Config.Camera.Fov, rides = self.rides, choices = choices, keys = Keys.export() }
+end
+
+function Menus:restore(data)
+	self.rides = data.rides
+	if data.fov then
+		self.setView(data.fov)
+	end
+	Keys.restore(data.keys)
+	for _, choice in self.choices do
+		local want = choice.name and data.choices[choice.name]
+		for _ = 1, if want then 8 else 0 do -- clicks through until it's right
+			if choice.get() == want then
+				break
+			end
+			choice.next()
+		end
+	end
+	self:refresh()
+end
+
+-- "P to pause", only on the first rides
+function Menus:remind()
+	self.rides += 1
+	if self.rides > Config.HintRides then
+		return
+	end
+	local mine = {}
+	self.reminder = mine
+	self.hint.Text = `  {Keys.label(Keys.List[#Keys.List])} to pause  `
+	fade(self.hint, 0.8, { TextTransparency = 0.1, BackgroundTransparency = 0.55 })
+	task.delay(7, function()
+		if self.reminder == mine then
+			fade(self.hint, 1.5, { TextTransparency = 1, BackgroundTransparency = 1 })
+		end
+	end)
+end
+
 function Menus:show(title)
 	for name, frame in self.pages do
 		frame.Visible = name == title
 	end
-	for _, choice in self.choices do -- the keys may have changed them
-		choice.value.Text = choice.get()
-	end
+	self.stopAsking()
+	self:refresh()
 	self:select(self.first[title])
 end
 
 function Menus:set(mode)
+	if mode == nil and (self.mode == "start" or self.mode == "dead") then
+		self:remind()
+	end
 	self.mode = mode
+	UserInputService.MouseIconEnabled = mode ~= nil and mode ~= "dead" -- back when the button fades in
+	self.hint.Visible = mode == nil
 	local open = mode == "start" or mode == "pause"
 	self.dim.Interactable = open
 	if open then
 		self.dim.Visible = true
-		self:show(if mode == "start" then "Ready?" else "Paused")
+		self:show(if mode == "start" then "Start" else "Paused")
 	else
 		self:select(nil)
 	end
@@ -231,7 +326,9 @@ end
 
 -- The P key
 function Menus:toggle()
-	if self.mode == nil then
+	if self.asking then
+		return
+	elseif self.mode == nil then
 		self:play("Open")
 		self:set("pause")
 	elseif self.mode == "pause" then
@@ -240,15 +337,15 @@ function Menus:toggle()
 	end
 end
 
--- Straight to black. The button fades in after a moment.
+-- Straight to black and silence. The button comes up slowly after a moment.
 function Menus:die()
 	self:set("dead")
-	self:play("Dead")
 	self.black.BackgroundTransparency, self.black.Visible = 0, true
 	self.again.Visible, self.again.Dash.Visible, self.again.TextColor3, self.again.TextTransparency = false, false, GRAY, 1
 	task.delay(Config.Crash.Black, function()
 		self.again.Visible = true
-		fade(self.again, 0.8, { TextTransparency = 0 })
+		UserInputService.MouseIconEnabled = true
+		fade(self.again, Config.Crash.FadeIn, { TextTransparency = 0 }, Enum.EasingDirection.InOut)
 		self:select(self.again)
 	end)
 end
@@ -269,6 +366,7 @@ function Menus:destroy()
 	for _, link in self.links do
 		link:Disconnect()
 	end
+	UserInputService.MouseIconEnabled = true
 	self.gui:Destroy()
 end
 

@@ -143,7 +143,18 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Start screen, crashes, new lens (newest, waiting for Cade's ride)
+### Free camera, own keys, quiet death (newest, waiting for Cade's menu screenshot)
+Place version 90. To undo: version 88. Photos: `Photos/Menus and free camera/`.
+- **Free camera** (`Speed/FreeCam.luau`, Studio only): in a test press C. WASD fly, Q/E down/up, arrows or right mouse look, Shift faster, scroll zoom, H arms, C back. The bottom shows `spot x y z  look up/down left/right  zoom` (meters, degrees), so a screenshot is enough to rebuild the camera. x = across the road, -z = ahead of the start.
+- **Next:** Cade picks the camera spot and sketches the real menu. The start screen now is a placeholder.
+- **Title:** `Config.Title`, "NOT REAL" for now. Not decided.
+- **Controls page:** click a row, press a key. If it's taken, the two swap (`Speed/Keys.luau`). Reset keys puts them back. Keyboard only.
+- **Saving** (`Speed/SaveSettings.luau`, server): settings, keys, number of rides, saved when the player leaves. Tested only against a pretend store: Studio needs "Enable Studio Access to API Services" on, or it forgets everything after each test.
+- **Crash:** instant black, no sound, 2 s, then the button fades in over 2.5 s (`Config.Crash.Black`, `FadeIn`).
+- **Reminder:** "P to pause" at the bottom for 7 s on the first 3 rides (`Config.HintRides`). Follows the player's own key.
+- Font everywhere: Inconsolata (Enum.Font.Code). Mouse is hidden while riding. Scratchy lens layer is gone, Cade hated it.
+
+### Start screen, crashes, new lens (partly replaced by the section above)
 Place version 88. To undo: version 85. Photos: `Photos/Start screen and crashes/`.
 - **Menus** (`Speed/Menus.luau`, replaces PauseMenu): start screen (Ride, Settings, Controls), pause (P), and the black screen with "Respawn?" 1 s after a crash (click, R or Enter). Traffic keeps driving behind the start screen. The long line of keys at the top is gone, the Controls page has them. F3, F4, B, N, K still work.
 - **Crashes** (`Speed/Crash.luau`, numbers in `Config.Crash`): side of a car ends it above 180 mph, the back of a car when you are 45 mph faster than it, walls at 35 mph sideways (7 when riding above 180). Anything softer bounces you off. Leaning into a wall stands the bike up, so it no longer goes through.
