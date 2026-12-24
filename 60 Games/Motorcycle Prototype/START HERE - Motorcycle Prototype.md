@@ -144,7 +144,7 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
 ### Easier dodging, normal view 96 (newest, waiting for Cade's ride)
-Place version 68.
+Place version 69 (68 is an in-between save, skip it).
 - **The lean did not change.** Making the lean faster felt light and fake, and did not feel more responsive. Don't do that again.
 - **The path did:** the turn now starts with your key instead of waiting for the heavy lean, and moves further. `MoveLead`, `MoveSpeed`, `MoveHelp` in `BikeConfig.Handling`, used in `BikeSim` `updateLean`.
 - Simulated: first 30 cm at 280 mph after 0.40 s (was 0.87). One lane done in 1.2 s (was 2.8). At 100 mph 0.35 s (was 0.65).
