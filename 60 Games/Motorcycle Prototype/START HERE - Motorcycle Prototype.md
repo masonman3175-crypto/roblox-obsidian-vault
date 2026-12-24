@@ -143,7 +143,21 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Clean sleeves, gloss and lens (newest, waiting for Cade's ride)
+### Closer camera (newest, waiting for Cade's ride)
+Cade wants it like Limitless: eyes closer to the windshield, no gas cap, hands only from about the wrist on. Place version 57. Picture: `Astra Review/Arms Fixed/Closer Camera.jpg`.
+
+| `BikeConfig.Camera` | Old | Now |
+|---|---|---|
+| Eye | 0, 1.30, -0.03 | 0, 1.28, -0.10 |
+| TuckEye | 0, 1.14, -0.10 | 0, 1.14, -0.18 |
+| Fov | 82 | 80 |
+| FovAtTopSpeed | 20 | 18 |
+| BrakePush | 0.055 | 0.025 |
+
+- The last number in `Eye` is the distance to the windshield. Lower = closer. Much closer and the hands leave the view.
+- `BrakePush` went down because hard braking pushed the hands out of view.
+
+### Clean sleeves, gloss and lens
 Place version 55. Picture: `Astra Review/Arms Fixed/Clean Sleeves and Lens.jpg`.
 - **Sleeves:** the old arm model was saved with its wrist folded 62 degrees, so every other pose left a stepped cuff with a spike. The new model is saved straight and is smoother (10,008 triangles per arm, was 2,338). The joint positions at the top of `BikeModel` belong to this model. `ElbowOut` went from 1.1 to 0.7.
 - **Gloss:** only the roughness pictures changed. To undo: paint pieces and `body__satin_1` back to 86774905878527 (now 87166416885362), plastic pieces back to 121394529488003 (now 129848439302747).
