@@ -1,0 +1,119 @@
+"""Smeared copies of our own textures, for the motion blur test. A camera with its shutter open while the bike
+moves `d` meters sees every spot averaged over `d` meters along the road. That average is done here, once.
+blender -b --factory-startup -P Speed/build_maps.py"""
+import math, os, sys
+import bpy, numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT, OUT = os.path.dirname(HERE), os.path.join(HERE, "maps")
+LEVELS = (0.1, 0.35, 1.2)  # m of travel, for things that run along the road
+PLANT_LEVELS = (0.4, 1.0, 2.2)  # plants are further away, so small smears do not show
+sys.path.insert(0, os.path.join(ROOT, "Highway"))
+import woods
+
+
+def load(*path):
+    img = bpy.data.images.load(os.path.join(ROOT, *path))
+    img.colorspace_settings.name = "Non-Color"
+    img.alpha_mode = "CHANNEL_PACKED"
+    w, h = img.size
+    return np.array(img.pixels[:], np.float32).reshape(h, w, 4)
+
+
+def save(name, a):
+    h, w = a.shape[:2]
+    if a.shape[2] == 3:
+        a = np.dstack([a, np.ones((h, w))])
+    img = bpy.data.images.new(name, w, h, alpha=True)
+    img.alpha_mode = "CHANNEL_PACKED"
+    img.pixels.foreach_set(np.clip(a, 0, 1).astype(np.float32).ravel())
+    img.filepath_raw, img.file_format = os.path.join(OUT, name + ".png"), "PNG"
+    img.save()
+
+
+def linear(a):
+    return np.where(a <= 0.04045, a / 12.92, ((np.maximum(a, 0) + 0.055) / 1.055) ** 2.4)
+
+
+def screen(a):
+    a = np.clip(a, 0, 1)
+    return np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055)
+
+
+def smear(a, meters, d, axis):  # average over d meters along the axis. The picture is `meters` long and wraps around.
+    f = np.fft.fftfreq(a.shape[axis], 1 / a.shape[axis]) * d / meters
+    shape = [1, 1, 1]
+    shape[axis] = -1
+    return np.fft.ifft(np.fft.fft(a, axis=axis) * np.sinc(f).reshape(shape), axis=axis).real
+
+
+def cutout(name, a, meters, d):  # sideways smear of a see-through picture, a in linear light
+    al = a[..., 3:]
+    both = np.dstack([a[..., :3] * al, al])
+    if d:
+        both = np.clip(smear(both, meters, d, 1), 0, 1)
+    al = both[..., 3:]
+    mean = both[..., :3].sum((0, 1)) / al.sum()
+    color = np.where(al > 0.02, both[..., :3] / np.maximum(al, 0.02), mean)
+    save(name, np.dstack([screen(color), al]))
+    return al.sum()
+
+
+# Self-check: smearing moves light around but never adds or loses any.
+t = np.random.default_rng(1).random((4, 64, 3))
+assert abs(smear(t, 2, 0.7, 1).mean() - t.mean()) < 1e-9 and np.allclose(smear(t, 2, 2, 1).std(1), 0, atol=1e-9)
+
+# ---- asphalt, 2 m tile. The road runs up the picture. ----
+color, normal, rough = (load("Road", "maps", f"asphalt_{k}.png")[..., :3] for k in ("color", "normal", "rough"))
+for i, d in enumerate(LEVELS, 1):
+    save(f"asphalt{i}_color", screen(smear(linear(color), 2, d, 0)))
+    n = smear(normal * 2 - 1, 2, d, 0)
+    n[..., 2] = np.sqrt(np.maximum(1 - (n[..., :2] ** 2).sum(2), 0))
+    save(f"asphalt{i}_normal", n / 2 + 0.5)
+save("asphalt_blur_rough", smear(rough, 2, 0.35, 0))
+
+# ---- dry grass ground, 2 m tile ----
+grass = linear(load("Roadside", "maps", "grass_color.png")[..., :3])
+for i, d in ((2, 0.35), (3, 1.2)):
+    save(f"grass{i}_color", screen(smear(grass, 2, d, 0)))
+
+# ---- concrete barrier, 10 m long picture, and standing grass, 4 m long ----
+barrier = linear(load("Highway", "maps", "struct_barrier.png")[..., :3])
+blades = load("Roadside", "maps", "grass_strip.png")
+blades[..., :3] = linear(blades[..., :3])
+save("barrier0", screen(barrier))
+cutout("blades0", blades, 4, 0)
+for i, d in enumerate(LEVELS, 1):
+    save(f"barrier{i}", screen(smear(barrier, 10, d, 1)))
+    cutout(f"blades{i}", blades, 4, d)
+
+# ---- plants, one per picture. Smeared pictures are wider by the smear. ----
+for name, cell in (("fir", "fir_a0"), ("bare", "bare_0"), ("shrub", "shrub_0"), ("bramble", "bramble_0")):
+    sheet, x, y, w, h, wide, tall = woods.CELLS[cell]
+    a = load("Highway", "maps", f"wood_{sheet}.png")[y:y + h, x:x + w].copy()
+    a[..., :3] = linear(a[..., :3]) * woods.BRIGHT[sheet]
+    whole = None
+    for i, d in enumerate((0,) + PLANT_LEVELS):
+        pad = math.ceil(d / 2 / wide * w)
+        empty = np.zeros((h, pad, 4), np.float32)
+        b = np.concatenate([empty, a, empty], 1)
+        total = cutout(f"{name}{i}", b, wide * b.shape[1] / w, d)
+        whole = whole or total
+        assert abs(total / whole - 1) < 0.02, (name, i, total / whole)
+        print("PLANT", name, i, b.shape[1::-1], "m", round(wide * b.shape[1] / w, 2), tall)
+# ---- far trees: never smeared, only brightened for the game ----
+far = load("Highway", "maps", "wood_far.png")[256:512]
+far[..., :3] = linear(far[..., :3]) * woods.BRIGHT["far"]
+cutout("far", far, 96, 0)
+
+# ---- the concrete barrier as a mesh, one 20 m piece ----
+import kit, structures
+bpy.ops.wm.read_factory_settings(use_empty=True)
+col = kit.collection("out")
+s, half = structures.Shape(structures.barrier_uv), structures.PIECE / 2 - 0.015
+s.loft(structures.ring(-half), structures.ring(half), caps=False)
+s.face(structures.ring(-half))
+s.face(structures.ring(half)[::-1])
+s.make("Barrier", bpy.data.materials.new("concrete"), col)
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "Barrier.glb"), export_format="GLB", export_yup=True)
+print("DONE", len(os.listdir(OUT)))

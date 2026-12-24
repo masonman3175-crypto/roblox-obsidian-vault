@@ -1,0 +1,353 @@
+-- Motion blur for everything that rushes past. Roblox has no real motion blur, so each kind of
+-- thing is drawn the way a camera would see it while its shutter is open:
+--   * Things that run along the road (asphalt, grass, concrete wall) swap to pictures of
+--     themselves that were smeared ahead of time (Speed/build_maps.py).
+--   * Things that stand alone (posts, trees, bushes) smear by how fast each one really crosses
+--     your view, so near ones streak and far ones stay sharp.
+--   * Lane dashes stretch and get fainter by the same amount.
+-- The bike is never touched, so it stays sharp.
+local Config = require(script.Parent.BikeConfig)
+
+local MotionBlur = {}
+MotionBlur.__index = MotionBlur
+
+local S = Config.StudsPerMeter
+local V = Vector3.new
+local WHITE, STEEL, DARK = Color3.fromRGB(196, 198, 200), Color3.fromRGB(92, 94, 97), Color3.fromRGB(34, 35, 37)
+
+local LANES = { -23.25, -19.5, -16, -3.5, 0, 3.75 }
+local DASH, DASH_WIDTH, DASH_EVERY = 6, 0.15, 18
+local DASH_AHEAD, DASH_HALF = 150, 198 -- m. Dashes cover this far past the rider's middle point, plus HALF each way.
+
+-- Upright things in rows along the road. strips: { middle height, height, color }
+local ROWS = {
+	{ x = 11.08, every = 2, first = 1, width = 0.12, ahead = 20, half = 40, rail = true, strips = { { 0.22, 0.46, STEEL } } },
+	{ x = 11.7, every = 36, first = 0, width = 0.12, ahead = 150, half = 216, strips = { { 0.35, 0.7, WHITE }, { 0.82, 0.24, DARK }, { 0.995, 0.11, WHITE } } },
+	{ x = -9.75, every = 36, first = 18, width = 0.09, ahead = 150, half = 216, strips = { { 1.21, 0.13, WHITE } } },
+}
+
+-- Pictures of plants: [1] sharp, then smeared by LEVELS meters. wide, tall: size of the sharp one in meters.
+local LEVELS = { 0, 0.4, 1.0, 2.2 }
+local KINDS = {
+	fir = { wide = 7.28, tall = 19.4, ids = { 139808368604726, 91427241190295, 110058452930111, 126703437865996 } },
+	bare = { wide = 9, tall = 18, ids = { 138021337430295, 74301529196545, 91754459860354, 140064981304892 } },
+	shrub = { wide = 3.2, tall = 3.2, ids = { 94735214807734, 94697848417281, 70686171436354, 114109168954336 } },
+	bramble = { wide = 3.4, tall = 1.7, ids = { 130709234951299, 122663981113164, 74941534979946, 71801500998510 } },
+}
+-- Pictures of things that run along the road.
+local ALONG = { 0, 0.1, 0.35, 1.2 }
+local ASPHALT = { "MotoAsphalt", "MotoAsphalt1", "MotoAsphalt2", "MotoAsphalt3" }
+local GRASS = { "MotoGrass", "MotoGrass", "MotoGrass2", "MotoGrass3" }
+local BARRIER = { 112206530041375, 132335956043544, 90734255178403, 139787294289838 }
+local BLADES = { 98918123265328, 113205115769598, 102861377559725, 134501723603511 }
+local BLADE_ROWS = { { 11.25, 0.55 }, { 12.3, 0.7 }, { -9.35, 0.4 } } -- { x, height }
+local BLADE_LONG = 240
+
+-- The picture whose smear is closest. Sticks to the old one near the border, so it can't flicker between two.
+local function pick(levels, smear, old)
+	local best = 1
+	for i = 2, #levels do
+		local border = if i == 2 then levels[2] / 2 else math.sqrt(levels[i - 1] * levels[i])
+		if smear > border * (if i <= old then 0.88 else 1.12) then
+			best = i
+		end
+	end
+	return best
+end
+
+-- How a thing `length` m long looks after moving `smear` m along itself: faint ends, full middle.
+-- Once it moves further than its own length, the middle gets fainter too.
+local function look(length, smear, dim)
+	local whole = length + smear
+	-- Long streaks get softer ends than real, or they look like pasted boxes.
+	local ramp = math.max(math.min(length, smear) / whole, 0.4 * math.min(1, smear / length / 3))
+	ramp = math.min(ramp, 0.499)
+	local clear = 1 - math.min(1, length / whole / (1 - ramp)) * dim -- keeps the total light the same
+	if ramp < 0.002 then
+		return NumberSequence.new(clear)
+	end
+	return NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(ramp, clear),
+		NumberSequenceKeypoint.new(1 - ramp, clear),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+end
+
+local function asset(id)
+	return "rbxassetid://" .. id
+end
+
+function MotionBlur.new(stage)
+	local self = setmetatable({
+		on = true,
+		profile = Config.MotionBlur.Start,
+		parts = { road = true, lines = true, posts = true, plants = true },
+		stage = stage,
+		dashes = {},
+		rows = {},
+		plants = {},
+		blades = {},
+		roadLevel = 1,
+		turn = 0,
+	}, MotionBlur)
+	self.folder = Instance.new("Folder")
+	self.folder.Name = "MotionBlur"
+	local function holder(name)
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Size = Vector3.one * 0.1
+		part.Transparency = 1
+		part.Anchored = true
+		part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
+		part.Position = Vector3.zero
+		part.Parent = self.folder
+		return part
+	end
+	local function strip(parent, width, color, segments)
+		local beam = Instance.new("Beam")
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		a.Parent, b.Parent = parent, parent
+		beam.Attachment0, beam.Attachment1 = a, b
+		beam.CurveSize0, beam.CurveSize1 = 0, 0
+		beam.Segments = segments -- the fade is only read at these points
+		beam.FaceCamera = false
+		beam.LightInfluence = 1
+		beam.Color = ColorSequence.new(color)
+		beam.Width0, beam.Width1 = width * S, width * S
+		beam.Parent = parent
+		return { beam = beam, a = a, b = b }
+	end
+
+	self.dashHolder = holder("Dashes")
+	for z = -DASH_HALF, DASH_HALF - DASH_EVERY, DASH_EVERY do
+		for _, x in LANES do
+			local item = strip(self.dashHolder, DASH_WIDTH, WHITE, 40)
+			item.middle = V(x, 0.012, z + DASH_EVERY / 2)
+			table.insert(self.dashes, item)
+		end
+	end
+	for _, spec in ROWS do
+		local row = { spec = spec, holder = holder("Row"), items = {} }
+		for z = -spec.half, spec.half - spec.every, spec.every do
+			local strips = {}
+			for _, s in spec.strips do
+				local item = strip(row.holder, s[2], s[3], 20)
+				item.height = s[1]
+				table.insert(strips, item)
+			end
+			table.insert(row.items, { x = spec.x, z = z + spec.first, strips = strips })
+		end
+		table.insert(self.rows, row)
+	end
+	local ids = {}
+	local plantHolder = holder("Plants")
+	for _, plant in stage.plants do
+		local kind = KINDS[plant.kind]
+		local tall = kind.tall * plant.size
+		local item = strip(plantHolder, tall, Config.MotionBlur.PlantTint, 1)
+		item.beam.Transparency = NumberSequence.new(0)
+		item.beam.TextureMode = Enum.TextureMode.Stretch
+		item.beam.TextureLength, item.beam.TextureSpeed = 1, 0
+		item.beam.Texture = asset(kind.ids[1])
+		item.kind, item.size, item.tall, item.level = kind, plant.size, tall, 1
+		item.middle = plant.at + V(0, tall / 2, 0)
+		table.insert(self.plants, item)
+	end
+	for _, kind in KINDS do
+		for _, id in kind.ids do
+			table.insert(ids, asset(id))
+		end
+	end
+	for _, row in BLADE_ROWS do
+		local part = holder("Blades")
+		part.Size = V(0.02, row[2], BLADE_LONG) * S
+		local t = Instance.new("Texture")
+		t.Face = if row[1] > 0 then Enum.NormalId.Left else Enum.NormalId.Right
+		t.StudsPerTileU, t.StudsPerTileV = 4 * S, row[2] * S
+		t.Texture = asset(BLADES[1])
+		t.Color3 = Config.MotionBlur.GrassTint
+		t.Parent = part
+		table.insert(self.blades, { part = part, texture = t, x = row[1], y = row[2] / 2 - 0.04 })
+	end
+	for _, list in { BARRIER, BLADES } do
+		for _, id in list do
+			table.insert(ids, asset(id))
+		end
+	end
+	for _, decal in stage.barriers do
+		decal.Texture = asset(BARRIER[1])
+	end
+	task.spawn(function()
+		game:GetService("ContentProvider"):PreloadAsync(ids)
+	end)
+	self.folder.Parent = workspace
+	return self
+end
+
+-- Pretend shutter time in seconds. 0 = everything sharp.
+function MotionBlur:shutter(part)
+	if not self.on or not self.parts[part] then
+		return 0
+	end
+	return Config.MotionBlur.Shutters[self.profile].time
+end
+
+-- A Beam that doesn't face the camera is wide along the attachment's Y (tested in Studio).
+local function place(item, middle, along, across, length)
+	local turn = CFrame.fromMatrix(Vector3.zero, along, across)
+	item.a.CFrame = turn + (middle - along * length / 2) * S
+	item.b.CFrame = turn + (middle + along * length / 2) * S
+end
+
+-- s: bike state. eye: camera in meters. dt: seconds since the last frame.
+function MotionBlur:update(s, eye, dt)
+	local loop = self.stage.loop
+	-- When the ground jumps back one loop, move the old camera with it. That jump is not motion.
+	local old = self.old or eye
+	old += V(math.round((eye.X - old.X) / loop), 0, math.round((eye.Z - old.Z) / loop)) * loop
+	if (old.Position - eye.Position).Magnitude > 30 then
+		old = eye -- the bike was reset
+	end
+	self.old = eye
+	local rate = 1 / math.max(dt, 1 / 1000)
+
+	-- How many meters a spot slides sideways across the view while the shutter is open. Counts
+	-- riding, turning, leaning and head movement, at any frame rate.
+	local function slide(spot, across, shutter)
+		if shutter == 0 then
+			return 0
+		end
+		local moved = eye:PointToObjectSpace(spot) - old:PointToObjectSpace(spot)
+		return math.abs(moved:Dot(eye:VectorToObjectSpace(across))) * rate * shutter
+	end
+	-- Level direction square to the line from the eye to the spot, so a sheet there faces the rider.
+	local function facing(spot)
+		local x, z = spot.X - eye.X, spot.Z - eye.Z
+		local away = math.sqrt(x * x + z * z)
+		if away < 0.05 then
+			return Vector3.xAxis
+		end
+		return V(-z / away, 0, x / away)
+	end
+
+	self:updateRoad(s)
+	self:updateDashes(s)
+	local forward = -math.cos(s.heading)
+
+	local shutter = self:shutter("posts")
+	for _, row in self.rows do
+		local spec = row.spec
+		local base = math.round((s.z + forward * spec.ahead) / spec.every) * spec.every
+		if spec.rail then
+			base = math.round((s.z + forward * spec.ahead) / 20) * 20 -- whole rail pieces
+		end
+		row.holder.Position = V(0, 0, base) * S
+		if spec.rail and shutter == 0 then
+			row.holder.Parent = nil
+			continue
+		end
+		row.holder.Parent = self.folder
+		for _, item in row.items do
+			local across = facing(V(item.x, 0, base + item.z))
+			local smear = slide(V(item.x, 0.4, base + item.z), across, shutter)
+			local fade = look(spec.width, smear, 1)
+			local foot = V(item.x, 0, item.z)
+			for _, one in item.strips do
+				place(one, foot + Vector3.yAxis * one.height, across, Vector3.yAxis, spec.width + smear)
+				one.beam.Transparency = fade
+			end
+		end
+		if spec.rail then
+			self.railFrom, self.railTo = base - spec.half, base + spec.half
+		end
+	end
+	-- The real 3D posts step aside where the smeared ones are drawn.
+	for _, piece in self.stage.posts do
+		local hidden = shutter > 0 and piece.z > self.railFrom and piece.z < self.railTo
+		if hidden ~= piece.hidden then
+			piece.hidden = hidden
+			piece.part.Transparency = if hidden then 1 else 0
+		end
+	end
+
+	-- Near plants every frame, far ones take turns.
+	shutter = self:shutter("plants")
+	local center = s.z + forward * 130
+	self.turn = (self.turn + 1) % 8
+	for i, item in self.plants do
+		local at = item.middle
+		local shown = at + V(0, 0, math.round((center - at.Z) / loop) * loop)
+		local near = math.abs(shown.Z - eye.Z) < 60
+		if not near and i % 8 ~= self.turn and shown == item.shown then
+			continue
+		end
+		item.shown = shown
+		local across = facing(shown)
+		local smear = slide(shown, across, shutter)
+		local level = pick(LEVELS, smear / item.size, item.level)
+		if level ~= item.level then
+			item.level = level
+			item.beam.Texture = asset(item.kind.ids[level])
+		end
+		-- The smeared pictures are wider by their own smear. Stretching to the exact one hides the steps.
+		local wide = item.kind.wide * item.size + (if level == 1 then 0 else smear)
+		item.beam.Width0, item.beam.Width1 = wide * S, wide * S
+		place(item, shown, -Vector3.yAxis, across, item.tall) -- a Beam's picture hangs down along the Beam
+	end
+	for _, item in self.stage.ends do
+		local at = item.part.Position
+		item.part.Position = V(at.X, at.Y, (s.z + item.z) * S)
+	end
+end
+
+-- Road, grass and wall slide along themselves, so one number does all of them.
+function MotionBlur:updateRoad(s)
+	local z = math.round((s.z - math.cos(s.heading) * 70) / 4) * 4
+	for _, row in self.blades do
+		row.part.Position = V(row.x, row.y, z) * S
+	end
+	local level = pick(ALONG, math.abs(s.speed * math.cos(s.heading)) * self:shutter("road"), self.roadLevel)
+	if level == self.roadLevel then
+		return
+	end
+	self.roadLevel = level
+	for _, part in self.stage.asphalt do
+		part.MaterialVariant = ASPHALT[level]
+	end
+	for _, part in self.stage.grass do
+		part.MaterialVariant = GRASS[level]
+	end
+	for _, decal in self.stage.barriers do
+		decal.Texture = asset(BARRIER[level])
+	end
+	for _, row in self.blades do
+		row.texture.Texture = asset(BLADES[level])
+	end
+end
+
+-- Dashes: longer along the lane, wider and fainter when the bike crosses it.
+-- shortcut: the ends stay square when crossing at an angle, slant them if it ever shows
+function MotionBlur:updateDashes(s)
+	local z = s.z - math.cos(s.heading) * DASH_AHEAD
+	self.dashHolder.Position = V(0, 0, math.round(z / DASH_EVERY) * DASH_EVERY) * S
+	local moved = s.speed * self:shutter("lines")
+	local along, side = math.abs(math.cos(s.heading)) * moved, math.abs(math.sin(s.heading)) * moved
+	if self.along and math.abs(along - self.along) + math.abs(side - self.side) < 0.01 then
+		return
+	end
+	self.along, self.side = along, side
+	local width = DASH_WIDTH + side
+	local fade = look(DASH, along, DASH_WIDTH / width)
+	for _, item in self.dashes do
+		place(item, item.middle, Vector3.zAxis, Vector3.xAxis, DASH + along)
+		item.beam.Width0, item.beam.Width1 = width * S, width * S
+		item.beam.Transparency = fade
+	end
+end
+
+function MotionBlur:destroy()
+	self.folder:Destroy()
+end
+
+return MotionBlur

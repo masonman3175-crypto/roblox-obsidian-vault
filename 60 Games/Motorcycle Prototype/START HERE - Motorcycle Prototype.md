@@ -204,3 +204,8 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 
 ![[1 woods.png]]
 ![[4 at the bridge.png]]
+
+### Motion blur test (2026-12-23, in the game, waiting for Cade's ride)
+- Highway look approved as the direction by Astra. Blur comes first, then light, lens effects, sunset, tunnel.
+- New modules `HighwayTest` and `MotionBlur`, 37 images and 2 models uploaded with Cade's OK. Place version 30. Details, keys and undo: [[60 Games/Motorcycle Prototype/Speed/README|Motion blur]].
+- Old ground and blur come back with `Config.World.HighwayTest = false`.
