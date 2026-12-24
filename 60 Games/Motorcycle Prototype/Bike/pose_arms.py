@@ -201,22 +201,12 @@ for n, joints in FINGERS.items():
         at = to
 
 wrist = hand(WRIST)
-EYE = V((0, -.05, 1.27))
-shoulder = EYE + V((-.185, .13, -.23))
+# The arm is saved straight out behind the hand, just as it was modelled. The game does all the bending.
+# (It used to be saved with the wrist folded 62 degrees, and that crease never came out again.)
 FORE, UPPER = (ELBOW - WRIST).length * CM, .31
-reach = shoulder - wrist
-dist = min(reach.length, (FORE + UPPER) * .985)
-along, hint = reach.normalized(), V((-1, .1, -.55))
-part_way = (FORE ** 2 - UPPER ** 2 + dist ** 2) / (2 * dist)
-elbow = wrist + along * part_way + (hint - along * hint.dot(along)).normalized() * math.sqrt(max(FORE ** 2 - part_way ** 2, 0))
-up_dir = (shoulder - elbow).normalized()
-# roll the sleeve so its bend matches the arm's bend
-rest_f, rest_u = (ELBOW - WRIST).normalized(), (END - ELBOW).normalized()
-to_f = (elbow - wrist).normalized()
-R_fore = basis(to_f, up_dir) @ basis(rest_f, rest_u).transposed()
-R_upper = swing(R_fore @ rest_u, up_dir) @ R_fore
-move["fore"] = (R_fore, elbow)
-pivot = {"hand": WRIST, "fore": ELBOW, **{n + str(i): V(FINGERS[n][i]) for n in names for i in range(3)}}
+elbow = hand(ELBOW)
+shoulder = elbow + R_hand @ (END - ELBOW).normalized() * UPPER
+pivot = {"hand": WRIST, **{n + str(i): V(FINGERS[n][i]) for n in names for i in range(3)}}
 
 
 def blend(points, weights, table):
@@ -246,7 +236,7 @@ def blend(points, weights, table):
 is_glove = np.array([part[i] in glove for i in range(len(P))]) if glove else P[:, 1] < -22.3
 hand_names = [b[0] for b in bones[1:]]
 new_hand = blend(P, W[:, 1:] / np.maximum(W[:, 1:].sum(1, keepdims=True), 1e-9), [(*move[n], pivot[n]) for n in hand_names])
-# The sleeve is slid over the glove's cuff while the arm is still straight, then bends with wrist and elbow
+# The sleeve is slid over the glove's cuff
 Q = P.copy()
 near_hand = ease((-P[:, 1] - 2) / 14)
 rim = P[~is_glove & (P[:, 1] < -18)]
@@ -256,9 +246,8 @@ Q[:, 0] = middle_x + (P[:, 0] - middle_x) * wider
 Q[:, 2] = middle_z + (P[:, 2] - middle_z) * wider
 Q[:, 1] -= 3.4 * near_hand
 elbow_w, wrist_w = ease((Q[:, 1] - (ELBOW.y - 7)) / 14), ease((-Q[:, 1] - 13) / 12)
-new_arm = blend(Q, np.stack((1 - elbow_w - wrist_w, elbow_w, wrist_w), 1), [(R_fore, elbow, ELBOW), (R_upper, elbow, ELBOW), (R_hand, wrist, WRIST)])
 for i in range(len(P)):
-    bm.verts[i].co = new_hand[i] if is_glove[i] else new_arm[i]
+    bm.verts[i].co = new_hand[i] if is_glove[i] else hand(Q[i])
 
 
 # Bones for the game. Wrist and Elbow turn half as much as the joint bends, so the sleeve curves instead of folding.
@@ -306,6 +295,14 @@ for side in "RL":
         for i, x in enumerate(w):
             if x > .001:
                 g.add([i], float(x), "REPLACE")
+    # The download is coarse, so its outline looks chopped this close to the camera
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.tris_convert_to_quads()
+    bpy.ops.object.mode_set(mode="OBJECT")
+    o.modifiers.new("smooth", "SUBSURF").levels = 1
+    bpy.ops.object.modifier_apply(modifier="smooth")
 game = lambda p: [-p.x, p.z, p.y]
 json.dump({"wrist": game(wrist), "elbow": game(elbow), "shoulder": game(shoulder), "grip": game(grip), "out": game(out), "fore": FORE, "upper": UPPER}, open(OUT + "/arms.json", "w"))
 print("ARM wrist", wrist, "elbow", elbow, "shoulder gap", round((shoulder - elbow).length, 3), "BASE", base.name, "tone", px[..., :3].mean((0, 1)))

@@ -79,10 +79,10 @@ Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not 
 
 `Bike/remodel_bike.py` turns the download into our version: `blender -b -P remodel_bike.py -- <sports_bike.glb> <output folder>`. The download itself is not in this repo.
 - Removed: mirrors, brake fluid cup (Cade calls it the bell), every logo decal, the stock gauge.
-- Cade picked the first look over the shiny one: flat black, tall tinted windscreen with no line on top, only thin black strips up the lower sides. Don't make the body glossy.
+- Cade picked the first look over the shiny one: flat black, tall tinted windscreen with no line on top, only thin black strips up the lower sides. On 2026-12-23 he asked for a LITTLE more gloss, so it now has a soft shine. Keep it small, never a mirror.
 - Added: small lit dash (he likes it), chrome bolts, forks and adjusters, red and white switches, key with a thick NOT REAL strap that sags and rests on the tank.
 - Arms: ["Fps arms" by DJMaesen](https://sketchfab.com/3d-models/9452ce4cddde4110a4fd73e555a8e412), CC Attribution. Posed on the grips by `Bike/pose_arms.py`. Hand-built arms were rejected. Each arm is one mesh that bends on five bones (hand, wrist, forearm, elbow, upper). `MaxLag`, `LowestHead` and `LeanHeadRoom` in `BikeConfig.Camera` limit how far the head trails the bike.
-- About 195,000 triangles in 57 pieces, each under Roblox's 20,000 limit.
+- About 210,000 triangles in 57 pieces, each under Roblox's 20,000 limit.
 - The tag should move like a heavy strap in the game, never like paper.
 - Tag text is a placeholder. It becomes the game name later.
 
@@ -94,10 +94,12 @@ Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not 
 | --- | --- |
 | Superbike Body | 77258287145370 |
 | Superbike Gas Cap Fix (replaces two body pieces) | 132005248897299 |
-| Superbike Arms Bendable 2 (in use, 5 bones per arm) | 103285354770184 |
+| Superbike Arms Straight (in use, 5 bones per arm) | 124779634150617 |
+| Superbike Arms Bendable 2 (old, bent wrist, not used) | 103285354770184 |
 | Superbike Arms (old, stiff pieces, not used) | 113780396467112 |
 | Superbike Arms Color (lighter glove texture) | 131502547587098 |
 | Superbike Tag (strap with 10 bones) | 79656763377830 |
+| Lens Dirt (picture, made by `Lighting/lens_dirt.py`) | 105721581776055 |
 
 Good to know:
 - Most colors are the part's Color, not a texture, so they can be changed in Studio.
@@ -141,7 +143,15 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Arms out (newest, waiting for Cade's ride)
+### Clean sleeves, gloss and lens (newest, waiting for Cade's ride)
+Place version 55. Picture: `Astra Review/Arms Fixed/Clean Sleeves and Lens.jpg`.
+- **Sleeves:** the old arm model was saved with its wrist folded 62 degrees, so every other pose left a stepped cuff with a spike. The new model is saved straight and is smoother (10,008 triangles per arm, was 2,338). The joint positions at the top of `BikeModel` belong to this model. `ElbowOut` went from 1.1 to 0.7.
+- **Gloss:** only the roughness pictures changed. To undo: paint pieces and `body__satin_1` back to 86774905878527 (now 87166416885362), plastic pieces back to 121394529488003 (now 129848439302747).
+- **Lens:** `BikeConfig.Lens.Strength` is 0.28, 0 turns it off. Mostly shows against the sky. No lens flare, there is no sun.
+- **Reverse optics compensation:** Roblox cannot bend the picture. A wider view at speed stretches the edges a bit like it: `FovAtTopSpeed` is 20, was 13.
+- Tested stopped, hard left and right, 292 mph, braking and a tight U-turn, no script errors. Worst 1% of frames was 27 ms with the lens and 28 ms without.
+
+### Arms out (older)
 Cade said the fixed arms looked like T-Rex arms. The elbows were folded to about 100 degrees and tucked in. Now the shoulders sit further back, the elbows open to 115 to 136 degrees and flare out about 6 cm more. Place version 53. Picture: `Astra Review/Arms Fixed/Arms Out.jpg`.
 
 | `BikeConfig.Rider` | Old | Now |
