@@ -13,6 +13,7 @@ for name in modules:
     if os.path.exists(os.path.join(kit.HERE, name + ".py")):
         importlib.import_module(name).build(kit.collection(name))
         print("BUILT", name)
+bike = kit.bike()
 for v in ["50", "250", "450", "550", "top", "side"] if views == ["all"] else views:
     if v == "top":
         kit.camera((-10, 180, 330), 0, 78, 60)
@@ -20,6 +21,7 @@ for v in ["50", "250", "450", "550", "top", "side"] if views == ["all"] else vie
         kit.camera((190, 60, 95), -38, 22, 55)
     else:
         kit.rider(float(v))
+        bike.location = (1.875, float(v) - 0.03, 0)
     kit.render(os.path.join(out, f"view_{v}.png"))
     print("RENDERED", v)
 total = sum(sum(len(p.vertices) - 2 for p in m.polygons) * m.users for m in bpy.data.meshes)

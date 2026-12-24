@@ -194,3 +194,13 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Prompt and pictures for Astra: `Astra Roadside/`. Design the place first (cross section, land, distance), then build.
 
 ![[2 roadside layout from above (Blender).png]]
+
+### Highway design (2026-12-23, Blender only, waiting for Cade's OK)
+- Astra's full answer: `Astra Roadside/Astra Answer.md`. We follow it: a made-up central European motorway, late autumn, 4 lanes each way.
+- `Highway/layout.py` is the shared map (cross section, land height, woods, bridge). `land.py`, `structures.py` and `woods.py` each build one part, with notes in the matching .md. `preview.py` renders all of it.
+- Measured in the rider views: road 80 to 86, 83 to 89, 86 to 92 (video 85, 88, 91). Sky top 102, 112, 134 (target 100, 112, 136). Low sky 137, 145, 157 (target 130, 138, 151).
+- Blender scene: 1.01 million triangles, 5,800 objects. Too heavy to copy straight into Roblox, needs merging and trimming. Frame rate untested.
+- For the game: outer lane becomes 3.75 m, dashes every 18 m (now 14), and 560 m does not divide by 18, so the ground repeat must change with it. Curves and hills in the road come later.
+
+![[1 woods.png]]
+![[4 at the bridge.png]]

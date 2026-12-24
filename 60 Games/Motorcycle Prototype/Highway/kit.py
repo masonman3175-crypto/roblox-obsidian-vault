@@ -92,7 +92,7 @@ def sky():
     graded = os.path.exists(pano)
     env.image = bpy.data.images.load(pano if graded else os.path.join(RAW, "overcast_soil_puresky_2k.hdr"))
     u = 0.5 if graded else 0.36  # the part of the picture that sits straight ahead (+y)
-    turn.inputs["Rotation"].default_value[2] = -(u - 0.75) * 2 * math.pi
+    turn.inputs["Rotation"].default_value[2] = -(u - 0.25) * 2 * math.pi
     l.new(coord.outputs["Generated"], turn.inputs[0])
     l.new(turn.outputs[0], env.inputs[0])
     out = env.outputs[0]
@@ -103,6 +103,35 @@ def sky():
         l.new(out, v.inputs[0])
         out = v.outputs[0]
     l.new(out, bg.inputs[0])
+    # The picture has no real sky brightness in it, so the light it casts is raised until the road matches the video.
+    cast, mix, path = n.new("ShaderNodeBackground"), n.new("ShaderNodeMixShader"), n.new("ShaderNodeLightPath")
+    v = n.new("ShaderNodeVectorMath")
+    v.operation = "MULTIPLY"
+    v.inputs[1].default_value = (3.2, 2.8, 2.1)
+    l.new(out, v.inputs[0])
+    l.new(v.outputs[0], cast.inputs[0])
+    l.new(path.outputs["Is Camera Ray"], mix.inputs[0])
+    l.new(cast.outputs[0], mix.inputs[1])
+    l.new(bg.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], next(x for x in n if x.type == "OUTPUT_WORLD").inputs[0])
+
+
+def bike():
+    """The real bike, standing under the rider camera. Returns a holder to move along the road. No arms in this file."""
+    before = set(bpy.data.objects)
+    with bpy.data.libraries.load(os.path.join(RAW, "Superbike.blend")) as (src, dst):
+        dst.objects = src.objects
+    holder = bpy.data.objects.new("Bike", None)
+    bpy.context.scene.collection.objects.link(holder)
+    for o in set(bpy.data.objects) - before - {holder}:
+        if o.type in ("LIGHT", "CAMERA") or (o.type == "MESH" and max(o.dimensions) > 4):
+            bpy.data.objects.remove(o)
+            continue
+        bpy.context.scene.collection.objects.link(o)
+        if not o.parent:
+            o.parent = holder
+    holder.rotation_euler[2] = math.pi  # the file faces -y
+    return holder
 
 
 def camera(place, turn=0.0, down=19.0, fov=72.0):
