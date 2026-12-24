@@ -143,7 +143,14 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### American 18-wheeler (newest, waiting for Cade's ride)
+### Astra round 2 (newest, waiting for Astra's answer)
+Prompt and 9 pictures: `Astra Round 2/`. Asks about the traffic blur copies, contact shadows, damp road, living traffic and frame time. Nothing on that list is built yet.
+
+**Uploads:** on 2026-12-23 Cade gave a standing OK for reasonable uploads. Ask only when on the fence.
+
+### American 18-wheeler (waiting for Cade's ride)
+**Place version 77: real chrome and road dirt on the cab.** Model 100553818981207 (no scripts), cab paint 127782725624694, cab shine 88340087498457. To undo only this: version 76. Everything below is from version 76, the truck model id there is the old one.
+
 Place version 76. Photos: `Photos/18-wheeler/`. Made by `Traffic/semi.py`, files: `Traffic/exports/Semi.glb` and `Trailer.png`.
 - Long nose truck with a sleeper cab and a 53 foot trailer, 21.8 m long, 18 wheels, 16,818 triangles. Kind `Semi` in `Traffic.luau`.
 - **Where:** slow lane, your side and the oncoming side. Cars now take turns by kind instead of random, so there is always at least one per side. Five went by in a 25 s ride near 300 mph, both sides together. For more or fewer: the `kinds` lists at the top of `Traffic.luau`.

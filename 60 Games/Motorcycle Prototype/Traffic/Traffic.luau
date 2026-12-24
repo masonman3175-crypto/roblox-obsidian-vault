@@ -30,6 +30,8 @@ local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, 
 	Paint = { material = Enum.Material.SmoothPlastic, shine = 0.12 },
 	Box = { material = Enum.Material.SmoothPlastic, shine = 0.02 },
 	Trailer = { material = Enum.Material.SmoothPlastic, shine = 0.02 },
+	Cab = { material = Enum.Material.SmoothPlastic, shine = 0.1 },
+	Chrome = { material = Enum.Material.Metal, shine = 0.35, color = rgb(178, 181, 185) },
 	Glass = { material = Enum.Material.SmoothPlastic, shine = 0.22, color = rgb(16, 18, 21) },
 	Dark = { material = Enum.Material.SmoothPlastic, shine = 0, color = rgb(22, 22, 23) },
 	Pale = { material = Enum.Material.SmoothPlastic, shine = 0.1, color = rgb(132, 134, 136) },
@@ -42,10 +44,10 @@ local NEAR = 45 -- m. Only cars closer than this streak.
 
 local function paint(list, car)
 	for _, body in list do
-		if body.look == "Body" or body.look == "Trailer" then
+		if body.look == "Body" or body.look == "Cab" or body.look == "Trailer" then
 			local skin = body.part:FindFirstChildOfClass("SurfaceAppearance")
 			if skin then
-				skin.Color = if body.look == "Body" then car.paint else car.box
+				skin.Color = if body.look == "Trailer" then car.box else car.paint
 			end
 		elseif body.look == "Paint" or body.look == "Box" then
 			body.part.Color = if body.look == "Paint" then car.paint else car.box

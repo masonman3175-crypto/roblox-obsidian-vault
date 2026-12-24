@@ -1,7 +1,7 @@
 """Makes the American 18-wheeler. The truck is "Semi Truck" by Burhan3D (0b777f18e4e64173a4a8b69b65023581), Sketchfab, CC Attribution
 (credit it in the game). The 53 foot trailer and its picture are our own, made here.
 Run: blender -b --factory-startup -P semi.py -- <folder with the .glb file> <output folder>
-Result: Semi.glb and Trailer.png. Front is -y, meters, wheels on z = 0. One mesh per look, named Semi_Look."""
+Result: Semi.glb, Trailer.png, Cab.png and Cab_rough.png. Front is -y, meters, wheels on z = 0. One mesh per look, named Semi_Look."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
 # shortcut: borrows the helpers from the top of cars.py, give them their own file if a third script needs them
@@ -85,6 +85,21 @@ def trailer_picture():
     return texture(np.clip(a, 0, 1), "Trailer")
 
 
+def cab_pictures():
+    """Paint with road dirt: thick low down and behind the front wheel, thin runs further up. The dirt is dull, the paint shines."""
+    n = 512
+    v, u = np.mgrid[0:n, 0:n] / n
+    runs, spots = noise(n, n, 4, 90), noise(n, n, 14, 14)
+    d = np.exp(-v * 7) * (.45 + .6 * spots) + np.exp(-((u - .36) / .1) ** 2 - (v / .28) ** 2) * .45 * (.5 + spots) + np.clip(runs - .62, 0, 1) * .5 * (1 - v)
+    d = np.clip(d, 0, .8)
+    a = np.ones((n, n, 4), np.float32)
+    a[..., :3] = .87 * (1 - d[..., None]) + np.array((.3, .27, .23)) * d[..., None]
+    r = np.repeat((.27 + .55 * d)[::2, ::2, None], 4, 2).astype(np.float32)
+    r[..., 3] = 1
+    texture(r, "Cab_rough")
+    return texture(a, "Cab")
+
+
 def mesh(name, faces, uvs=None):
     """faces: lists of corner points, counted so the outside faces you."""
     m = bpy.data.meshes.new(name)
@@ -114,9 +129,9 @@ def cell(name, u0=0, u1=1):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-groups = {k: [] for k in ("Paint", "Trailer", "Pale", "Dark", "Glass", "Rear", "Front")}
-LOOK = {"Middle": "Paint", "Back": "Paint", "Front": "Paint", "Boxes": "Pale", "Chassis": "Dark", "Connect": "Dark", "Exhaus": "Pale", "Filters": "Pale", "Front_Guard": "Pale",
-    "Guards": "Paint", "Ladders": "Pale", "Mirrors": "Dark", "Mud_Guards": "Dark", "Pipes": "Pale", "Tanks": "Pale", "Mini_Lights": None, "Back_Lights": None, "Stupids": None}
+groups = {k: [] for k in ("Cab", "Trailer", "Chrome", "Pale", "Dark", "Glass", "Rear", "Front")}
+LOOK = {"Back": "Cab", "Boxes": "Chrome", "Chassis": "Dark", "Connect": "Dark", "Exhaus": "Chrome", "Filters": "Chrome", "Front_Guard": "Chrome",
+    "Guards": "Cab", "Ladders": "Chrome", "Mirrors": "Dark", "Mud_Guards": "Dark", "Pipes": "Chrome", "Tanks": "Chrome", "Mini_Lights": None, "Back_Lights": None, "Stupids": None}
 wheel = None
 for o in load(os.path.join(SRC, "0b777f18e4e64173a4a8b69b65023581.glb")):
     part = o.name.split("_Mat_")[0]
@@ -127,7 +142,7 @@ for o in load(os.path.join(SRC, "0b777f18e4e64173a4a8b69b65023581.glb")):
     if part.startswith("Wheel"):
         c = (v.min(0) + v.max(0)) / 2
         r = (v[:, 2].max() - v[:, 2].min()) / 2
-        looks = ["Pale" if math.hypot(p.center.y - c[1], p.center.z - c[2]) < r * .63 else "Dark" for p in o.data.polygons]
+        looks = ["Chrome" if math.hypot(p.center.y - c[1], p.center.z - c[2]) < r * .63 else "Dark" for p in o.data.polygons]
         for look, piece in split(o, looks).items():
             shrink(piece, .4)
             groups[look].append(piece)
@@ -140,14 +155,14 @@ for o in load(os.path.join(SRC, "0b777f18e4e64173a4a8b69b65023581.glb")):
                     groups[look].append(copy)
     elif part == "Middle":
         glass = lambda p: p.area > .3 * SCALE ** 2 and p.center.z > 4.66 * SCALE and max(o.data.vertices[i].co.z for i in p.vertices) < 5.57 * SCALE and max(o.data.vertices[i].co.y for i in p.vertices) < -4.3 * SCALE and abs(p.normal.z) < .5
-        for look, piece in split(o, ["Glass" if glass(p) else "Paint" for p in o.data.polygons]).items():
+        for look, piece in split(o, ["Glass" if glass(p) else "Cab" for p in o.data.polygons]).items():
             groups[look].append(piece)
     elif part == "Front":
-        for look, piece in split(o, ["Dark" if p.normal.y < -.95 and p.area > .5 * SCALE ** 2 else "Paint" for p in o.data.polygons]).items():
+        for look, piece in split(o, ["Dark" if p.normal.y < -.95 and p.area > .5 * SCALE ** 2 else "Cab" for p in o.data.polygons]).items():
             groups[look].append(piece)
     elif part == "Front_Lights":
         front = lambda p: p.center.y < -10.2 * SCALE and p.normal.y < -.5
-        for look, piece in split(o, ["Front" if front(p) else "Pale" for p in o.data.polygons]).items():
+        for look, piece in split(o, ["Front" if front(p) else "Chrome" for p in o.data.polygons]).items():
             groups[look].append(piece)
             if look == "Front":
                 for s in (-1, 1):  # two square headlights and a turn signal on each side
@@ -167,7 +182,7 @@ for o in load(os.path.join(SRC, "0b777f18e4e64173a4a8b69b65023581.glb")):
 w = WIDE / 2
 # Grille: chrome slats and a surround.
 g = [f for i in range(17) for f in box((-.5 + i * .0615, -.484 + i * .0615), (-4.40, -4.36), (1.08, 1.655))]
-groups["Pale"].append(mesh("grille", g))
+groups["Chrome"].append(mesh("grille", g))
 # The big box. The sides are cut in four so each piece shows the whole picture once.
 faces, uvs = [], []
 for i in range(4):
@@ -222,11 +237,21 @@ for o in groups["Rear"] + groups["Front"]:
     o.data.materials.clear()
     o.data.materials.append(lamps)
 
+cab = textured("Cab", cab_pictures())
+for o in groups["Cab"]:  # the picture is laid on from the side: left to right is nose to back, bottom to top is .3 to 3.4 m
+    uv = o.data.uv_layers.active.data
+    for p in o.data.polygons:
+        for i in p.loop_indices:
+            c = o.data.vertices[o.data.loops[i].vertex_index].co
+            uv[i].uv = ((c.y + 4.5) / 5.2 if abs(p.normal.y) < .8 else .5 + c.x / 5.2, (c.z - .3) / 3.1)
+    o.data.materials.clear()
+    o.data.materials.append(cab)
+
 back = -(START + LONG + -4.41) / 2  # its middle goes to y = 0
 for pieces in groups.values():
     for o in pieces:
         o.data.transform(Matrix.Translation((0, back, 0)))
-save("Semi", groups, ("Trailer", "Rear", "Front"))
+save("Semi", groups, ("Cab", "Trailer", "Rear", "Front"))
 bpy.ops.object.select_all(action="DESELECT")
 for o in result:
     o.select_set(True)
@@ -239,10 +264,13 @@ for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
 bpy.data.images["Trailer"].alpha_mode = "CHANNEL_PACKED"
 s = bpy.context.scene
-for name, c in {"Glass": (.01, .012, .014), "Dark": (.015, .015, .016), "Pale": (.4, .4, .4), "Paint": (.6, .6, .6)}.items():
+for name, c in {"Glass": (.01, .012, .014), "Dark": (.015, .015, .016), "Pale": (.4, .4, .4), "Chrome": (.55, .56, .58)}.items():
     m = bpy.data.materials[name]
     m.use_nodes = True
-    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*c, 1)
+    shader = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    shader.inputs["Base Color"].default_value = (*c, 1)
+    if name == "Chrome":
+        shader.inputs["Metallic"].default_value, shader.inputs["Roughness"].default_value = 1, .15
 world = bpy.data.worlds.new("w")
 s.world, world.use_nodes = world, True
 next(n for n in world.node_tree.nodes if n.type == "BACKGROUND").inputs[0].default_value = (.75, .78, .8, 1)
