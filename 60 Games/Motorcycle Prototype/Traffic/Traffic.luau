@@ -12,16 +12,16 @@ local V = Vector3.new
 local rgb = Color3.fromRGB
 -- Driving is on the right, so the right lane is the slow one. mph = { slowest, fastest }
 local LANES = {
-	{ x = 5.6, way = 1, mph = { 52, 58 }, kinds = { "Truck", "Van", "Truck", "Compact" } },
+	{ x = 5.6, way = 1, mph = { 52, 58 }, kinds = { "Semi", "Truck", "Van", "Compact" } },
 	{ x = 1.9, way = 1, mph = { 64, 72 }, kinds = { "Van", "Hatchback", "Minivan", "Compact", "Wagon" } },
 	{ x = -1.75, way = 1, mph = { 74, 82 }, kinds = { "Sedan", "Wagon", "Suv", "Hatchback", "Minivan" } },
 	{ x = -5.2, way = 1, mph = { 86, 96 }, kinds = { "Sedan", "Wagon", "Suv", "Coupe" } },
-	{ x = -25.1, way = -1, mph = { 52, 58 }, kinds = { "Truck", "Van" } },
+	{ x = -25.1, way = -1, mph = { 52, 58 }, kinds = { "Semi", "Truck", "Van" } },
 	{ x = -21.4, way = -1, mph = { 64, 72 }, kinds = { "Van", "Hatchback", "Minivan" } },
 	{ x = -17.75, way = -1, mph = { 74, 82 }, kinds = { "Sedan", "Wagon", "Suv" } },
 	{ x = -14.25, way = -1, mph = { 86, 96 }, kinds = { "Sedan", "Coupe" } },
 }
-local LONG = { Sedan = 4.4, Wagon = 4.4, Hatchback = 4, Compact = 3.3, Coupe = 4.2, Minivan = 4.6, Suv = 4.6, Van = 6, Truck = 14.2 } -- m
+local LONG = { Sedan = 4.4, Wagon = 4.4, Hatchback = 4, Compact = 3.3, Coupe = 4.2, Minivan = 4.6, Suv = 4.6, Van = 6, Truck = 14.2, Semi = 21.8 } -- m
 local LOOK = Config.TrafficLook
 local BOXES = { rgb(178, 180, 180), rgb(150, 153, 155), rgb(74, 88, 104), rgb(108, 60, 52) }
 local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, the Body's gets tinted
@@ -29,6 +29,7 @@ local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, 
 	Wheels = { material = Enum.Material.SmoothPlastic, shine = 0 },
 	Paint = { material = Enum.Material.SmoothPlastic, shine = 0.12 },
 	Box = { material = Enum.Material.SmoothPlastic, shine = 0.02 },
+	Trailer = { material = Enum.Material.SmoothPlastic, shine = 0.02 },
 	Glass = { material = Enum.Material.SmoothPlastic, shine = 0.22, color = rgb(16, 18, 21) },
 	Dark = { material = Enum.Material.SmoothPlastic, shine = 0, color = rgb(22, 22, 23) },
 	Pale = { material = Enum.Material.SmoothPlastic, shine = 0.1, color = rgb(132, 134, 136) },
@@ -41,10 +42,10 @@ local NEAR = 45 -- m. Only cars closer than this streak.
 
 local function paint(list, car)
 	for _, body in list do
-		if body.look == "Body" then
+		if body.look == "Body" or body.look == "Trailer" then
 			local skin = body.part:FindFirstChildOfClass("SurfaceAppearance")
 			if skin then
-				skin.Color = car.paint
+				skin.Color = if body.look == "Body" then car.paint else car.box
 			end
 		elseif body.look == "Paint" or body.look == "Box" then
 			body.part.Color = if body.look == "Paint" then car.paint else car.box
@@ -119,6 +120,7 @@ function Traffic.new(loop)
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "Traffic"
 	local count = { [1] = c.Cars, [-1] = c.Oncoming }
+	local first = self.random:NextInteger(0, 99)
 	for _, way in { 1, -1 } do
 		local lanes = {}
 		for _, lane in LANES do
@@ -128,7 +130,7 @@ function Traffic.new(loop)
 		end
 		for i = 1, count[way] do
 			local lane = lanes[(i - 1) % #lanes + 1]
-			local kind = lane.kinds[self.random:NextInteger(1, #lane.kinds)]
+			local kind = lane.kinds[((i - 1) // #lanes + first) % #lane.kinds + 1] -- takes turns, so there is always an 18-wheeler somewhere
 			local list = bodies(kind, self.folder, 0)
 			table.insert(list, shade(kind, self.folder))
 			local car = { kind = kind, lane = lane, long = LONG[kind], list = list, first = #self.parts, z = 0, speed = 0, want = 0 }
@@ -172,7 +174,7 @@ function Traffic:drop(car, s, from, to)
 			car.z, car.placed = z, true
 			car.want = self.random:NextNumber(mph[1], mph[2]) * 0.44704
 			car.speed = car.want
-			car.x = car.lane.x + self.random:NextNumber(-0.25, 0.25) * (if car.kind == "Truck" then 0.4 else 1)
+			car.x = car.lane.x + self.random:NextNumber(-0.25, 0.25) * (if car.long > 10 then 0.4 else 1)
 			car.turn = if way == 1 then CFrame.identity else CFrame.Angles(0, math.pi, 0)
 			car.paint, car.box = pickPaint(self.random), BOXES[self.random:NextInteger(1, #BOXES)]
 			paint(car.list, car)

@@ -143,12 +143,17 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### American 18-wheeler (newest, built, NOT in the game yet)
-Preview: `Traffic/18-wheeler preview.png`. Made by `Traffic/semi.py`, files: `Traffic/exports/Semi.glb` and `Trailer.png`.
-- Long nose truck with a sleeper cab and a 53 foot trailer, 21.8 m long, 18 wheels, 16,818 triangles.
-- The truck is ["Semi Truck" by Burhan3D](https://sketchfab.com/3d-models/0b777f18e4e64173a4a8b69b65023581), **CC Attribution, must be credited in the game.** The trailer and its picture are our own.
-- **Needs Cade's OK to upload:** 1 model and 1 picture. After that: add the kind `Semi` to `Traffic.luau` (slow lane, both directions, look `Trailer` tinted with the box color, length 21.8).
-- **Bug found in the car pictures that are in the game:** they were saved without the "do not tint" layer, so grilles, chrome and window frames came out plain black. Fixed in `cars.py`, new pictures in `Traffic/exports/fixed/`. Also needs Cade's OK to upload (7 pictures).
+### American 18-wheeler (newest, waiting for Cade's ride)
+Place version 76. Photos: `Photos/18-wheeler/`. Made by `Traffic/semi.py`, files: `Traffic/exports/Semi.glb` and `Trailer.png`.
+- Long nose truck with a sleeper cab and a 53 foot trailer, 21.8 m long, 18 wheels, 16,818 triangles. Kind `Semi` in `Traffic.luau`.
+- **Where:** slow lane, your side and the oncoming side. Cars now take turns by kind instead of random, so there is always at least one per side. Five went by in a 25 s ride near 300 mph, both sides together. For more or fewer: the `kinds` lists at the top of `Traffic.luau`.
+- The trailer comes in the same 4 colors as the box truck (`BOXES`). The old box truck is still there.
+- **Fixed too:** the 7 car pictures had lost their "do not tint" layer, so grilles, chrome and trim were plain black. Now they show. Files: `Traffic/exports/fixed/`.
+- **Speed:** 25 s ride: average 22.9 ms, median 20.2, worst 1% 59. No errors. (Not the same traffic as the earlier 300 mph test, so don't compare exactly.)
+- To undo: roll the place back to version 75.
+
+Uploaded: truck model 81421171473267 (no scripts), trailer picture 135936211314252. **The truck must be credited in the game:** ["Semi Truck" by Burhan3D](https://sketchfab.com/3d-models/0b777f18e4e64173a4a8b69b65023581), CC Attribution. The trailer is our own.
+Car paint in use now: Compact 87310061579127, Coupe 127910176741843, Hatchback 138916754323604, Minivan 80443729791936, Sedan 115161844447363, Suv 113282129413040, Wagon 128151536044382.
 
 ### Car paint and lamps, first pass (waiting for Cade's feedback)
 Place version 75. Astra's "first traffic realism pass". Before and after photos (before is left): `Photos/Paint and Lamps/`. Full answer: `Astra Traffic/Astra Answer.md`.
@@ -164,7 +169,7 @@ Place version 75. Astra's "first traffic realism pass". Before and after photos 
 
 Uploaded: lamps model 116923979006829, lamp picture 81041375272252, lamp glow 109395123885454. Same authors and credits as the traffic pack.
 
-| Car | Paint (used) | Darker paint (v74) | Shine |
+| Car | Paint (v75) | Darker paint (v74) | Shine |
 |---|---|---|---|
 | Compact | 122269907818691 | 103464389336531 | 117756191841279 |
 | Coupe | 111857272815237 | 123937163076919 | 140074622670611 |
