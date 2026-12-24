@@ -1,6 +1,13 @@
 # Lighting and contact shadow (2026-12-23)
 
-## Now: drifting mist, open land, puddles (place version 50)
+## Latest: no water, no map edge (place version 52)
+
+![[6 No more map edge.jpg]]
+
+- Cade didn't like the puddles. Water is gone, the dark damp spots stay (`WET` in `HighwayTest`). `PuddleShine` and `Moto.Puddles` are deleted.
+- The land was a strip that stopped in midair. Now flat ground runs to the horizon (`plain` in `HighwayTest`), the hills sink into it (`Land.Plain`), and a second forest line stands about 300 m out.
+
+## Drifting mist, open land, puddles (place version 50)
 
 ![[5 Mist, land and puddles.jpg]]
 

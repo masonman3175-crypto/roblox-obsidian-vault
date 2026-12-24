@@ -229,3 +229,7 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - From his feedback: sky visible again, uneven drifting mist, wider and slightly higher camera, clearer windshield, land that rises and drops, real puddles, ragged road edge. Place version 50.
 - New modules `Mist`, `Land` and folder `Moto.Puddles`. Numbers and undo: [[60 Games/Motorcycle Prototype/Lighting/README|Lighting]].
 - Known: more small frame hitches than before. Next: check speed with Valorant closed, then signs and a bridge from the Blender highway (needs an upload OK).
+
+### No water, no map edge (2026-12-23, waiting for Cade's ride)
+- Puddle water removed, dark spots kept. Ground and forest now run to the horizon, so you can't see where the map stops. Place version 52. Details: [[60 Games/Motorcycle Prototype/Lighting/README|Lighting]].
+- Next: the hitches at high speed.

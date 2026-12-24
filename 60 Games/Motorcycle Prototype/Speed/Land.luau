@@ -4,6 +4,8 @@ local Config = require(script.Parent.BikeConfig)
 
 local Land = {}
 
+Land.Plain = -0.55 -- m. Height of the flat ground past the hills, see HighwayTest
+
 local S = Config.StudsPerMeter
 local CELL = 4 -- studs, fixed by Roblox
 local LOW, HIGH = -9, 24 -- cells, lowest and highest the land can go
@@ -35,11 +37,13 @@ function Land.height(x, z, loop)
 		wide = 15 + 6 * sin(3 * turn + 2)
 	end
 	local side = if right then 0 else 40
-	return -0.3
+	local height = -0.3
 		+ level * ease(away / wide)
 		+ 1.8 * ease(away / 45) * hills(x, turn, 48, loop, side + 3.3)
 		+ 0.3 * ease(away / 6) * hills(x, turn, 9, loop, side + 7.7)
 		+ 9 * ease((away - 50) / 110) * (0.45 + 0.6 * hills(x, turn, 130, loop, side + 11.1))
+	-- The last stretch sinks just under the plain, so the land never ends in a cliff.
+	return height + (Land.Plain - 0.3 - height) * ease((math.abs(x) - 165) / 36)
 end
 
 -- Farm fields further out, so it isn't one color everywhere.
@@ -82,7 +86,9 @@ function Land.build(loop, reach)
 				end
 				for k = 1, LONG do
 					local z = (z0 + k - 0.5) * CELL / S
-					local top = Land.height(x, z, loop) * S / CELL - low -- cells above the lowest
+					local height = Land.height(x, z, loop)
+					height += (Land.Plain - 0.3 - height) * ease((math.abs(z) - reach + 90) / 80)
+					local top = height * S / CELL - low -- cells above the lowest
 					local kind = cover(x, z, loop)
 					for j = math.max(math.ceil(top) - 3, 1), math.min(math.ceil(top), high - low) do
 						m[j][k], a[j][k] = kind, math.min(top - j + 1, 1)

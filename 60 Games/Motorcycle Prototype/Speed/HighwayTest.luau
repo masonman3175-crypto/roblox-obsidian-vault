@@ -41,7 +41,7 @@ local PLANTS = { -- how many per LOOP, where (x), size, how far a group spreads 
 	{ kind = "shrub", count = 26, from = -37, to = -60, size = { 0.6, 1.4 }, spread = 9 },
 }
 
--- Where water collects: { x, how far it strays, longest, widest, how many per LOOP }
+-- Where the road stays damp: { x, how far it strays, longest, widest, how many per LOOP }
 local WET = {
 	{ 9.1, 0.4, 13, 1.7, 16 }, -- the shoulder
 	{ 1.0, 0.25, 9, 1.1, 10 }, { 2.6, 0.25, 9, 1.1, 10 }, -- the two wheel tracks of each lane
@@ -143,8 +143,9 @@ function HighwayTest.build()
 	end
 
 	-- Tree lines far away. The ones across the road ride along, like the sky.
-	local function far(x, y, z, turn)
-		local p = add(V(90, 22.5, 0.05), CFrame.new(x, y + 11, z) * CFrame.Angles(0, turn, 0), GRASS, Enum.Material.SmoothPlastic)
+	local function far(x, y, z, turn, size)
+		size = size or 1
+		local p = add(V(90, 22.5, 0.05 / size) * size, CFrame.new(x, y + 11 * size, z) * CFrame.Angles(0, turn, 0), GRASS, Enum.Material.SmoothPlastic)
 		p.Transparency = 1
 		local d = Instance.new("Decal")
 		d.Texture = "rbxassetid://133816885765340"
@@ -158,9 +159,31 @@ function HighwayTest.build()
 		far(right, Land.height(right, z, LOOP) - 1.5, z, math.pi / 2 + 0.12 * math.cos(wave))
 		far(left, Land.height(left, z, LOOP) - 1.5, z, -math.pi / 2 + 0.12 * math.sin(2 * wave))
 	end
-	for x = -405, 405, 90 do
+	-- Flat ground from the end of the hills to the horizon, with a forest on it. Without it the
+	-- land just stops and the far trees hang in the air.
+	local function plain(x0, x1, z0, z1)
+		local p = add(V(x1 - x0, 1, z1 - z0), CFrame.new((x0 + x1) / 2, Land.Plain - 0.5, (z0 + z1) / 2), GRASS, Enum.Material.Ground)
+		p.MaterialVariant = "MotoGrass2"
+	end
+	local BIG, LAND = 570, LOOP * 1.3 -- m. A Part can't be longer than 573
+	for i = -3, 2 do
+		for j = 0, 1 do
+			plain(198 + j * BIG, 198 + (j + 1) * BIG, i * BIG, (i + 1) * BIG)
+			plain(-198 - (j + 1) * BIG, -198 - j * BIG, i * BIG, (i + 1) * BIG)
+		end
+	end
+	for _, z in { LAND - 12, LAND - 12 + BIG, -LAND + 12 - BIG, -LAND + 12 - BIG * 2 } do
+		plain(14, 198, z, z + BIG)
+		plain(-198, -34, z, z + BIG)
+	end
+	for z = -LOOP * 2.5 + 30, LOOP * 2.5, 60 do
+		local wave = 2 * math.pi * z / LOOP
+		far(300 + 45 * math.sin(wave + 1) + 20 * math.sin(3 * wave), Land.Plain - 1.5, z, math.pi / 2 + 0.15 * math.cos(2 * wave), 1.2 + 0.2 * math.sin(2 * wave))
+		far(-310 + 45 * math.sin(wave + 2) + 20 * math.sin(2 * wave), Land.Plain - 1.5, z, -math.pi / 2 + 0.15 * math.sin(2 * wave), 1.2 + 0.2 * math.cos(3 * wave))
+	end
+	for x = -720, 720, 72 do
 		for _, side in { -1, 1 } do
-			local p = far(x, 0, side * 900, if side < 0 then math.pi else 0)
+			local p = far(x, Land.Plain - 1.5, side * 900, if side < 0 then math.pi else 0)
 			table.insert(stage.ends, { part = p, z = side * 900 })
 		end
 	end
@@ -189,18 +212,9 @@ function HighwayTest.build()
 		end
 	end
 
-	-- Puddles: one of the five shapes in Moto.Puddles, stretched and turned around, shiny enough to
-	-- show the sky, on a dark damp patch.
-	local shapes = script.Parent.Puddles:GetChildren()
-	local function puddle(x, z, long, wide)
-		local shape = shapes[random:NextInteger(1, #shapes)]
-		local turn = random:NextNumber(-0.04, 0.04) + (if random:NextNumber() < 0.5 then math.pi else 0)
+	-- Dark damp spots, no water: Cade didn't like the puddles.
+	local function spot(x, z, long, wide)
 		for i = -1, 1 do
-			local p = shape:Clone()
-			p.Size = V(0.02, wide, long) * S -- the shapes lie on their side, x is up
-			p.CFrame = CFrame.new(V(x, 0, z + i * LOOP) * S) * CFrame.Angles(0, turn, math.pi / 2)
-			p.Reflectance = Config.World.PuddleShine
-			p.Parent = folder
 			local damp, a, b = Instance.new("Beam"), Instance.new("Attachment"), Instance.new("Attachment")
 			local flat = CFrame.fromMatrix(Vector3.zero, Vector3.zAxis, Vector3.xAxis)
 			a.CFrame = flat + V(x, 0.005, z + i * LOOP - long * 0.85) * S
@@ -219,11 +233,11 @@ function HighwayTest.build()
 	for _, spec in WET do
 		for _ = 1, spec[5] do
 			local size = random:NextNumber(0.25, 1)
-			puddle(spec[1] + random:NextNumber(-1, 1) * spec[2], random:NextNumber(-LOOP / 2, LOOP / 2), spec[3] * size, spec[4] * random:NextNumber(0.5, 1))
+			spot(spec[1] + random:NextNumber(-1, 1) * spec[2], random:NextNumber(-LOOP / 2, LOOP / 2), spec[3] * size, spec[4] * random:NextNumber(0.5, 1))
 		end
 	end
 	-- Not longer: Roblox simplifies terrain about 1 km away, and then it closes over the road.
-	task.spawn(Land.build, LOOP, LOOP * 1.6)
+	task.spawn(Land.build, LOOP, LAND)
 	stage.loop = LOOP
 	return folder, stage
 end

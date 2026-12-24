@@ -75,6 +75,15 @@ Later the same day everything was drawn out to about 900 m (trees used to start 
 | Everything, 6 runs | 16.6 to 17.6 | 23 to 56 | 28 to 75 |
 | Same without land | 16.4 to 16.6 | 22 to 34 | 23 to 81 |
 
+Version 52, terrain shortened from 864 to 702 m each way, no puddles, new ground and forest (Valorant open):
+
+| Speed | Median | Worst 1% | Worst |
+| --- | --- | --- | --- |
+| Slow, 5 runs with and without the new edges | 16.5 | 22 to 26 | 25 to 29 |
+| 278 to 300 mph, 4 runs | 16.9 to 17.6 | 33 to 41 | 47 to 76 |
+
+So the new edges cost almost nothing at low speed. The hitches come with speed. Not found yet, not fixed.
+
 Still 60 fps most of the time, but with more small hitches. The land seems to be the biggest part. The runs vary a lot, so measure again with Valorant closed.
 
 ## Bike and hand blur, second version (2026-12-23)
