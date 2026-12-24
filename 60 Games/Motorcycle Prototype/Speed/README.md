@@ -29,7 +29,7 @@ Roblox has no motion blur, no custom shaders and no way to read the screen each 
 | Sky, far trees | Never touched | |
 
 - `build_maps.py` makes every smeared picture and `Barrier.glb` from our own maps. `Smear levels.png` shows them.
-- `MotionBlur.luau` and `HighwayTest.luau` are copies of the modules in `ReplicatedStorage.Moto`.
+- `MotionBlur.luau`, `HighwayTest.luau` and `Land.luau` are copies of the modules in `ReplicatedStorage.Moto`.
 - Screen speed uses the old and new camera, so turning, leaning and head movement count, at any frame rate.
 - The stretch repeats every 540 m (18 m dashes and 20 m rails fit evenly). The jump back is not counted as motion.
 
@@ -62,6 +62,20 @@ Later the same day everything was drawn out to about 900 m (trees used to start 
 - Not checked: other PCs, phones, 30 or 120 fps, low graphics levels, flicker in motion by eye.
 - The left rail's posts are not smeared, they are 32 m away behind the wall.
 - Traffic: cars need the same treatment, see Astra's section on future lights.
+
+## Ragged edge and land (2026-12-23, place version 50)
+- Ragged road edge: flat pictures from `build_maps.py`, uploaded with Cade's OK. Sharp to most smeared: 125335729432545, 132795992724737, 122490481085129, 77111088799690. Place and width: `EDGE_ROWS` in `MotionBlur`.
+- `Land.luau` builds the land from terrain on the player's computer in a few seconds, nothing is stored in the place. It repeats every 540 m. Keep it under about 1 km long: further than that Roblox simplifies terrain and it closed over the road as a hill.
+- Terrain can't swap to smeared grass while riding, it flashes white. So it always uses the slightly smeared `MotoGrass2`.
+- Every blur picture is kept loaded on tiny hidden blocks and Beams, so the wall and plants don't show blank the first time.
+
+| Frame time, ms (Valorant open too) | Median | Worst 1% | Worst |
+| --- | --- | --- | --- |
+| Edge only, before the land | 16.6 | 21 to 25 | 23 to 55 |
+| Everything, 6 runs | 16.6 to 17.6 | 23 to 56 | 28 to 75 |
+| Same without land | 16.4 to 16.6 | 22 to 34 | 23 to 81 |
+
+Still 60 fps most of the time, but with more small hitches. The land seems to be the biggest part. The runs vary a lot, so measure again with Valorant closed.
 
 ## Bike and hand blur, second version (2026-12-23)
 - `Moto.BikeSmear` replaces the old soft focus blur. Length: `Config.MotionBlur.Bike` (4 = four times a real camera), longest streak `BikeMost` (m). Key 5 turns it off.

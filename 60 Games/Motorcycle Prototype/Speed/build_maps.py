@@ -106,6 +106,95 @@ far = load("Highway", "maps", "wood_far.png")[256:512]
 far[..., :3] = linear(far[..., :3]) * woods.BRIGHT["far"]
 cutout("far", far, 96, 0)
 
+# ---- ragged edge of the asphalt, 10 m long, 2 m wide, seen from above. Bottom = grass, top = road.
+# The asphalt ends EDGE meters up. Drawn at double size, then halved. ----
+LONG, WIDE, EDGE = 10, 2, 1.0
+W, H = 2048, 512
+rng = np.random.default_rng(7)
+px = W / LONG
+
+
+def wavy(waves, tilt, w=W, h=None):  # smooth noise that wraps around, about -1 to 1. waves = bumps along the picture
+    if h is None:
+        f = np.fft.rfftfreq(w, 1 / w)
+        a = np.fft.irfft(np.fft.rfft(rng.standard_normal(w)) * np.where(f > 0, 1 / (1 + (f / waves) ** tilt), 0), w)
+    else:
+        fy, fx = np.fft.fftfreq(h, 1 / h)[:, None] * W / H, np.fft.rfftfreq(w, 1 / w)[None]
+        a = np.fft.irfft2(np.fft.rfft2(rng.standard_normal((h, w))) / (1 + (np.hypot(fx, fy) / waves) ** tilt), (h, w))
+    return (a - a.mean()) / a.std() / 2
+
+
+def step(a, lo, hi):
+    t = np.clip((a - lo) / (hi - lo), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+up = np.arange(H)[:, None] / px  # m from the grass side
+line = EDGE + 0.16 * wavy(5, 2)[None] + 0.07 * wavy(30, 2)[None]  # where the dirt stops
+inside = line - up + 0.09 * wavy(60, 2, h=H)
+photo = linear(load("Roadside", "maps", "grass_color.png")[..., :3])
+k = photo.shape[0]
+yy, xx = np.meshgrid(np.arange(H) / px / 2 * k, np.arange(W) / px / 2 * k, indexing="ij")
+turf = photo[yy.astype(int) % k, xx.astype(int) % k]
+soil = np.array([0.075, 0.058, 0.042]) * (1 + 0.45 * wavy(90, 1.5, h=H) + 0.2 * wavy(400, 1.5, h=H))[..., None]
+bare = step(inside + 0.12 * wavy(25, 2, h=H), 0.42, 0.12)[..., None]  # near the road the grass gives way to soil
+pic = np.dstack([turf * (1 - bare) + soil * bare, step(inside, 0, 0.05)])
+wash = 0.55 * step(inside + 0.1 * wavy(20, 2, h=H), -0.45, 0.02)  # thin dirt further out
+al = np.maximum(pic[..., 3], wash)
+pic[..., :3] = np.where((pic[..., 3] < 0.5)[..., None], soil, pic[..., :3])
+pic[..., 3] = al
+
+
+def over(y, x, color, a):  # paint on top, wrapping around lengthwise
+    x = x % W
+    ok = (y >= 0) & (y < H)
+    y, x, a = y[ok], x[ok], a[ok][:, None]
+    color = np.broadcast_to(color, (len(ok), 3))[ok]
+    old = pic[y, x]
+    new = a + old[:, 3:] * (1 - a)
+    pic[y, x, :3] = (color * a + old[:, :3] * old[:, 3:] * (1 - a)) / np.maximum(new, 1e-6)
+    pic[y, x, 3:] = new
+
+
+for _ in range(5200):  # loose gravel, thinning out toward the road
+    x = rng.uniform(0, W)
+    y = (line[0, int(x)] + rng.exponential(0.16) - 0.14) * px
+    r = min(0.9 + rng.exponential(0.9), 6)
+    n = int(r) + 3
+    gy, gx = np.mgrid[-n:n + 1, -n:n + 1]
+    t, flat = rng.uniform(0, math.pi), rng.uniform(0.6, 1)
+    u, v = gx * math.cos(t) + gy * math.sin(t), (gy * math.cos(t) - gx * math.sin(t)) / flat
+    d = np.hypot(u, v) / r
+    shade = rng.uniform(0.07, 0.26) * np.array([1, rng.uniform(0.9, 1), rng.uniform(0.78, 0.95)])
+    light = np.clip(1 + 0.35 * v / r, 0.5, 1.4)
+    yy, xx = (gy + int(y)).ravel(), (gx + int(x)).ravel()
+    over(yy - 1, xx + 1, np.array([0.02, 0.018, 0.016]), 0.45 * step(d, 1.35, 0.7).ravel())  # its shadow
+    over(yy, xx, shade * light.ravel()[:, None], step(d, 1.1, 0.8).ravel())
+
+straw = np.array([[0.30, 0.22, 0.11], [0.22, 0.17, 0.08], [0.14, 0.13, 0.05], [0.36, 0.28, 0.15]])
+thick = np.clip(wavy(9, 2) + 0.35, 0, 1.2)  # grass grows in tufts
+for _ in range(9000):
+    x = rng.uniform(0, W)
+    if rng.random() > thick[int(x)]:
+        continue
+    y = (line[0, int(x)] - rng.uniform(0.02, 0.45)) * px
+    long, way, bend = rng.uniform(0.08, 0.34) * px, rng.normal(math.pi / 2, 0.6), rng.normal(0, 0.9)
+    t = np.linspace(0, 1, int(long) + 2)
+    a = way + bend * t
+    bx, by = x + np.cumsum(np.cos(a)) * long / len(t), y + np.cumsum(np.sin(a)) * long / len(t)
+    color = straw[rng.integers(4)] * rng.uniform(0.5, 1.05) * (0.55 + 0.45 * t[:, None])
+    for side in (0, 1):
+        strength = (0.9 if side == 0 else 0.5) * step(1 - t, 0, 0.25)
+        over(by.astype(int), bx.astype(int) + side, color, strength)
+
+pic[..., 3:] *= step(up + 0.12 * wavy(20, 2, h=H), 0.1, 0.5)[..., None]  # melts into the grass
+pic[-6:, :, 3] = 0
+pre = np.dstack([pic[..., :3] * pic[..., 3:], pic[..., 3:]])
+pre = pre.reshape(H // 2, 2, W // 2, 2, 4).mean((1, 3))
+edge = np.dstack([pre[..., :3] / np.maximum(pre[..., 3:], 1e-4), pre[..., 3:]])
+for i, d in enumerate((0,) + LEVELS):
+    cutout(f"edge{i}", edge, LONG, d)
+
 # ---- the concrete barrier as a mesh, one 20 m piece ----
 import kit, structures
 bpy.ops.wm.read_factory_settings(use_empty=True)

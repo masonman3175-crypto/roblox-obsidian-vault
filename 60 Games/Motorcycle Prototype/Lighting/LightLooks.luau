@@ -68,13 +68,14 @@ LightLooks.List = {
 	},
 	{ -- "after rain" with fog. Fog hides the sun, so the sun is weaker too.
 		name = "after rain, foggy",
+		mist = 0.85, -- drifting banks of mist, see Mist. 0.4 = faint, 1.2 = heavy
 		light = {
 			Brightness = 0.8, ClockTime = 15.5, ExposureCompensation = 0.1,
 			Ambient = rgb(46, 47, 50), OutdoorAmbient = rgb(88, 89, 92),
 			EnvironmentDiffuseScale = 0.9, EnvironmentSpecularScale = 1, ShadowSoftness = 1,
 		},
 		air = {
-			Density = 0.36, Offset = 0, Haze = 2.2, Glare = 0, -- Density = how thick the fog is
+			Density = 0.27, Offset = 0, Haze = 1.1, Glare = 0, -- Density = how thick the fog is, Haze = how much it covers the sky
 			Color = rgb(246, 243, 236), Decay = rgb(214, 213, 210),
 		},
 		grade = { Brightness = 0, Contrast = 0.07, Saturation = -0.12, TintColor = rgb(252, 252, 255) },

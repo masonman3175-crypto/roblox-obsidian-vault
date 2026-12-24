@@ -2,6 +2,7 @@
 -- it repeats every LOOP meters and the bike is quietly moved back by one repeat.
 -- MotionBlur draws the lane dashes, posts, plants and standing grass, so they can smear.
 local Config = require(script.Parent.BikeConfig)
+local Land = require(script.Parent.Land)
 local Meshes = script.Parent.HighwayMeshes
 
 local HighwayTest = {}
@@ -25,30 +26,30 @@ function HighwayTest.height()
 	return 0
 end
 
--- Grass height beside the road: { x, y } corners from the asphalt outward.
-local RIGHT = { { 10.5, 0 }, { 14, -0.25 }, { 23, 2.4 }, { 270, 2.4 } }
-local LEFT = { { -30, 0 }, { -34, -0.3 }, { -47, 4.8 }, { -270, 4.8 } }
+-- The strip of grass right beside the asphalt, from corner to corner { x, y }. Its far end dives
+-- under the terrain that Land makes.
+local RIGHT = { { 10.5, 0 }, { 15, -0.45 } }
+local LEFT = { { -30, 0 }, { -35, -0.5 } }
 
-local function bank(x)
-	local line = if x > 0 then RIGHT else LEFT
-	for i = 2, #line do
-		local a, b = line[i - 1], line[i]
-		if math.abs(x) <= math.abs(b[1]) then
-			return math.map(x, a[1], b[1], a[2], b[2])
-		end
-	end
-	return line[#line][2]
-end
-
-local PLANTS = { -- how many per LOOP, where (x), size
-	{ kind = "fir", count = 26, from = 25, to = 62, size = { 0.75, 1.1 } },
-	{ kind = "bare", count = 24, from = 22, to = 48, size = { 0.5, 0.95 } },
-	{ kind = "shrub", count = 34, from = 16, to = 27, size = { 0.6, 1.25 } },
-	{ kind = "bramble", count = 34, from = 14.5, to = 24, size = { 0.6, 1.1 } },
-	{ kind = "fir", count = 60, from = -48, to = -85, size = { 0.8, 1.15 } },
-	{ kind = "bare", count = 34, from = -44, to = -70, size = { 0.6, 1 } },
-	{ kind = "shrub", count = 22, from = -38, to = -50, size = { 0.8, 1.3 } },
+local PLANTS = { -- how many per LOOP, where (x), size, how far a group spreads (m)
+	{ kind = "fir", count = 44, from = 28, to = 95, size = { 0.45, 1.25 }, spread = 13 },
+	{ kind = "bare", count = 30, from = 20, to = 70, size = { 0.35, 1.05 }, spread = 11 },
+	{ kind = "shrub", count = 36, from = 15.5, to = 40, size = { 0.4, 1.3 }, spread = 8 },
+	{ kind = "bramble", count = 34, from = 14.5, to = 28, size = { 0.5, 1.2 }, spread = 7 },
+	{ kind = "fir", count = 64, from = -45, to = -115, size = { 0.45, 1.3 }, spread = 16 },
+	{ kind = "bare", count = 34, from = -40, to = -85, size = { 0.4, 1.1 }, spread = 13 },
+	{ kind = "shrub", count = 26, from = -37, to = -60, size = { 0.6, 1.4 }, spread = 9 },
 }
+
+-- Where water collects: { x, how far it strays, longest, widest, how many per LOOP }
+local WET = {
+	{ 9.1, 0.4, 13, 1.7, 16 }, -- the shoulder
+	{ 1.0, 0.25, 9, 1.1, 10 }, { 2.6, 0.25, 9, 1.1, 10 }, -- the two wheel tracks of each lane
+	{ 4.8, 0.25, 9, 1, 8 }, { 6.3, 0.2, 9, 1, 8 },
+	{ -2.5, 0.25, 9, 1.1, 8 }, { -1.0, 0.25, 9, 1.1, 8 },
+	{ -5.9, 0.25, 9, 1, 8 }, { -4.4, 0.25, 9, 1, 8 },
+}
+local SOFT = "rbxasset://textures/particles/smoke_main.dds" -- comes with Roblox
 
 function HighwayTest.build()
 	local folder = Instance.new("Folder")
@@ -85,7 +86,7 @@ function HighwayTest.build()
 		p.MaterialVariant = "MotoGrass"
 		table.insert(stage.grass, p)
 	end
-	-- Dirt washed onto the asphalt: solid at the edge, gone a little way in. One wide Beam per side.
+	-- Thin dirt washed onto the asphalt, gone a little way in. The ragged edge itself is in MotionBlur. One wide Beam per side.
 	local dirt = add(V(0.1, 0.1, 0.1), CFrame.identity, GRASS, Enum.Material.SmoothPlastic)
 	dirt.Transparency = 1
 	local function wash(from, to, z)
@@ -100,8 +101,8 @@ function HighwayTest.build()
 		beam.CurveSize0, beam.CurveSize1 = 0, 0
 		beam.Color = ColorSequence.new(DIRT)
 		beam.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.1),
-			NumberSequenceKeypoint.new(0.3, 0.55),
+			NumberSequenceKeypoint.new(0, 0.5),
+			NumberSequenceKeypoint.new(0.4, 0.8),
 			NumberSequenceKeypoint.new(1, 1),
 		})
 		beam.Parent = dirt
@@ -123,10 +124,8 @@ function HighwayTest.build()
 		slope({ -11.75, -0.02 }, { -7.75, -0.02 }, z)
 		wash(10.5, 9.1, z)
 		wash(-7.75, -7.2, z)
-		for k = 2, 4 do
-			slope(RIGHT[k - 1], RIGHT[k], z)
-			slope(LEFT[k - 1], LEFT[k], z)
-		end
+		slope(RIGHT[1], RIGHT[2], z)
+		slope(LEFT[1], LEFT[2], z)
 		for _, x in { -27, -12.5, -7, 7.5 } do
 			add(V(0.3, 0.01, LOOP), CFrame.new(x, 0.003, z), PAINT, Enum.Material.SmoothPlastic)
 		end
@@ -155,8 +154,9 @@ function HighwayTest.build()
 	end
 	for z = -LOOP * 2.5 + 45, LOOP * 2.5, 90 do
 		local wave = 2 * math.pi * z / LOOP -- repeats with the loop
-		far(150 + 20 * math.sin(wave), 2, z, math.pi / 2)
-		far(-150 + 20 * math.cos(wave), 4, z, -math.pi / 2)
+		local right, left = 150 + 25 * math.sin(wave), -150 + 25 * math.cos(2 * wave)
+		far(right, Land.height(right, z, LOOP) - 1.5, z, math.pi / 2 + 0.12 * math.cos(wave))
+		far(left, Land.height(left, z, LOOP) - 1.5, z, -math.pi / 2 + 0.12 * math.sin(2 * wave))
 	end
 	for x = -405, 405, 90 do
 		for _, side in { -1, 1 } do
@@ -165,39 +165,65 @@ function HighwayTest.build()
 		end
 	end
 
-	-- Same plants every time. Groups, not an even spread.
+	-- Same plants every time. Groups of 1 to 12, not an even spread.
 	local random = Random.new(11)
+	local function around(spread) -- mostly near the middle
+		return (random:NextNumber() + random:NextNumber() - 1) * spread * 1.5
+	end
 	for _, spec in PLANTS do
-		local middle = 0
+		local low, high = math.min(spec.from, spec.to), math.max(spec.from, spec.to)
+		local middle, side, left = 0, 0, 0
 		for i = 1, spec.count do
-			if i % 5 == 1 then
-				middle = random:NextNumber(-LOOP / 2, LOOP / 2)
+			if left == 0 then
+				left = math.ceil(12 * random:NextNumber() ^ 1.6)
+				middle, side = random:NextNumber(-LOOP / 2, LOOP / 2), random:NextNumber(low, high)
 			end
-			local t = random:NextNumber()
-			local x = spec.from + (spec.to - spec.from) * t
+			left -= 1
+			local x = math.clamp(side + around(spec.spread), low, high)
+			local z = (middle + around(spec.spread) + LOOP / 2) % LOOP - LOOP / 2
 			table.insert(stage.plants, {
 				kind = spec.kind,
 				size = random:NextNumber(spec.size[1], spec.size[2]),
-				at = V(x, bank(x) - 0.1, (middle + random:NextNumber(-22, 22) + LOOP / 2) % LOOP - LOOP / 2),
+				at = V(x, Land.height(x, z, LOOP) - 0.2, z),
 			})
 		end
 	end
-	-- Dirt patches that make the edge of the asphalt uneven.
-	-- shortcut: soft patches only. A ragged grass edge needs a new picture uploaded.
-	stage.edge = {}
-	for _, x in { 10.5, -7.75 } do
-		local z = -LOOP / 2
-		while z < LOOP / 2 do
-			local long = random:NextNumber(1, 7)
-			table.insert(stage.edge, {
-				x = x, z = z + long / 2, long = long,
-				reach = random:NextNumber() ^ 1.5 * 0.9 + 0.1, -- m onto the asphalt. Mostly short, sometimes far
-				turn = random:NextNumber(-0.09, 0.09),
 
-			})
-			z += long * random:NextNumber(0.3, 1)
+	-- Puddles: one of the five shapes in Moto.Puddles, stretched and turned around, shiny enough to
+	-- show the sky, on a dark damp patch.
+	local shapes = script.Parent.Puddles:GetChildren()
+	local function puddle(x, z, long, wide)
+		local shape = shapes[random:NextInteger(1, #shapes)]
+		local turn = random:NextNumber(-0.04, 0.04) + (if random:NextNumber() < 0.5 then math.pi else 0)
+		for i = -1, 1 do
+			local p = shape:Clone()
+			p.Size = V(0.02, wide, long) * S -- the shapes lie on their side, x is up
+			p.CFrame = CFrame.new(V(x, 0, z + i * LOOP) * S) * CFrame.Angles(0, turn, math.pi / 2)
+			p.Reflectance = Config.World.PuddleShine
+			p.Parent = folder
+			local damp, a, b = Instance.new("Beam"), Instance.new("Attachment"), Instance.new("Attachment")
+			local flat = CFrame.fromMatrix(Vector3.zero, Vector3.zAxis, Vector3.xAxis)
+			a.CFrame = flat + V(x, 0.005, z + i * LOOP - long * 0.85) * S
+			b.CFrame = flat + V(x, 0.005, z + i * LOOP + long * 0.85) * S
+			a.Parent, b.Parent = dirt, dirt
+			damp.Attachment0, damp.Attachment1 = a, b
+			damp.Width0, damp.Width1 = wide * 2.8 * S, wide * 2.8 * S
+			damp.FaceCamera, damp.LightInfluence, damp.Segments = false, 1, 1
+			damp.CurveSize0, damp.CurveSize1 = 0, 0
+			damp.Texture, damp.TextureMode, damp.TextureLength, damp.TextureSpeed = SOFT, Enum.TextureMode.Stretch, 1, 0
+			damp.Color = ColorSequence.new(Color3.fromRGB(18, 19, 21))
+			damp.Transparency = NumberSequence.new(0.25)
+			damp.Parent = dirt
 		end
 	end
+	for _, spec in WET do
+		for _ = 1, spec[5] do
+			local size = random:NextNumber(0.25, 1)
+			puddle(spec[1] + random:NextNumber(-1, 1) * spec[2], random:NextNumber(-LOOP / 2, LOOP / 2), spec[3] * size, spec[4] * random:NextNumber(0.5, 1))
+		end
+	end
+	-- Not longer: Roblox simplifies terrain about 1 km away, and then it closes over the road.
+	task.spawn(Land.build, LOOP, LOOP * 1.6)
 	stage.loop = LOOP
 	return folder, stage
 end

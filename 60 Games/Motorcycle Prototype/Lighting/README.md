@@ -1,13 +1,31 @@
 # Lighting and contact shadow (2026-12-23)
 
-## Now: after rain, foggy (Cade's pick: after rain, plus fog)
+## Now: drifting mist, open land, puddles (place version 50)
+
+![[5 Mist, land and puddles.jpg]]
+
+| What | Where | Now | Before |
+| --- | --- | --- | --- |
+| Fog over everything | look 5 in `LightLooks` | `Density` 0.27, `Haze` 1.1 | 0.36, 2.2 |
+| Drifting mist banks | `Moto.Mist`, `mist` in look 5 | 0.85 | none |
+| View width | `BikeConfig` `Fov`, `FovAtTopSpeed` | 82, +13 | 72, +15 |
+| Camera height | `Eye` y, `TuckEye` y | 1.30, 1.14 | 1.27, 1.11 |
+| Windshield | `BikeMeshes.body__screen_1` | Transparency 0.85, Reflectance 0.1, color 20,24,28 | 0.70, 0.03, 28,32,36 |
+| Puddles | `WET` in `HighwayTest`, `World.PuddleShine` 0.5, shapes in `Moto.Puddles` | new | none |
+| Land | `Moto.Land` | Roblox terrain that rises and drops | straight grass banks |
+
+- Mist: soft puffs that swell and slide over each other. The haze also gets thicker and thinner as you ride.
+- Puddles only reflect the sky, not trees or the bike.
+- The first seconds after loading look darker, probably while the sky light loads (unverified).
+
+## Earlier: after rain, foggy
 
 ![[4 Fog and bike blur.jpg]]
 
 - Look 5 in `Moto.LightLooks`, the game starts on it. Fog thickness is `Density`. The old look is still number 1, key **L**.
 - The K key is gone. You can't see the bike's shadow from the seat, it only shows in outside views.
 - Road is darker and a little shiny, like it just rained. This part shows in all five looks. Dry again: `ROAD` = 156, 149, 139 and `Reflectance` = 0 in `Moto.HighwayTest`.
-- Uneven dirt on the edge of the asphalt, `stage.edge` in `Moto.HighwayTest`. The edge is softer but not ragged yet, that needs a new picture uploaded.
+- Uneven dirt on the edge of the asphalt, `stage.edge` in `Moto.HighwayTest`. Replaced by the ragged edge pictures, see Motion blur.
 - Fixed thin lines floating over the trees.
 - Bike blur: see [[60 Games/Motorcycle Prototype/Speed/README|Motion blur]].
 

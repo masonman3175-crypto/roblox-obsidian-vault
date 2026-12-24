@@ -40,6 +40,9 @@ local ASPHALT = { "MotoAsphalt", "MotoAsphalt1", "MotoAsphalt2", "MotoAsphalt3" 
 local GRASS = { "MotoGrass", "MotoGrass", "MotoGrass2", "MotoGrass3" }
 local BARRIER = { 112206530041375, 132335956043544, 90734255178403, 139787294289838 }
 local BLADES = { 98918123265328, 113205115769598, 102861377559725, 134501723603511 }
+-- Ragged edge of the asphalt: dirt, gravel and grass seen from above. 10 m long.
+local EDGE = { 125335729432545, 132795992724737, 122490481085129, 77111088799690 }
+local EDGE_ROWS = { { 10.1, 3.2 }, { -7.65, 2.4 } } -- { x of the middle, width }. Wider = more ragged
 -- { x, height }
 local BLADE_ROWS = {
 	{ 11.25, 0.55 }, { 12.3, 0.7 }, { -9.35, 0.4 },
@@ -98,7 +101,7 @@ function MotionBlur.new(stage)
 		rows = {},
 		plants = {},
 		blades = {},
-		dirt = {},
+		edges = {},
 		roadLevel = 1,
 		turn = 0,
 	}, MotionBlur)
@@ -190,21 +193,20 @@ function MotionBlur.new(stage)
 		t.Parent = part
 		table.insert(self.blades, { part = part, texture = t, x = row[1], y = row[2] / 2 - 0.04 })
 	end
-	for _, patch in stage.edge do
-		local part = holder("Dirt")
-		for layer = 1, 4 do -- narrow on top of wide, so the sides fade too
-			local one = strip(part, patch.reach * 2 * layer / 4, Config.MotionBlur.Dirt, 12)
-			place(one, V(0, 0.007 + layer * 0.0004, 0), Vector3.zAxis, Vector3.xAxis, patch.long * (0.6 + 0.1 * layer))
-			one.beam.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.35, 0.5),
-				NumberSequenceKeypoint.new(0.65, 0.5),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-		end
-		table.insert(self.dirt, { part = part, x = patch.x, z = patch.z, turn = CFrame.Angles(0, patch.turn, 0) })
+	for _, row in EDGE_ROWS do
+		local x, wide = row[1], row[2]
+		local part = holder("Edge")
+		part.Size = V(BLADE_LONG, 0.02, wide) * S
+		part.CFrame = CFrame.Angles(0, -math.sign(x) * math.pi / 2, 0) -- grass side of the picture away from the road
+		local t = Instance.new("Texture")
+		t.Face = Enum.NormalId.Top
+		t.StudsPerTileU, t.StudsPerTileV = 10 * S, wide * S
+		t.Texture = asset(EDGE[1])
+		t.Color3 = Config.MotionBlur.EdgeTint
+		t.Parent = part
+		table.insert(self.edges, { part = part, texture = t, x = x })
 	end
-	for _, list in { BARRIER, BLADES } do
+	for _, list in { BARRIER, BLADES, EDGE } do
 		for _, id in list do
 			table.insert(ids, asset(id))
 		end
@@ -212,9 +214,28 @@ function MotionBlur.new(stage)
 	for _, decal in stage.barriers do
 		decal.Texture = asset(BARRIER[1])
 	end
-	task.spawn(function()
-		game:GetService("ContentProvider"):PreloadAsync(ids)
-	end)
+	-- Everything blur can swap to rides along on tiny blocks under the road. Otherwise a picture only
+	-- loads the first time you need it, and the wall is plain gray until then.
+	self.warm = holder("Warm")
+	for _, id in ids do
+		local tiny = strip(self.warm, 0.02, WHITE, 1) -- plants are Beams, and Beams load on their own
+		tiny.b.Position = V(0, 0, 0.1)
+		tiny.beam.Texture = id
+		local decal = Instance.new("Decal")
+		decal.Face = Enum.NormalId.Top
+		decal.Texture = id
+		decal.Parent = self.warm
+	end
+	self.warmBlocks = {}
+	for material, list in { [Enum.Material.Asphalt] = ASPHALT, [Enum.Material.Ground] = GRASS } do
+		for _, name in list do
+			local block = holder("Warm")
+			block.Transparency = 0
+			block.Material = material
+			block.MaterialVariant = name
+			table.insert(self.warmBlocks, block)
+		end
+	end
 	self.folder.Parent = workspace
 	return self
 end
@@ -331,18 +352,18 @@ end
 
 -- Road, grass and wall slide along themselves, so one number does all of them.
 function MotionBlur:updateRoad(s)
+	local under = V(s.x, -0.6, s.z - math.cos(s.heading) * 12) * S
+	self.warm.Position = under
+	for _, block in self.warmBlocks do
+		block.Position = under
+	end
 	local z = math.round((s.z - math.cos(s.heading) * 230) / 4) * 4
 	for _, row in self.blades do
 		row.part.Position = V(row.x, row.y, z) * S
 	end
-	local loop = self.stage.loop
-	local center = s.z - math.cos(s.heading) * loop * 0.4 -- most of them ahead of you
-	for _, item in self.dirt do
-		local at = item.z + math.round((center - item.z) / loop) * loop
-		if at ~= item.shown then
-			item.shown = at
-			item.part.CFrame = CFrame.new(V(item.x, 0, at) * S) * item.turn
-		end
+	z = math.round(z / 10) * 10 -- whole pictures, so the gravel stays where it is
+	for _, row in self.edges do
+		row.part.Position = V(row.x, 0, z) * S
 	end
 	local level = pick(ALONG, math.abs(s.speed * math.cos(s.heading)) * self:shutter("road"), self.roadLevel)
 	if level == self.roadLevel then
@@ -360,6 +381,9 @@ function MotionBlur:updateRoad(s)
 	end
 	for _, row in self.blades do
 		row.texture.Texture = asset(BLADES[level])
+	end
+	for _, row in self.edges do
+		row.texture.Texture = asset(EDGE[level])
 	end
 end
 

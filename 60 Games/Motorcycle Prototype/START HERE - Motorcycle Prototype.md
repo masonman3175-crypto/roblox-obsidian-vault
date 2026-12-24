@@ -224,3 +224,8 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 ### Fog, bike blur, road edge (2026-12-23, waiting for Cade's ride)
 - Cade picked after rain and asked for fog, real blur on the bike and a less perfect road edge. All in, no uploads. Place version 43.
 - Next: ragged grass and gravel edge (needs an upload OK), then the Blender highway.
+
+### Mist, land, puddles, wider view (2026-12-23, waiting for Cade's ride)
+- From his feedback: sky visible again, uneven drifting mist, wider and slightly higher camera, clearer windshield, land that rises and drops, real puddles, ragged road edge. Place version 50.
+- New modules `Mist`, `Land` and folder `Moto.Puddles`. Numbers and undo: [[60 Games/Motorcycle Prototype/Lighting/README|Lighting]].
+- Known: more small frame hitches than before. Next: check speed with Valorant closed, then signs and a bridge from the Blender highway (needs an upload OK).
