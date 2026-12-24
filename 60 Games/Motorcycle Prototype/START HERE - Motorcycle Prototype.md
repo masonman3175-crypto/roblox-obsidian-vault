@@ -148,7 +148,7 @@ Place version 66. Pictures: `Astra Review/World/Traffic at 302.jpg`, `Passing a 
 - **Cars:** 9 kinds, 20 going your way and 14 oncoming. Slow lane on the right. They hold their lane and brake behind slower cars and behind you. They streak when you rush past. Code: `Traffic/Traffic.luau`, meshes: `Moto.TrafficMeshes`, numbers: `BikeConfig.Traffic`.
 - **Not there yet:** no crashes (you go through cars), no lane changes.
 - **Windmills:** right side only, one at a time as you ride, about 30 to 40 s, then gone about 2 minutes. **Power line:** left side only, never crosses, 80 to 120 s, then gone 35 to 55 s. Both are `TIMES` in `Speed/Landmarks.luau`. They only change on new road ahead, so nothing pops while you stand still.
-- **Bike blur:** stronger, 8 copies instead of 4 in `Speed/BikeSmear.luau`. `Bike` and `BikeMost` in `BikeConfig.MotionBlur`.
+- **Bike blur:** stronger, 8 copies instead of 6 in `Speed/BikeSmear.luau`. `Bike` and `BikeMost` in `BikeConfig.MotionBlur`.
 - **Loading screen:** `ReplicatedFirst.LoadingScreen`. Lane dashes light up, then it fades to a finished world. Gives up after 45 s so nobody gets stuck.
 - **Speed:** cars cost about 1 ms per frame at 300 mph (usual frame 18 ms, 17 without cars; worst 1% 48 ms, 44 without). Slower than version 61 even without cars.
 - To undo: roll the place back to version 61.
