@@ -144,26 +144,28 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
 ### Car paint and lamps, first pass (newest, waiting for Cade's feedback)
-Place version 74. Astra's "first traffic realism pass". Before and after photos (before is left): `Photos/Paint and Lamps/`. Full answer: `Astra Traffic/Astra Answer.md`.
+Place version 75. Astra's "first traffic realism pass". Before and after photos (before is left): `Photos/Paint and Lamps/`. Full answer: `Astra Traffic/Astra Answer.md`.
 - **Paint:** every car picture now has the same light gray under the tint, trim and chrome are not tinted (`TintMask`), and paint is smoother than plastic (one roughness picture per car).
 - **Lamps:** real lens, reflector and housing with a small lit part, instead of a solid Neon block. One shared picture and one glow picture for all cars. A brake strip is in the picture but not used yet.
 - **All numbers:** `BikeConfig.TrafficLook` (colors with their share, lamp glow, headlight colors). Lanes and speeds are still in `BikeConfig.Traffic`.
-- **Black car on screen:** roof 69,75,89 (Astra wants 65,70,78). Upper door 22,24,29 (wants 38,42,48). Lower door 12,13,16 (wants 18,20,24). The SUV's doors are still about 12.
-- **Why the doors are too dark:** shadows are painted into the car pictures. A softer version is built in `Traffic/exports/softer/` (`SHADING` in `Traffic/cars.py`). It also removes a thin white line on the hatchback. **Not uploaded, ask Cade first.**
+- **Black car on screen:** roof 70,76,89 (Astra wants 65,70,78). Upper door 24,27,32 (wants 38,42,48). Lower door 16,17,21 (wants 18,20,24). SUV doors 17,18,22, were 7,8,10 at the start.
+- **Upper doors are still a bit dark.** A lighter tint makes the roof too light. What is left comes from the world's light, which this pass was not allowed to touch.
+- **Softer shadows:** the car pictures have shadows painted in. `SHADING` in `Traffic/cars.py` lifts them. Uploaded files: `Traffic/exports/softer/`.
+- The thin light line on the hatchback's back corner is the sky on a panel edge, not the picture.
 - **Speed, same traffic, locked at 300 mph for 25 s:** old average 29.4 ms, worst 1% 116. New average 28.6 and 30.6, worst 1% 112 and 143 (two runs). GPU 10.4 both. So no real change.
-- To undo: roll the place back to version 69 (70 to 73 are in-between saves, skip them).
+- To undo: roll the place back to version 69 (70 to 73 are in-between saves, skip them), or 74 for only the darker doors.
 
 Uploaded: lamps model 116923979006829, lamp picture 81041375272252, lamp glow 109395123885454. Same authors and credits as the traffic pack.
 
-| Car | Paint | Shine |
-|---|---|---|
-| Compact | 103464389336531 | 117756191841279 |
-| Coupe | 123937163076919 | 140074622670611 |
-| Hatchback | 85817485204477 | 110536567842986 |
-| Minivan | 111363626879383 | 84481316696668 |
-| Sedan | 110786571261602 | 132384648473869 |
-| Suv | 86898287295302 | 91038223751859 |
-| Wagon | 77662205165267 | 126792514869346 |
+| Car | Paint (used) | Darker paint (v74) | Shine |
+|---|---|---|---|
+| Compact | 122269907818691 | 103464389336531 | 117756191841279 |
+| Coupe | 111857272815237 | 123937163076919 | 140074622670611 |
+| Hatchback | 99766515593518 | 85817485204477 | 110536567842986 |
+| Minivan | 135452971779535 | 111363626879383 | 84481316696668 |
+| Sedan | 117735070432977 | 110786571261602 | 132384648473869 |
+| Suv | 108008420014776 | 86898287295302 | 91038223751859 |
+| Wagon | 113657862543788 | 77662205165267 | 126792514869346 |
 
 ### Easier dodging, normal view 96 (Cade: "the handling feels so good", don't touch it)
 Place version 69 (68 is an in-between save, skip it).
