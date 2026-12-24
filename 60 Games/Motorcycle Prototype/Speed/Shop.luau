@@ -34,4 +34,27 @@ function Shop.name(og)
 	return (if og then `<font color="#E8B64C">[OG]</font> ` else "") .. player.DisplayName
 end
 
+-- A little 3D picture of the bike or its key tag
+local VIEWS = {
+	bike = { from = Vector3.new(-9, 4.2, -10), at = Vector3.new(0, 1.95, 0), zoom = 20 },
+	tag = { from = Vector3.new(-0.05, 2.7, -1.1), at = Vector3.new(-0.193, 3.478, -1.25), zoom = 29, up = -Vector3.xAxis }, -- from below, that side reads right
+}
+function Shop.picture(what)
+	local view = VIEWS[what]
+	local frame = Instance.new("ViewportFrame")
+	frame.BackgroundTransparency = 1
+	frame.Ambient, frame.LightColor, frame.LightDirection = Color3.fromRGB(120, 126, 136), Color3.fromRGB(255, 250, 240), view.at - view.from + Vector3.new(0, -3, 0)
+	for _, mesh in script.Parent.BikeMeshes:GetChildren() do
+		local isTag = mesh.Name:match("^tag") ~= nil
+		if not mesh.Name:match("^arm") and (what == "bike" or isTag) then
+			mesh:Clone().Parent = frame
+		end
+	end
+	local camera = Instance.new("Camera")
+	camera.CFrame, camera.FieldOfView = CFrame.lookAt(view.from, view.at, view.up or Vector3.yAxis), view.zoom
+	camera.Parent = frame
+	frame.CurrentCamera = camera
+	return frame
+end
+
 return Shop

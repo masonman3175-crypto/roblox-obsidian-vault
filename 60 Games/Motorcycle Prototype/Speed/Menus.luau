@@ -17,7 +17,7 @@ local PALE, GRAY = Color3.fromRGB(226, 228, 230), Color3.fromRGB(180, 183, 187)
 local LEAST, MOST = 60, 120 -- degrees up-down. 120 is the widest Roblox can go.
 local WIDE, TALL, GAP = 350, 32, 4 -- pixels, one row and the space between two
 local TILT = 24 -- degrees the board turns away
-local BOARD = Vector2.new(420, 760) -- pixels
+local BOARD = Vector2.new(780, 760) -- pixels
 local MADE_FOR = 900 -- pixels. On a taller or shorter screen everything grows or shrinks with it.
 local CREDITS = {
 	{ "Bike", "appsnation" },
@@ -31,6 +31,7 @@ local CREDITS = {
 	{ "Models: CC BY 4.0, edited", "" },
 }
 local FONT = "rbxasset://fonts/families/Inconsolata.json"
+local SIGN = Font.new("rbxasset://fonts/families/HighwayGothic.json") -- the letters on American road signs
 local PLAIN, BOLD = Font.new(FONT), Font.new(FONT, Enum.FontWeight.SemiBold)
 
 local function make(class, parent, values)
@@ -48,11 +49,11 @@ local function fade(thing, seconds, values, direction)
 	return tween
 end
 
--- changed(mode): called every time a menu opens or closes. restart(): puts the bike back at the start.
+-- changed(mode): called every time a menu opens or closes. restart(rolling): puts the bike back at the start.
 -- choices: { { name, get(), next() } }, settings you click through.
 function Menus.new(playerGui, changed, restart, choices)
-	local self = setmetatable({ changed = changed, restart = restart, choices = {}, first = {}, pages = {}, sounds = {}, rides = 0 }, Menus)
-	self.gui = make("ScreenGui", playerGui, { Name = "Menus", ResetOnSpawn = false, DisplayOrder = 10, ScreenInsets = Enum.ScreenInsets.None })
+	local self = setmetatable({ changed = changed, restart = restart, choices = {}, first = {}, pages = {}, cards = {}, sounds = {}, rides = 0 }, Menus)
+	self.gui = make("ScreenGui", playerGui, { Name = "Menus", ResetOnSpawn = false, DisplayOrder = 10, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, ScreenInsets = Enum.ScreenInsets.None })
 	self.title = make("CanvasGroup", self.gui, { Name = "Title", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false })
 	self.board = make("Part", nil, { Name = "MenuBoard", Anchored = true, CanCollide = false, CanTouch = false, Transparency = 1 }) -- CanQuery stays on, clicks need it
 	self.surface = make("SurfaceGui", playerGui, { Name = "MenuBoard", Adornee = self.board, Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = BOARD, LightInfluence = 0, ResetOnSpawn = false })
@@ -124,8 +125,7 @@ function Menus.new(playerGui, changed, restart, choices)
 	self.scale = make("UIScale", start, {})
 	self.pages.Start = start
 	local head = text("TextLabel", start, Config.Title, Enum.TextXAlignment.Center)
-	head.Size, head.TextColor3, head.TextSize, head.FontFace = UDim2.new(1, 0, 0, 56), PALE, 44, BOLD
-	local ledges = {}
+	head.Size, head.TextColor3, head.TextSize, head.FontFace = UDim2.new(1, 0, 0, 56), PALE, 58, SIGN
 	for i, row in {
 		button(start, "Ride", "Close", function()
 			self:cut(function()
@@ -142,22 +142,52 @@ function Menus.new(playerGui, changed, restart, choices)
 		row.Position = UDim2.new(0.5, if i == 5 then 0 elseif i % 2 == 1 then -131 else 131, 0, 72 + (i - 1) // 2 * 50)
 		row.Dash:SetAttribute("Off", true) -- would end up on the button next to it
 		row.UIPadding:Destroy()
-		ledges[i] = row
 	end
 	self.name = strip(text("TextLabel", self.title, ""))
 	self.name.AnchorPoint, self.name.Position, self.name.Size = Vector2.new(0, 1), UDim2.new(0, 14, 1, -14), UDim2.fromOffset(0, 26)
 	self.name.AutomaticSize, self.name.TextSize, self.name.RichText = Enum.AutomaticSize.X, 15, true
-	self.snow = Snow.new(self.title, ledges)
+	self.snow = Snow.new(self.title)
 
+	-- Shop: pick a section and what it sells pops up next to it
 	local shop = page("Shop")
-	local sample = strip(text("TextLabel", shop, Shop.name(true)))
-	sample.RichText, sample.TextColor3 = true, PALE
-	strip(text("TextLabel", shop, "Goes next to your name."))
-	strip(text("TextLabel", shop, "For the ones who were here first."))
-	local buy = button(shop, "Get it", "Press", Shop.buy)
-	local cost = text("TextLabel", buy, "", Enum.TextXAlignment.Right)
-	cost.TextColor3 = PALE
-	table.insert(self.choices, { value = cost, get = Shop.state })
+	local function section(title)
+		local row
+		row = button(shop, title, "Open", function()
+			for _, card in self.cards do
+				card.Visible = card.Parent == row and not card.Visible
+			end
+		end)
+		return row
+	end
+	-- get: the words on the right, like the price
+	local function card(row, thing, get, picture)
+		thing.Name, thing.TextColor3, thing.RichText, thing.Visible = "Card", PALE, true, false
+		thing.Position, thing.Size = UDim2.fromOffset(WIDE - 12 + 10, 0), UDim2.fromOffset(330, if picture then 230 else 56)
+		thing.Parent = row
+		local value = text("TextLabel", thing, "", Enum.TextXAlignment.Right)
+		value.Size = UDim2.fromScale(1, 1)
+		table.insert(self.choices, { value = value, get = get })
+		table.insert(self.cards, thing)
+		if picture then
+			thing.UIPadding.PaddingBottom, thing.TextYAlignment, value.TextYAlignment = UDim.new(0, 8), Enum.TextYAlignment.Bottom, Enum.TextYAlignment.Bottom
+			picture.Size, picture.Parent = UDim2.new(1, 0, 1, -26), thing
+		end
+	end
+	local function always(words)
+		return function()
+			return words
+		end
+	end
+	local names = section("Name tags")
+	local og = button(names, Shop.name(true), "Press", Shop.buy)
+	og.Dash:SetAttribute("Off", true)
+	card(names, og, Shop.state)
+	local tags = section("Key tags")
+	card(tags, strip(text("TextLabel", tags, "Not Real")), always("Yours"), Shop.picture("tag"))
+	local bikes = section("Bikes")
+	card(bikes, strip(text("TextLabel", bikes, "Superbike")), always("Yours"), Shop.picture("bike"))
+	local vip = section("VIP")
+	card(vip, strip(text("TextLabel", vip, "VIP")), always("Soon"))
 	back(shop)
 
 	local credits = page("Credits")
@@ -391,6 +421,9 @@ function Menus:show(title)
 	for name, frame in self.pages do
 		frame.Visible = name == title or name == "Start"
 	end
+	for _, card in self.cards do
+		card.Visible = false
+	end
 	self.stopAsking()
 	self:refresh()
 	layer(self.title, title == "Start")
@@ -407,7 +440,7 @@ function Menus:cut(act)
 	self.black.BackgroundTransparency, self.black.Visible = 1, true
 	fade(self.black, 0.4, { BackgroundTransparency = 0 }).Completed:Wait()
 	act()
-	task.wait(0.15) -- the light needs a moment to change
+	task.wait(0.4) -- the light and the menu that fades away need a moment
 	self.cutting = false
 	self:unveil(0.9)
 end
@@ -491,7 +524,7 @@ function Menus:respawn()
 		return
 	end
 	self.again.Visible = false
-	self.restart()
+	self.restart(true)
 	self:set(nil)
 	self:unveil(0.7)
 end

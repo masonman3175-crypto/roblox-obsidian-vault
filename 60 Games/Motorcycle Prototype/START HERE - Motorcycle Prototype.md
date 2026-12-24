@@ -143,7 +143,17 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Night title screen, snow, tilted menus, OG tag (newest, waiting for Cade)
+### Rolling respawn, real shop, Astra round 3 (newest, waiting for Cade)
+Place version 94. To undo: version 92. Photos: `Photos/Title screen/`.
+- **Respawn** after a crash starts at 80 mph in third (`Config.Crash.RollMph`, `BikeSim.roll`), on the shoulder. R, Start over and the first ride still start from zero.
+- **Snow** only falls in the background now. Cade didn't like it on the buttons, and the piles drew on top of the black fade. The menus now use Sibling ZIndex, so black covers everything.
+- **Shop:** Name tags, Key tags, Bikes, VIP. Click one and its card pops up next to it. Key tag and bike are live 3D pictures (`Shop.picture`).
+- **OG pass, 99 Robux (Cade's price):** NOT made yet. Studio's Assistant needs the `game-pass:write` permission first. Then create it, put the id in `Config.Shop.Og`, test the price shows.
+- **Title font:** Highway Gothic, the road sign letters. Only for the title.
+- **Name:** turned down: Triple Digits, Night Pulls, Project 299, Full Tuck, Project Slab, Pinned. It must say what the game is, be simple, and fit an overcast day.
+- **Astra round 3:** prompt and 9 pictures in `Astra Round 3/`.
+
+### Night title screen, snow, tilted menus, OG tag (snow and shop changed, see above)
 Place version 92. To undo: version 90. Photos: `Photos/Title screen/`.
 - **Title screen:** Cade's own camera spot (10.5 0.5 2.3, look 0 15, zoom 70) and Paint layout: Ride, Shop / Settings, Controls / Credits. Night only here (`LightLooks.Title`), the ride is still the foggy day. `Speed/TitleScene.luau` has the lamp, tail light and camera. Black fade between them.
 - **Snow** (`Speed/Snow.luau`): dots fall and pile up on the buttons, about a minute to fill.
