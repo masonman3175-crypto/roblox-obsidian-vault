@@ -11,6 +11,7 @@ updated: 2026-12-23
 In the game as a test. Part of [[START HERE - Motorcycle Prototype]], answers [[Astra Motion Blur Answer]].
 
 ![[Blur off vs on, 200 mph.jpg]]
+![[Four strengths, 200 mph.jpg]]
 ![[Blur by speed.jpg]]
 ![[Real ride, 252 mph.jpg]]
 
@@ -37,7 +38,7 @@ B blur on or off. N strength: subtle 1/240, natural 1/120, cinematic 1/80 (start
 
 ## Go back
 
-`BikeConfig` > `Config.World.HighwayTest = false` brings back the old ground and the old blur (`TestGround`, `SpeedBlur`, both untouched).
+`BikeConfig` > `Config.World.HighwayTest = false` brings back the old ground and the old blur (`TestGround`, `SpeedBlur`, both untouched). Ridden on 2026-12-23, works, no errors.
 
 ## Measured (Studio, Cade's PC, 60 fps cap)
 
