@@ -35,19 +35,22 @@ end
 
 -- The strip of grass right beside the asphalt, from corner to corner { x, y }. Its far end dives
 -- under the terrain that Land makes.
-local RIGHT = { { 10.5, 0 }, { 15, -0.45 } }
+local RIGHT = { { 10.5, 0 }, { 25, -0.5 } } -- MotionBlur's grass rows stand on it
+function HighwayTest.verge(x) -- height of the right strip
+	return RIGHT[2][2] * (x - RIGHT[1][1]) / (RIGHT[2][1] - RIGHT[1][1])
+end
 local LEFT = { { -30, 0 }, { -35, -0.5 } }
 
-local PLANTS = { -- how many per LOOP, where (x), size, how far a group spreads (m)
+local PLANTS = { -- how many per LOOP, where (x), size, how far a group spreads (m). under = mostly at the feet of the trees listed above it
 	{ kind = "fir", count = 50, from = 28, to = 95, size = { 0.6, 1.25 }, spread = 13 },
 	{ kind = "bare", count = 34, from = 20, to = 70, size = { 0.5, 1.05 }, spread = 11 },
 	{ kind = "young", count = 22, from = 18, to = 60, size = { 0.5, 1.1 }, spread = 10 },
-	{ kind = "shrub", count = 40, from = 15.5, to = 40, size = { 0.4, 1.3 }, spread = 8 },
-	{ kind = "bramble", count = 34, from = 14.5, to = 28, size = { 0.5, 1.2 }, spread = 7 },
+	{ kind = "shrub", count = 40, from = 15.5, to = 40, size = { 0.4, 1.3 }, spread = 5, under = true },
+	{ kind = "bramble", count = 34, from = 14.5, to = 32, size = { 0.5, 1.2 }, spread = 5, under = true },
 	{ kind = "fir", count = 70, from = -45, to = -115, size = { 0.6, 1.3 }, spread = 16 },
 	{ kind = "bare", count = 38, from = -40, to = -85, size = { 0.5, 1.1 }, spread = 13 },
-	{ kind = "shrub", count = 26, from = -37, to = -60, size = { 0.6, 1.4 }, spread = 9 },
-	{ kind = "tuft", count = 150, from = 13.5, to = 34, size = { 0.7, 1.4 }, spread = 9 },
+	{ kind = "shrub", count = 26, from = -37, to = -60, size = { 0.6, 1.4 }, spread = 6, under = true },
+	{ kind = "tuft", count = 280, from = 20, to = 44, size = { 0.7, 1.5 }, spread = 7 },
 	{ kind = "tuft", count = 60, from = -35, to = -52, size = { 0.8, 1.5 }, spread = 10 },
 }
 -- Groups of 5 trees that make the deep woods: how many per LOOP, where (x)
@@ -197,6 +200,7 @@ function HighwayTest.build()
 	local function around(spread) -- mostly near the middle
 		return (random:NextNumber() + random:NextNumber() - 1) * spread * 1.5
 	end
+	local trees = {}
 	for _, spec in PLANTS do
 		local low, high = math.min(spec.from, spec.to), math.max(spec.from, spec.to)
 		local middle, side, left = 0, 0, 0
@@ -204,6 +208,15 @@ function HighwayTest.build()
 			if left == 0 then
 				left = math.ceil(12 * random:NextNumber() ^ 1.6)
 				middle, side = random:NextNumber(-LOOP / 2, LOOP / 2), random:NextNumber(low, high)
+				if spec.under and random:NextNumber() < 0.75 then
+					local tree
+					repeat
+						tree = trees[random:NextInteger(1, #trees)]
+					until tree.X * low > 0
+					middle, side = tree.Z, math.clamp(tree.X, low, high)
+				elseif not spec.under and spec.kind ~= "tuft" then
+					table.insert(trees, V(side, 0, middle))
+				end
 			end
 			left -= 1
 			local x = math.clamp(side + around(spec.spread), low, high)
@@ -247,7 +260,8 @@ function HighwayTest.build()
 	end)
 	stage.loop = LOOP
 	function stage.ground(x, z)
-		return Land.ground(x, z, LOOP, LAND)
+		local height = Land.ground(x, z, LOOP, LAND)
+		return if x > RIGHT[1][1] and x < RIGHT[2][1] then math.max(height, HighwayTest.verge(x)) else height
 	end
 	return folder, stage
 end

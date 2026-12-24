@@ -90,3 +90,8 @@ Still 60 fps most of the time, but with more small hitches. The land seems to be
 - `Moto.BikeSmear` replaces the old soft focus blur. Length: `Config.MotionBlur.Bike` (4 = four times a real camera), longest streak `BikeMost` (m). Key 5 turns it off.
 - The dash stays sharp so you can read it. Nothing blurs when you're stopped.
 - Cost: middle frame still 16.5 ms (60 fps), worst 1% went from about 18.6 to 23 ms. Fewer entries in `SPOTS` makes it cheaper.
+
+## Roadside pass (2026-12-24, place version 98)
+- `Terrain.Decoration` off. Mowed strip runs from x 10.5 to 25 m, terrain dives under it with a ragged edge (`Land.height`).
+- New pictures: grass `BLADES` and the two most smeared firs. Tints: `TuftTint` in `BikeConfig.MotionBlur`, `Ground` in `BikeConfig` (that script is only in Studio).
+- `NOTICED` is 0.02 (was 0.012), so far trees stay real longer.

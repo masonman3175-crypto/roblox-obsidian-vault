@@ -26,7 +26,7 @@ end
 -- Height in meters. right: starts at x = 13. left: past the other road, x = -33.
 function Land.height(x, z, loop)
 	local right = x > 0
-	local away = if right then x - 13 else -33 - x
+	local away = if right then x - 23 else -33 - x -- flat up to there, that's the mowed strip HighwayTest makes
 	local turn = 2 * math.pi * z / loop
 	local level, wide
 	if right then
@@ -39,6 +39,7 @@ function Land.height(x, z, loop)
 	local side = if right then 0 else 40
 	local height = -0.3
 		+ level * ease(away / wide)
+		- (if right then (0.9 + 0.3 * hills(x, turn, 5, loop, 61.3)) * (1 - ease((x - 20) / 4)) else 0) -- under the strip, with a ragged edge
 		+ 1.3 * ease(away / 45) * hills(x, turn, 48, loop, side + 3.3)
 		+ 0.12 * ease(away / 6) * hills(x, turn, 9, loop, side + 7.7)
 		+ 9 * ease((away - 50) / 110) * (0.45 + 0.6 * hills(x, turn, 130, loop, side + 11.1))
@@ -61,7 +62,7 @@ function Land.wood(x, z, loop)
 	return hills(x, 2 * math.pi * z / loop, 60, loop, 31.9) + 0.75 * ease((away - 25) / 120) - 0.1
 end
 
--- Green by the road with dry patches, dead leaves under the woods, farm fields in the gaps.
+-- Dry like the mowed strip next to it, then green with dry patches, dead leaves under the woods, farm fields in the gaps.
 local function cover(x, z, loop)
 	local away = if x > 0 then x - 13 else -33 - x
 	local turn = 2 * math.pi * z / loop
@@ -71,7 +72,8 @@ local function cover(x, z, loop)
 	if away > 45 + 14 * hills(x, turn, 70, loop, 21.7) then
 		return if hills(x, turn, 90, loop, 71.3) > 0.1 then FIELD else GREEN
 	end
-	return if hills(x, turn, 14, loop, 11.7) + 0.5 * hills(x, turn, 5, loop, 91.7) > 0.75 then DRY else GREEN
+	local patch = hills(x, turn, 14, loop, 11.7) + 0.5 * hills(x, turn, 5, loop, 91.7)
+	return if patch > 0.45 or (x > 0 and away < 14 + 6 * patch) then DRY else GREEN
 end
 
 -- Fills the terrain from z = -reach to reach, nearest first.

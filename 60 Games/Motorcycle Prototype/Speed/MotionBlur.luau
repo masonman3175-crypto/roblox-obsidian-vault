@@ -31,7 +31,7 @@ local ROWS = {
 -- Smeared pictures of plants, drawn over the real 3D ones when they rush past: [1] sharp, then smeared by LEVELS meters. wide, tall: size of the sharp one in meters.
 local LEVELS = { 0, 0.4, 1.0, 2.2 }
 local KINDS = {
-	fir = { wide = 7.28, tall = 19.4, ids = { 139808368604726, 91427241190295, 110058452930111, 126703437865996 } },
+	fir = { wide = 7.28, tall = 19.4, ids = { 139808368604726, 91427241190295, 129466254186958, 116136536121124 }, tint = Color3.fromRGB(235, 240, 255), bright = 1.3 },
 	bare = { wide = 9, tall = 18, ids = { 138021337430295, 74301529196545, 91754459860354, 140064981304892 } },
 	shrub = { wide = 3.2, tall = 3.2, ids = { 94735214807734, 94697848417281, 70686171436354, 114109168954336 } },
 	bramble = { wide = 3.4, tall = 1.7, ids = { 130709234951299, 122663981113164, 74941534979946, 71801500998510 } },
@@ -47,20 +47,20 @@ local PLANTS = {
 	woods = { { "cluster_fir0" }, { "cluster_bare0" }, { "cluster_fir1" }, { "cluster_fir2" }, { "cluster_bare1" }, { "cluster_fir1" } },
 }
 local PLANTS_REACH = 880 -- m
-local NOTICED = 0.012 -- a smear smaller than this, next to how far away it is, can't be seen
+local NOTICED = 0.02 -- a smear smaller than this, next to how far away it is, can't be seen
 local SMEARED = 3 -- the first of LEVELS that is drawn as a picture. Below it you see the real plant.
 -- Pictures of things that run along the road.
 local ALONG = { 0, 0.1, 0.35, 1.2 }
 local ASPHALT = { "MotoAsphalt", "MotoAsphalt1", "MotoAsphalt2", "MotoAsphalt3" }
 local GRASS = { "MotoGrass", "MotoGrass", "MotoGrass2", "MotoGrass3" }
 local BARRIER = { 112206530041375, 132335956043544, 90734255178403, 139787294289838 }
-local BLADES = { 98918123265328, 113205115769598, 102861377559725, 134501723603511 }
+local BLADES = { 71005242408338, 133416578950762, 120949073167094, 82910477452344 } -- 12 m long, short grass with bare spots
 -- Ragged edge of the asphalt: dirt, gravel and grass seen from above. 10 m long.
 local EDGE = { 125335729432545, 132795992724737, 122490481085129, 77111088799690 }
 local EDGE_ROWS = { { 10.1, 3.2 }, { -7.65, 2.4 } } -- { x of the middle, width }. Wider = more ragged
--- { x, height }
+-- Standing grass: { x, height, height of the ground there }. Short by the rail, taller further out.
 local BLADE_ROWS = {
-	{ 11.25, 0.55 }, { 12.3, 0.7 }, { -9.35, 0.4 },
+	{ 11.3, 0.16, -0.03 }, { 12.4, 0.24, -0.08 }, { 14.4, 0.38, -0.13 }, { 16.8, 0.52, -0.22 }, { 19.4, 0.62, -0.31 }, { 22, 0.7, -0.4 }, { -9.35, 0.16, -0.02 },
 }
 local BLADE_LONG = 560
 
@@ -175,6 +175,7 @@ function MotionBlur.new(stage)
 		local choice = PLANTS[plant.kind][number % #PLANTS[plant.kind] + 1]
 		-- Turned a different way each, and it stays that way.
 		local pose = CFrame.Angles(0, number * 2.4, 0) * CFrame.new(Meshes[choice[1]]:GetAttribute("Offset") * S * plant.size)
+		local shade = 0.15 * (number * 0.618 % 1) -- not all the same. The smeared picture gets the same one
 		-- One in every repeat of the road. They never move: moving them all when the road jumps back made it stutter.
 		local copies = {}
 		for copy = -2, 2 do
@@ -182,7 +183,7 @@ function MotionBlur.new(stage)
 			if math.abs(z) < PLANTS_REACH then
 				local mesh = Meshes[choice[1]]:Clone()
 				mesh.Size *= S * plant.size -- the file is in meters
-				mesh.SurfaceAppearance.Color = Config.MotionBlur.PlantTint:Lerp(Color3.new(), 0.3 * (number * 0.618 % 1)) -- not all the same
+				mesh.SurfaceAppearance.Color = (if plant.kind == "tuft" then Config.MotionBlur.TuftTint else Config.MotionBlur.PlantTint):Lerp(Color3.new(), shade)
 				local foot = V(plant.at.X, stage.ground(plant.at.X, z) - 0.1, z)
 				mesh.CFrame = CFrame.new(foot * S) * pose
 				mesh.Parent = self.folder
@@ -194,13 +195,14 @@ function MotionBlur.new(stage)
 		end
 		local kind, size = KINDS[choice[2]], plant.size * choice[3]
 		local tall = kind.tall * size
-		local item = strip(plantHolder, tall, Config.MotionBlur.SmearTint, 1)
+		local item = strip(plantHolder, tall, (kind.tint or Config.MotionBlur.SmearTint):Lerp(Color3.new(), shade), 1)
+		item.beam.Brightness = kind.bright or 1
 		-- The very top is hidden: the picture wraps around there and drew a line over the tree.
 		item.beam.Segments = 40
 		item.beam.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.025, 0.2), -- a bit see-through, like the haze on the real ones
-			NumberSequenceKeypoint.new(1, 0.2),
+			NumberSequenceKeypoint.new(0.025, 0.32), -- a bit see-through, like the haze on the real ones
+			NumberSequenceKeypoint.new(1, 0.32),
 		})
 		item.beam.TextureMode = Enum.TextureMode.Stretch
 		item.beam.TextureLength, item.beam.TextureSpeed = 1, 0
@@ -221,12 +223,12 @@ function MotionBlur.new(stage)
 		local t = Instance.new("Texture")
 		local right = row[1] > 0
 		t.Face = if right then Enum.NormalId.Left else Enum.NormalId.Right
-		t.StudsPerTileU, t.StudsPerTileV = 4 * S, row[2] * S
+		t.StudsPerTileU, t.StudsPerTileV = 12 * S, row[2] * S
 		t.Texture = asset(BLADES[1])
 		t.Color3 = Config.MotionBlur.GrassTint
-		t.OffsetStudsU = #self.blades * 1.3 * S -- so the rows don't line up
+		t.OffsetStudsU = #self.blades * 3.7 * S -- so the rows don't line up
 		t.Parent = part
-		table.insert(self.blades, { part = part, texture = t, x = row[1], y = row[2] / 2 - 0.04 })
+		table.insert(self.blades, { part = part, texture = t, x = row[1], y = row[3] + row[2] / 2 - 0.02 })
 	end
 	for _, row in EDGE_ROWS do
 		local x, wide = row[1], row[2]

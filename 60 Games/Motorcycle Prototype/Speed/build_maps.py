@@ -77,21 +77,35 @@ grass = linear(load("Roadside", "maps", "grass_color.png")[..., :3])
 for i, d in ((2, 0.35), (3, 1.2)):
     save(f"grass{i}_color", screen(smear(grass, 2, d, 0)))
 
-# ---- concrete barrier, 10 m long picture, and standing grass, 4 m long ----
+# ---- concrete barrier, 10 m long picture, and standing grass, 12 m long ----
 barrier = linear(load("Highway", "maps", "struct_barrier.png")[..., :3])
 blades = load("Roadside", "maps", "grass_strip.png")
 blades[..., :3] = linear(blades[..., :3])
+# Mowed roadside grass: the 4 m strip three times, every spot squashed to its own height, about a third left bare.
+blades = np.tile(blades, (1, 3, 1))[:, ::3]
+own = np.random.default_rng(12)
+tall, long = blades.shape[:2]
+f = np.fft.rfftfreq(long, 1 / long)
+bumps = [np.fft.irfft(np.fft.rfft(own.standard_normal(long)) * np.exp(-(f / k) ** 2), long) for k in (7, 28)]
+bumps = bumps[0] / bumps[0].std() + 0.5 * bumps[1] / bumps[1].std()
+grow = np.clip((bumps - np.quantile(bumps, 0.3)) / 1.6, 0, 1) ** 0.6
+rows = np.arange(tall)[:, None] / np.maximum(grow, 0.02)[None]  # row 0 = the ground
+blades = np.where((rows < tall - 1)[..., None], blades[np.minimum(rows, tall - 1).astype(int), np.arange(long)[None]], 0)
+blades[..., 3] *= np.clip((tall - np.arange(tall)) / (tall * 0.25), 0, 1)[:, None] * np.clip(grow * 6, 0, 1)
+assert 0.25 < (grow < 0.02).mean() < 0.4
 save("barrier0", screen(barrier))
-cutout("blades0", blades, 4, 0)
+cutout("blades0", blades, 12, 0)
 for i, d in enumerate(LEVELS, 1):
     save(f"barrier{i}", screen(smear(barrier, 10, d, 1)))
-    cutout(f"blades{i}", blades, 4, d)
+    cutout(f"blades{i}", blades, 12, d)
 
 # ---- plants, one per picture. Smeared pictures are wider by the smear. ----
 for name, cell in (("fir", "fir_a0"), ("bare", "bare_0"), ("shrub", "shrub_0"), ("bramble", "bramble_0")):
     sheet, x, y, w, h, wide, tall = woods.CELLS[cell]
     a = load("Highway", "maps", f"wood_{sheet}.png")[y:y + h, x:x + w].copy()
     a[..., :3] = linear(a[..., :3]) * woods.BRIGHT[sheet]
+    if name == "fir":  # the game's haze takes the green out of the real ones, so take it out here too
+        a[..., :3] += 0.7 * (a[..., :3].mean(2, keepdims=True) - a[..., :3])
     whole = None
     for i, d in enumerate((0,) + PLANT_LEVELS):
         pad = math.ceil(d / 2 / wide * w)

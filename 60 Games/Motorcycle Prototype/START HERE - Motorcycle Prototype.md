@@ -448,4 +448,15 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 
 ### Windscreen (2026-12-24, done, version 96)
 - Astra round 3, step 1. Cade picked halfway between A and B. [[60 Games/Motorcycle Prototype/Windscreen Test/README|Windscreen test]].
-- Next in Astra order: roadside grass and tree blur, then brake lights and uneven gaps.
+- Next in Astra order: the roadside (done, below).
+
+### Roadside (2026-12-24, version 98, waiting for Cade's ride)
+- Astra round 3, step 2. Photo: `Photos/Roadside/Before and after, 213 mph.jpg`.
+- **Giant sharp grass gone:** it was Roblox's own terrain grass, `Terrain.Decoration` is now off.
+- **By the rail:** a 14 m wide dry strip that smears at speed (`RIGHT` in `HighwayTest`), with thin patchy grass 0.16 to 0.7 m tall (`BLADE_ROWS`). Loose dry clumps start 20 m out.
+- **Trees:** blurred firs match the color of the real ones. Bushes mostly stand at the feet of tree groups, with clearings between.
+- **Speed:** two 25 s runs at about 285 to 313 mph: average 18.4 and 18.8 ms, worst 1% 37 and 38 ms. Before: 19.0 to 19.9 and 37 to 39. So no slower.
+- Uploaded: 4 grass strips, 2 blurred firs. Ids are in `MotionBlur`.
+- Known: ground past the strip stays sharp at speed (terrain can't swap pictures). The standing grass is hard to see at speed. Not checked: hard lean next to the rail.
+- To undo: version 96.
+- Next in Astra order, needs Cade's OK: brake lights and uneven gaps.
