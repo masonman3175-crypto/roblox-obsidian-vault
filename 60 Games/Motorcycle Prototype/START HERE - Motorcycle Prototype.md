@@ -446,6 +446,6 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Puddle water removed, dark spots kept. Ground and forest now run to the horizon, so you can't see where the map stops. Place version 52. Details: [[60 Games/Motorcycle Prototype/Lighting/README|Lighting]].
 - Next: the hitches at high speed.
 
-### Windscreen test (2026-12-24, waiting for Cade to pick)
-- Astra round 3, step 1. Five versions side by side, C is my pick. Game not changed yet. [[60 Games/Motorcycle Prototype/Windscreen Test/README|Windscreen test]].
+### Windscreen (2026-12-24, done, version 96)
+- Astra round 3, step 1. Cade picked halfway between A and B. [[60 Games/Motorcycle Prototype/Windscreen Test/README|Windscreen test]].
 - Next in Astra order: roadside grass and tree blur, then brake lights and uneven gaps.

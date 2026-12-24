@@ -1,6 +1,6 @@
 # Windscreen test (2026-12-24)
 
-Step 1 of [[60 Games/Motorcycle Prototype/Astra Round 3/Astra Answer 3|Astra's round 3 answer]]. **Waiting for Cade to pick. The game is not changed yet** (still place version 95).
+Step 1 of [[60 Games/Motorcycle Prototype/Astra Round 3/Astra Answer 3|Astra's round 3 answer]]. **Cade picked halfway between A and B: 0.89 see-through, shine 0.06, color 42, 48, 52. In the game, place version 96 (undo = 95).** Cade thinks C and D are invisible and that this was never the big realism problem.
 
 ![[All versions side by side.jpg]]
 
