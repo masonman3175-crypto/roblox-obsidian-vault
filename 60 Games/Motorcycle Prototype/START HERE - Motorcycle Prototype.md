@@ -148,7 +148,7 @@ Place version 94. To undo: version 92. Photos: `Photos/Title screen/`.
 - **Respawn** after a crash starts at 80 mph in third (`Config.Crash.RollMph`, `BikeSim.roll`), on the shoulder. R, Start over and the first ride still start from zero.
 - **Snow** only falls in the background now. Cade didn't like it on the buttons, and the piles drew on top of the black fade. The menus now use Sibling ZIndex, so black covers everything.
 - **Shop:** Name tags, Key tags, Bikes, VIP. Click one and its card pops up next to it. Key tag and bike are live 3D pictures (`Shop.picture`).
-- **OG pass, 99 Robux (Cade's price):** NOT made yet. Studio's Assistant needs the `game-pass:write` permission first. Then create it, put the id in `Config.Shop.Og`, test the price shows.
+- **OG pass, 99 Robux (Cade's price):** made 2026-12-24, id 2132318045, on sale, in `Config.Shop.Og` (place version 95). Cade owns it as the maker, so the shop says "Yours" for Cade. The price and the click work. Not tested: Roblox's buy box and a real purchase, that needs a second account. The icon is still Roblox's default.
 - **Title font:** Highway Gothic, the road sign letters. Only for the title.
 - **Name:** turned down: Triple Digits, Night Pulls, Project 299, Full Tuck, Project Slab, Pinned. It must say what the game is, be simple, and fit an overcast day.
 - **Astra round 3:** prompt and 9 pictures in `Astra Round 3/`.
