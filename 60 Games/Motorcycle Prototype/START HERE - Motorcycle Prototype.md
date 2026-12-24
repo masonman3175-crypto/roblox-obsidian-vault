@@ -86,7 +86,7 @@ Cade does not like the bike Claude built in Blender (`Bike/build_bike.py`): not 
 - The tag should move like a heavy strap in the game, never like paper.
 - Tag text is a placeholder. It becomes the game name later.
 
-**Credit both authors on a screen players can see before this goes public.** Right now it is only an attribute on `BikeMeshes`.
+**Credit both authors, and the three car authors (see the cars section), on a screen players can see before this goes public.** Right now it is only an attribute on `BikeMeshes`.
 
 `Bike/export_roblox.py` makes the upload files. The big GLBs stay on Cade's PC. `exports/layout.json` says where each piece goes.
 
@@ -143,7 +143,22 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Real trees, grass, turbines and power lines (newest, waiting for Cade's ride)
+### Cars, loading screen, come-and-go landmarks (newest, waiting for Cade's ride)
+Place version 66. Pictures: `Astra Review/World/Traffic at 302.jpg`, `Passing a Truck.jpg`.
+- **Cars:** 9 kinds, 20 going your way and 14 oncoming. Slow lane on the right. They hold their lane and brake behind slower cars and behind you. They streak when you rush past. Code: `Traffic/Traffic.luau`, meshes: `Moto.TrafficMeshes`, numbers: `BikeConfig.Traffic`.
+- **Not there yet:** no crashes (you go through cars), no lane changes.
+- **Windmills:** right side only, one at a time as you ride, about 30 to 40 s, then gone about 2 minutes. **Power line:** left side only, never crosses, 80 to 120 s, then gone 35 to 55 s. Both are `TIMES` in `Speed/Landmarks.luau`. They only change on new road ahead, so nothing pops while you stand still.
+- **Bike blur:** stronger, 8 copies instead of 4 in `Speed/BikeSmear.luau`. `Bike` and `BikeMost` in `BikeConfig.MotionBlur`.
+- **Loading screen:** `ReplicatedFirst.LoadingScreen`. Lane dashes light up, then it fades to a finished world. Gives up after 45 s so nobody gets stuck.
+- **Speed:** cars cost about 1 ms per frame at 300 mph (usual frame 18 ms, 17 without cars; worst 1% 48 ms, 44 without). Slower than version 61 even without cars.
+- To undo: roll the place back to version 61.
+
+Uploaded: Highway Traffic Pack 95962720832200, made by `Traffic/cars.py`. Badges and plates removed. **All CC Attribution, must be credited in the game:**
+- ["Generic passenger car pack" by comrade1280](https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5)
+- ["Mercedes Benz Sprinter 2006" by Max-5532](https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73)
+- ["Truck" by roy.gearloft.in](https://sketchfab.com/3d-models/eda924f23ba04cd5b1e5160abf2320fa)
+
+### Real trees, grass, turbines and power lines
 Place version 61. Picture: `Astra Review/World/Real Trees and Turbines.jpg`.
 - **Trees:** real 3D models from the Blender highway, standing still, about 2,900 pieces. Only close ones rushing past turn into a smeared picture (`NOTICED` in `MotionBlur`). `SmearTint` in `BikeConfig.MotionBlur` matches their color.
 - **Sides:** 420 groups of 5 trees make deep woods on both sides (`WOODS` in `HighwayTest`), plus grass clumps and young trees.

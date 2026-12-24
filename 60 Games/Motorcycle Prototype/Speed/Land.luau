@@ -75,7 +75,7 @@ local function cover(x, z, loop)
 end
 
 -- Fills the terrain from z = -reach to reach, nearest first.
-function Land.build(loop, reach)
+function Land.build(loop, reach, report)
 	local terrain = workspace.Terrain
 	for material, look in Config.Ground do -- never swapped while riding, that flashes white (tested)
 		game:GetService("MaterialService"):SetBaseMaterialOverride(material, look.variant)
@@ -91,7 +91,7 @@ function Land.build(loop, reach)
 	table.sort(starts, function(a, b)
 		return math.abs(a + LONG / 2) < math.abs(b + LONG / 2)
 	end)
-	for _, z0 in starts do
+	for step, z0 in starts do
 		for _, span in { { 13, 205 }, { -205, -33 } } do
 			local x0, x1 = math.floor(span[1] * S / CELL), math.ceil(span[2] * S / CELL)
 			local materials, amounts = {}, {}
@@ -118,6 +118,7 @@ function Land.build(loop, reach)
 			)
 			task.wait()
 		end
+		report(step / #starts)
 	end
 end
 

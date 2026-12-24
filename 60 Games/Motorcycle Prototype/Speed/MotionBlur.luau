@@ -110,7 +110,7 @@ function MotionBlur.new(stage)
 	local self = setmetatable({
 		on = true,
 		profile = Config.MotionBlur.Start,
-		parts = { road = true, lines = true, posts = true, plants = true, bike = true },
+		parts = { road = true, lines = true, posts = true, plants = true, bike = true, traffic = true },
 		stage = stage,
 		dashes = {},
 		rows = {},
@@ -386,7 +386,7 @@ function MotionBlur:update(s, eye, dt)
 		item.beam.Width0, item.beam.Width1 = wide * S, wide * S
 		place(item, shown, -Vector3.yAxis, across, item.tall) -- a Beam's picture hangs down along the Beam
 	end
-	self.stage.landmarks:update()
+	self.stage.landmarks:update(s.lap or 0)
 	for _, item in self.stage.ends do
 		local at = item.part.Position
 		item.part.Position = V(at.X, at.Y, (s.z + item.z) * S)

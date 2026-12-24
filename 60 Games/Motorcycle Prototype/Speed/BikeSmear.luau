@@ -7,8 +7,8 @@ local BikeSmear = {}
 BikeSmear.__index = BikeSmear
 
 local S = Config.StudsPerMeter
-local SPOTS = { -0.5, 0.5, -0.33, 0.33, -0.17, 0.17 } -- where each copy sits along the streak
-local BUZZ = 0.005 -- m
+local SPOTS = { -0.5, 0.5, -0.375, 0.375, -0.25, 0.25, -0.125, 0.125 } -- where each copy sits along the streak
+local BUZZ = 0.0035 -- m
 local HANDS = CFrame.new(0, 0.95, -0.55) -- m, the middle of the bars, seen from the bike
 local SKIP = { -- never in view from the seat, or must stay readable
 	"Wheel__", "Fork__", "Dash", "screen", "ens_", "amber", "leather", "body__steel", "body__alloy", "body__gold",
@@ -34,7 +34,7 @@ function BikeSmear.new(model)
 		end
 		for i, spot in SPOTS do
 			local part = source:Clone()
-			-- Front to back: the first shows 1/7, the next 1/6 of what's left, and so on down to the
+			-- Front to back: the first shows 1/9, the next 1/8 of what's left, and so on down to the
 			-- real bike. That gives every one an equal share.
 			part.Transparency = 1 - 1 / (#SPOTS + 2 - i)
 			part.CastShadow = false

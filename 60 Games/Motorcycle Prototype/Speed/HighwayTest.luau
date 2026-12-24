@@ -20,7 +20,9 @@ local DIRT = Config.MotionBlur.Dirt
 function HighwayTest.wrap(s)
 	-- shortcut: you slide along the wall and the rail with no crash, until crashes get built
 	s.x = math.clamp(s.x, -8.8, 10.3)
-	s.z = (s.z + LOOP / 2) % LOOP - LOOP / 2
+	local jumps = math.floor((s.z + LOOP / 2) / LOOP)
+	s.z -= jumps * LOOP
+	s.lap = (s.lap or 0) - jumps -- how many repeats you have ridden. Up = forward
 end
 
 function HighwayTest.height()
@@ -205,7 +207,7 @@ function HighwayTest.build()
 			left -= 1
 			local x = math.clamp(side + around(spec.spread), low, high)
 			local z = (middle + around(spec.spread) + LOOP / 2) % LOOP - LOOP / 2
-			if not Landmarks.near(x, z, LOOP) then
+			if not Landmarks.near(x) then
 				table.insert(stage.plants, {
 					kind = spec.kind,
 					size = random:NextNumber(spec.size[1], spec.size[2]),
@@ -220,7 +222,7 @@ function HighwayTest.build()
 		while left > 0 and tries < 4000 do
 			tries += 1
 			local x, z = spec[2] + (spec[3] - spec[2]) * random:NextNumber(), random:NextNumber(-LOOP / 2, LOOP / 2)
-			local free = Land.wood(x, z, LOOP) > 0 and not Landmarks.near(x, z, LOOP)
+			local free = Land.wood(x, z, LOOP) > 0 and not Landmarks.near(x)
 			for _, other in groups do
 				local dz = math.abs(z - other.Z)
 				if not free or (x - other.X) ^ 2 + math.min(dz, LOOP - dz) ^ 2 < WOODS_GAP ^ 2 then
@@ -262,7 +264,10 @@ function HighwayTest.build()
 		end
 	end
 	-- Not longer: Roblox simplifies terrain about 1 km away, and then it closes over the road.
-	task.spawn(Land.build, LOOP, LAND)
+	stage.land = 0 -- how much of the land is built, 0 to 1
+	task.spawn(Land.build, LOOP, LAND, function(part)
+		stage.land = part
+	end)
 	stage.loop = LOOP
 	function stage.ground(x, z)
 		return Land.ground(x, z, LOOP, LAND)
