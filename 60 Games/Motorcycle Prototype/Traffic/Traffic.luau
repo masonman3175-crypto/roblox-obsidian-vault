@@ -1,6 +1,7 @@
 -- Other cars. They hold their lane and their speed, and slow down behind a slower one.
 -- Cars you leave behind are used again far ahead, with a new color.
--- shortcut: no crashes and no lane changes yet
+-- Hitting them is in Crash.
+-- shortcut: no lane changes, and they don't move when you hit them
 local Config = require(script.Parent.BikeConfig)
 local Meshes = script.Parent.TrafficMeshes
 
@@ -155,8 +156,14 @@ function Traffic.new(loop)
 			local lane = lanes[(i - 1) % #lanes + 1]
 			local kind = lane.kinds[((i - 1) // #lanes + first) % #lane.kinds + 1] -- takes turns, so there is always an 18-wheeler somewhere
 			local list = bodies(kind, self.folder, 0)
+			local wide, half = 0, 0 -- m, for crashes
+			for _, body in list do
+				local at, size = body.offset.Position / S, body.part.Size / S
+				wide = math.max(wide, 2 * math.abs(at.X) + size.X)
+				half = math.max(half, math.abs(at.Z) + size.Z / 2)
+			end
 			table.insert(list, shade(kind, self.folder))
-			local car = { kind = kind, lane = lane, long = LONG[kind], list = list, first = #self.parts, z = 0, speed = 0, want = 0 }
+			local car = { wide = wide - 0.1, half = half, kind = kind, lane = lane, long = LONG[kind], list = list, first = #self.parts, z = 0, speed = 0, want = 0 }
 			for _, body in list do
 				table.insert(self.parts, body.part)
 			end
@@ -196,7 +203,7 @@ function Traffic:drop(car, s, from, to)
 		end
 		if free then
 			local mph = car.lane.mph
-			car.z, car.placed = z, true
+			car.z, car.placed, car.gap = z, true, nil
 			car.want = self.random:NextNumber(mph[1], mph[2]) * 0.44704
 			car.speed = car.want
 			car.x = car.lane.x + self.random:NextNumber(-0.25, 0.25) * (if car.long > 10 then 0.4 else 1)

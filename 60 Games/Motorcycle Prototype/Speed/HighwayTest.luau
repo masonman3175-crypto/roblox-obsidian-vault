@@ -17,9 +17,13 @@ local PAINT = Color3.fromRGB(196, 198, 200)
 local ROAD = Color3.fromRGB(142, 136, 128) -- darkens the asphalt photo. Dry was 156, 149, 139
 local DIRT = Config.MotionBlur.Dirt
 
+-- What you can ride into. x = its face, away = which way it pushes you, tall = m
+HighwayTest.walls = {
+	{ x = -9.45, away = 1, tall = 1.15 },
+	{ x = 10.88, away = -1, tall = 0.75 },
+}
+
 function HighwayTest.wrap(s)
-	-- shortcut: you slide along the wall and the rail with no crash, until crashes get built
-	s.x = math.clamp(s.x, -8.8, 10.3)
 	local jumps = math.floor((s.z + LOOP / 2) / LOOP)
 	s.z -= jumps * LOOP
 	s.lap = (s.lap or 0) - jumps -- how many repeats you have ridden. Up = forward

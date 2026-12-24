@@ -143,7 +143,18 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Damp road (newest, waiting for Cade's ride)
+### Start screen, crashes, new lens (newest, waiting for Cade's ride)
+Place version 88. To undo: version 85. Photos: `Photos/Start screen and crashes/`.
+- **Menus** (`Speed/Menus.luau`, replaces PauseMenu): start screen (Ride, Settings, Controls), pause (P), and the black screen with "Respawn?" 1 s after a crash (click, R or Enter). Traffic keeps driving behind the start screen. The long line of keys at the top is gone, the Controls page has them. F3, F4, B, N, K still work.
+- **Crashes** (`Speed/Crash.luau`, numbers in `Config.Crash`): side of a car ends it above 180 mph, the back of a car when you are 45 mph faster than it, walls at 35 mph sideways (7 when riding above 180). Anything softer bounces you off. Leaning into a wall stands the bike up, so it no longer goes through.
+- You start on the right shoulder, not in a lane, so nobody hits you while you stand still.
+- **Sounds** (`Config.Sounds`): Cade's own clicks from Park It Anyway (UI Kit/Sounds). Hits: Pro Sound Effects 9120387358 and 9116546326, free in the Creator Store.
+- **Lens:** second layer `Lighting/Lens Wear.png` (98873934566960, made by `lens_wear.py`): glove wipes, hair scratches, dried specks, a little split color at the edge. `Config.Lens.WearStrength`. Also a wobble: the picture slants a little when the view shakes, like a real action cam (`Config.Lens.Wobble`). A true fisheye bend can't be done in Roblox.
+- **Road:** damp layer 12% weaker (`DampRoad.Transparency`).
+- Tested with a robot rider, 10 rides per speed: 30-70 mph never died, 80-105 died 2 times, 120-160 died 8, 230-270 died 10. Never stuck in a car. 17.5 ms a frame.
+- Not there yet: cars don't move when you hit them, no crash animation, settings are forgotten when you leave. Gamepad menus not tried.
+
+### Damp road (Cade: real enough, a tiny bit less)
 Place version 85. To undo: version 83. Photos: `Astra Round 2/Step 3 Damp Road/`. Details: [[60 Games/Motorcycle Prototype/Road/README|Road]].
 - One see-through picture over each side of the highway: damp parts are dark and smooth so they catch the sky, dry parts show the plain asphalt. Dark spots along the wheel tracks and shoulder are in it. No water.
 - The old 252 dark Beams are gone, and so is the flat shine on the whole road (`Reflectance`). The asphalt itself is duller now.
@@ -165,7 +176,7 @@ Place version 83. To undo: version 81. Photos: `Astra Round 2/Step 2 Shadows and
 
 ### Pause menu, loading, smaller tag, first new traffic blur (blur replaced, see above)
 Place version 81. To undo all of it: version 77. Astra's answer: `Astra Round 2/Astra Answer 2.md`. Photos: `Astra Round 2/Step 1 Traffic Blur/`.
-- **Pause menu:** P (gamepad: d-pad down). Resume, Restart, Settings. The ride freezes and goes quiet. Esc belongs to Roblox. Code: `Speed/PauseMenu.luau`, replaces the old Settings page. Its key is in `Inputs.MenuContext`, the riding keys (`RideContext`) are off while it's open.
+- **Pause menu:** P (gamepad: d-pad down). Resume, Restart, Settings. The ride freezes and goes quiet. Esc belongs to Roblox. Now part of `Speed/Menus.luau`. Old code: `Speed/PauseMenu.luau`, replaces the old Settings page. Its key is in `Inputs.MenuContext`, the riding keys (`RideContext`) are off while it's open.
 - **Loading:** Roblox can't preload SurfaceAppearance or MaterialVariant pictures, they only load once on screen. So `RideBike` lines up all traffic meshes behind the loading screen and waits until picture memory stops changing, twice. Only tested on a PC that already had most files.
 - **Tag:** 0.7 of the old size, swings more. Knobs at the top of `BikeModel`: `TAG_SIZE`, `SWING`, `SPRING`.
 - **Traffic blur (Astra step 1):** 2 copies instead of 4, no wheels or lamps, for the semi only the trailer. The streak is capped at 4 pixels on the screen (3 for the semi). Knobs: `Config.TrafficBlur`.
@@ -245,7 +256,7 @@ Place version 67. Photos and the Astra prompt: `Astra Traffic/`.
 ### Cars, loading screen, come-and-go landmarks
 Place version 66. Pictures: `Astra Review/World/Traffic at 302.jpg`, `Passing a Truck.jpg`.
 - **Cars:** 9 kinds, 20 going your way and 14 oncoming. Slow lane on the right. They hold their lane and brake behind slower cars and behind you. They streak when you rush past. Code: `Traffic/Traffic.luau`, meshes: `Moto.TrafficMeshes`, numbers: `BikeConfig.Traffic`.
-- **Not there yet:** no crashes (you go through cars), no lane changes.
+- **Not there yet:** no lane changes.
 - **Windmills:** right side only, one at a time as you ride, about 30 to 40 s, then gone about 2 minutes. **Power line:** left side only, never crosses, 80 to 120 s, then gone 35 to 55 s. Both are `TIMES` in `Speed/Landmarks.luau`. They only change on new road ahead, so nothing pops while you stand still.
 - **Bike blur:** stronger, 8 copies instead of 6 in `Speed/BikeSmear.luau`. `Bike` and `BikeMost` in `BikeConfig.MotionBlur`.
 - **Loading screen:** `ReplicatedFirst.LoadingScreen`. Lane dashes light up, then it fades to a finished world. Gives up after 45 s so nobody gets stuck.
