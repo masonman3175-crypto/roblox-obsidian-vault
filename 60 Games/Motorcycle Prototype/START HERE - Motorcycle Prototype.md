@@ -141,7 +141,22 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Arms fixed (waiting for Cade's ride)
+### Arms out (newest, waiting for Cade's ride)
+Cade said the fixed arms looked like T-Rex arms. The elbows were folded to about 100 degrees and tucked in. Now the shoulders sit further back, the elbows open to 115 to 136 degrees and flare out about 6 cm more. Place version 53. Picture: `Astra Review/Arms Fixed/Arms Out.jpg`.
+
+| `BikeConfig.Rider` | Old | Now |
+|---|---|---|
+| ShoulderHeight | 1.075 | 1.10 |
+| ShoulderBack | 0.16 | 0.27 |
+| ShoulderOut | 0.185 | 0.20 |
+| HandTurn | 10 | 12 |
+| ElbowOut | 0.18 | 1.1 |
+
+- Put the old numbers back to undo it. `ElbowOut` is the flare.
+- Trade: wrists bend 21 to 30 degrees when riding, before about 16. Slow turns with the bars turned far still bend the inner wrist a lot (51 degrees at 15 degrees of bar).
+- The faint dome on the horizon in some pictures is the windscreen's top edge, not a hill.
+
+### Arms fixed (older, numbers below are from before Arms out)
 The old elbow was 43 cm out to the side, so the hand and forearm disagreed by about 62 degrees even when stopped. Now both shoulders hang from one chest that leans late and turns into the corner, the elbows hang down, and the hand sits 10 degrees turned in on the grip and rolls to follow the forearm. Numbers are in `BikeConfig.Rider`. Same uploaded arms, bike, camera and handling.
 
 | Wrist bend, degrees | Before avg / worst | After avg / worst |
