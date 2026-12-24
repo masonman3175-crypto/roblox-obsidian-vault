@@ -1,5 +1,7 @@
 # Overcast sky and lighting (installed 2026-12-23)
 
+> Light numbers now live in `Moto.LightLooks`, see [[60 Games/Motorcycle Prototype/Lighting/README|Lighting]]. The new sky below was colored for the old light, so rebuild it before uploading.
+
 ![[In game 1.jpg]]
 
 - Source: [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky), Poly Haven, CC0. 4k HDR, not kept in the repo.

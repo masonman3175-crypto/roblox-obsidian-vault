@@ -29,6 +29,7 @@ First-person realistic motorcycle on an empty test surface. The goal is ride fee
 | `Moto.BikeMeshes` | The uploaded bike and arm pieces. Names are `<moving group>__<material>_<number>` |
 | `Moto.TestGround` | Endless ground: repeats every 560 m and moves the bike back one repeat |
 | `Moto.SpeedBlur` | Draws the lane dashes and posts so they can smear, see below |
+| `Moto.LightLooks`, `Moto.ContactShadow` | Four light looks (L), soft dark patch under the bike (K) |
 | `Moto.BikeAudio`, `Moto.Telemetry` | Placeholder sound, F3 numbers |
 | `ReplicatedStorage.Inputs.RideContext` | Key and gamepad bindings |
 | `StarterPlayerScripts.RideBike` | Runs it all each frame |
@@ -214,3 +215,8 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - After Cade's ride: aggressive blur is the default, 40% less shake going straight (`Effects.StraightShake`), bike and hands blur with head shake (key 5), trees and lines reach 900 m. Place version 34.
 - Still open: lighting, arms hang straight down, trees in rows, highway and signs not in the game, puddles after rain.
 - Pictures and prompt: `Astra Audit/`.
+
+### Lighting and shadow (2026-12-23, waiting for Cade's OK)
+- Milestone 1 from `Astra Audit/Astra Answer.md`. Horizon no longer goes dark, bike sits on the road. No uploads. Place version 38.
+- Pictures, numbers and undo: [[60 Games/Motorcycle Prototype/Lighting/README|Lighting]].
+- Next in Astra's order, only after Cade's OK: less blur on the bike and hands, then blur strengths per surface, then the Blender highway.
