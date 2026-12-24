@@ -105,7 +105,7 @@ function HighwayTest.build()
 			add(V(0.3, 0.01, LOOP), CFrame.new(x, 0.003, z), PAINT, Enum.Material.SmoothPlastic)
 		end
 	end
-	for z = -LOOP * 1.5 + PIECE / 2, LOOP * 1.5, PIECE do
+	for z = -LOOP * 2.5 + PIECE / 2, LOOP * 2.5, PIECE do -- long enough that the end is never seen
 		local concrete = Instance.new("Decal") -- a Decal can be brightened, a mesh's own texture can't
 		concrete.Face = Enum.NormalId.Right -- the side you ride on
 		concrete.Color3 = Color3.new(1.5, 1.42, 1.28)
@@ -127,7 +127,7 @@ function HighwayTest.build()
 		d.Parent = p
 		return p
 	end
-	for z = -LOOP * 1.5 + 45, LOOP * 1.5, 90 do
+	for z = -LOOP * 2.5 + 45, LOOP * 2.5, 90 do
 		local wave = 2 * math.pi * z / LOOP -- repeats with the loop
 		far(150 + 20 * math.sin(wave), 2, z, math.pi / 2)
 		far(-150 + 20 * math.cos(wave), 4, z, -math.pi / 2)

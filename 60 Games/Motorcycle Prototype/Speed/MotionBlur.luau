@@ -5,7 +5,8 @@
 --   * Things that stand alone (posts, trees, bushes) smear by how fast each one really crosses
 --     your view, so near ones streak and far ones stay sharp.
 --   * Lane dashes stretch and get fainter by the same amount.
--- The bike is never touched, so it stays sharp.
+--   * The bike and hands ride along with you, so they only blur when your head shakes against
+--     them. That uses Roblox's own near focus blur, which goes soft in every direction.
 local Config = require(script.Parent.BikeConfig)
 
 local MotionBlur = {}
@@ -17,13 +18,13 @@ local WHITE, STEEL, DARK = Color3.fromRGB(196, 198, 200), Color3.fromRGB(92, 94,
 
 local LANES = { -23.25, -19.5, -16, -3.5, 0, 3.75 }
 local DASH, DASH_WIDTH, DASH_EVERY = 6, 0.15, 18
-local DASH_AHEAD, DASH_HALF = 150, 198 -- m. Dashes cover this far past the rider's middle point, plus HALF each way.
+local DASH_AHEAD, DASH_HALF = 350, 396 -- m. Dashes cover this far past the rider's middle point, plus HALF each way.
 
 -- Upright things in rows along the road. strips: { middle height, height, color }
 local ROWS = {
 	{ x = 11.08, every = 2, first = 1, width = 0.12, ahead = 20, half = 40, rail = true, strips = { { 0.22, 0.46, STEEL } } },
-	{ x = 11.7, every = 36, first = 0, width = 0.12, ahead = 150, half = 216, strips = { { 0.35, 0.7, WHITE }, { 0.82, 0.24, DARK }, { 0.995, 0.11, WHITE } } },
-	{ x = -9.75, every = 36, first = 18, width = 0.09, ahead = 150, half = 216, strips = { { 1.21, 0.13, WHITE } } },
+	{ x = 11.7, every = 36, first = 0, width = 0.12, ahead = 350, half = 396, strips = { { 0.35, 0.7, WHITE }, { 0.82, 0.24, DARK }, { 0.995, 0.11, WHITE } } },
+	{ x = -9.75, every = 36, first = 18, width = 0.09, ahead = 350, half = 396, strips = { { 1.21, 0.13, WHITE } } },
 }
 
 -- Pictures of plants: [1] sharp, then smeared by LEVELS meters. wide, tall: size of the sharp one in meters.
@@ -41,7 +42,7 @@ local GRASS = { "MotoGrass", "MotoGrass", "MotoGrass2", "MotoGrass3" }
 local BARRIER = { 112206530041375, 132335956043544, 90734255178403, 139787294289838 }
 local BLADES = { 98918123265328, 113205115769598, 102861377559725, 134501723603511 }
 local BLADE_ROWS = { { 11.25, 0.55 }, { 12.3, 0.7 }, { -9.35, 0.4 } } -- { x, height }
-local BLADE_LONG = 240
+local BLADE_LONG = 560
 
 -- The picture whose smear is closest. Sticks to the old one near the border, so it can't flicker between two.
 local function pick(levels, smear, old)
@@ -82,7 +83,7 @@ function MotionBlur.new(stage)
 	local self = setmetatable({
 		on = true,
 		profile = Config.MotionBlur.Start,
-		parts = { road = true, lines = true, posts = true, plants = true },
+		parts = { road = true, lines = true, posts = true, plants = true, bike = true },
 		stage = stage,
 		dashes = {},
 		rows = {},
@@ -142,7 +143,8 @@ function MotionBlur.new(stage)
 	end
 	local ids = {}
 	local plantHolder = holder("Plants")
-	for _, plant in stage.plants do
+	for i = 1, #stage.plants * 2 do -- two repeats, so trees start far off in the haze
+		local plant = stage.plants[(i - 1) // 2 + 1]
 		local kind = KINDS[plant.kind]
 		local tall = kind.tall * plant.size
 		local item = strip(plantHolder, tall, Config.MotionBlur.PlantTint, 1)
@@ -151,7 +153,7 @@ function MotionBlur.new(stage)
 		item.beam.TextureLength, item.beam.TextureSpeed = 1, 0
 		item.beam.Texture = asset(kind.ids[1])
 		item.kind, item.size, item.tall, item.level = kind, plant.size, tall, 1
-		item.middle = plant.at + V(0, tall / 2, 0)
+		item.middle = plant.at + V(0, tall / 2, i % 2 * stage.loop)
 		table.insert(self.plants, item)
 	end
 	for _, kind in KINDS do
@@ -181,6 +183,12 @@ function MotionBlur.new(stage)
 	task.spawn(function()
 		game:GetService("ContentProvider"):PreloadAsync(ids)
 	end)
+	local near = Instance.new("DepthOfFieldEffect")
+	near.Name = "BikeBlur"
+	near.FarIntensity, near.NearIntensity = 0, 0
+	near.FocusDistance, near.InFocusRadius = 30, 10 -- studs. Tested: softens the bike and hands, leaves the road alone
+	near.Parent = game:GetService("Lighting")
+	self.near, self.nearNow = near, 0
 	self.folder.Parent = workspace
 	return self
 end
@@ -233,6 +241,7 @@ function MotionBlur:update(s, eye, dt)
 
 	self:updateRoad(s)
 	self:updateDashes(s)
+	self:updateBike(s, eye, dt)
 	local forward = -math.cos(s.heading)
 
 	local shutter = self:shutter("posts")
@@ -273,11 +282,12 @@ function MotionBlur:update(s, eye, dt)
 
 	-- Near plants every frame, far ones take turns.
 	shutter = self:shutter("plants")
-	local center = s.z + forward * 130
+	local center = s.z + forward * 400
+	local span = loop * 2
 	self.turn = (self.turn + 1) % 8
 	for i, item in self.plants do
 		local at = item.middle
-		local shown = at + V(0, 0, math.round((center - at.Z) / loop) * loop)
+		local shown = at + V(0, 0, math.round((center - at.Z) / span) * span)
 		local near = math.abs(shown.Z - eye.Z) < 60
 		if not near and i % 8 ~= self.turn and shown == item.shown then
 			continue
@@ -301,9 +311,24 @@ function MotionBlur:update(s, eye, dt)
 	end
 end
 
+-- The bike and hands: how far they swing across the view while the shutter is open.
+function MotionBlur:updateBike(s, eye, dt)
+	local bike = CFrame.new(s.x, 0, s.z) * CFrame.Angles(0, s.heading, 0) * CFrame.Angles(0, 0, s.lean)
+	local seat = bike:ToObjectSpace(eye)
+	local old = self.seat or seat
+	self.seat = seat
+	local hands = CFrame.new(0, 0.95, -0.55) -- m, the middle of the bars
+	local moved = (seat:ToObjectSpace(hands).Position - old:ToObjectSpace(hands).Position) * V(1, 1, 0)
+	local smear = moved.Magnitude / math.max(dt, 1 / 1000) * self:shutter("bike") -- m
+	local c = Config.MotionBlur
+	local want = math.min(smear * 200 * c.Bike, 1) * c.BikeMost
+	self.nearNow += (want - self.nearNow) * (1 - math.exp(-dt * 20))
+	self.near.NearIntensity = self.nearNow
+end
+
 -- Road, grass and wall slide along themselves, so one number does all of them.
 function MotionBlur:updateRoad(s)
-	local z = math.round((s.z - math.cos(s.heading) * 70) / 4) * 4
+	local z = math.round((s.z - math.cos(s.heading) * 230) / 4) * 4
 	for _, row in self.blades do
 		row.part.Position = V(row.x, row.y, z) * S
 	end
@@ -347,6 +372,7 @@ function MotionBlur:updateDashes(s)
 end
 
 function MotionBlur:destroy()
+	self.near:Destroy()
 	self.folder:Destroy()
 end
 
