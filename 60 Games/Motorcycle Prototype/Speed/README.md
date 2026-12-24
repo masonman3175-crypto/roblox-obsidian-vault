@@ -25,7 +25,8 @@ Roblox has no motion blur, no custom shaders and no way to read the screen each 
 | Trees and bushes | Swaps to pictures smeared 0.4, 1.0 or 2.2 m, picked per plant by how fast it crosses the view | textured Beams that face the rider |
 | Guardrail posts, reflectors | Beam as wide as the real smear, fainter by the same amount | `ROWS` in `MotionBlur` |
 | Lane dashes | Longer, soft ends. Wider and fainter when changing lanes | Beams |
-| Bike, hands, dash, sky, far trees | Never touched | |
+| Bike, hands, dash | Go soft when your head shakes against them. Soft in all directions, not streaky | `DepthOfFieldEffect` BikeBlur, near blur only |
+| Sky, far trees | Never touched | |
 
 - `build_maps.py` makes every smeared picture and `Barrier.glb` from our own maps. `Smear levels.png` shows them.
 - `MotionBlur.luau` and `HighwayTest.luau` are copies of the modules in `ReplicatedStorage.Moto`.
@@ -34,7 +35,7 @@ Roblox has no motion blur, no custom shaders and no way to read the screen each 
 
 ## Keys
 
-B blur on or off. N strength: subtle 1/240, natural 1/120, cinematic 1/80 (start), aggressive 1/60. 1 road, 2 lines, 3 posts, 4 plants.
+B blur on or off. N strength: subtle 1/240, natural 1/120, cinematic 1/80, aggressive 1/60 (start, Cade's pick). 1 road, 2 lines, 3 posts, 4 plants, 5 bike and hands.
 
 ## Go back
 
@@ -50,6 +51,8 @@ B blur on or off. N strength: subtle 1/240, natural 1/120, cinematic 1/80 (start
 
 - Smear matched real travel within 1 cm at 60, 134, 200, 268 and 315 mph.
 - Two single slow frames (40 and 47 ms) in the whole test, probably a picture loading for the first time (unverified).
+
+Later the same day everything was drawn out to about 900 m (trees used to start at 400 m in plain view) and the bike blur was added. Script time is now 0.8 to 1.0 ms a frame, worst 1% up to 2.1 ms, still 60 fps. That is about 0.6 ms more than with blur off.
 
 ## Not done or not checked
 
