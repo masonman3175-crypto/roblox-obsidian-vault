@@ -143,7 +143,18 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Pause menu, loading, smaller tag, new traffic blur (newest, waiting for Cade's ride)
+### Strong traffic blur back, shadows under the cars (newest, waiting for Cade's ride)
+Place version 83. To undo: version 81. Photos: `Astra Round 2/Step 2 Shadows and Strong Blur/`.
+- **Traffic blur:** Cade liked the old strong one more than Astra's capped one. It's back at the full old length, now 6 faint copies instead of 4, so the edges blend. No pixel cap. **Don't cap it again.** Knobs: `Config.TrafficBlur` (Copies, Near), length: `Config.Traffic.Smear`.
+- The van's, box truck's and 18-wheeler's heaviest parts and the 18-wheeler's small lights are not copied. The lights turned into rows of dots.
+- **Shadows (Astra step 2):** one picture per vehicle, baked from our own models by `Traffic/shadows.js`, dark at every tire. Still one Beam per car. Sizes and picture ids: `SHADOWS` in `Traffic`.
+- Darker than Astra asked (about .6 under the body and .9 under the tires, not .35 and .7). His numbers could barely be seen on our road.
+- The van's model hung 8 cm above the road, now lowered (`HOVER`).
+- Speed, 1200 frames near 290 mph, same traffic, measured with the first, lighter shadow pictures: blur off 17.9 and 18.3 ms average, on 18.5 and 18.8. p99 the same (35.4 to 35.8).
+- 20 pictures uploaded, 10 in use. The lighter "Shadow <kind>" ones without a 2 are spare.
+- **Next in Astra's list, not started:** damp asphalt.
+
+### Pause menu, loading, smaller tag, first new traffic blur (blur replaced, see above)
 Place version 81. To undo all of it: version 77. Astra's answer: `Astra Round 2/Astra Answer 2.md`. Photos: `Astra Round 2/Step 1 Traffic Blur/`.
 - **Pause menu:** P (gamepad: d-pad down). Resume, Restart, Settings. The ride freezes and goes quiet. Esc belongs to Roblox. Code: `Speed/PauseMenu.luau`, replaces the old Settings page. Its key is in `Inputs.MenuContext`, the riding keys (`RideContext`) are off while it's open.
 - **Loading:** Roblox can't preload SurfaceAppearance or MaterialVariant pictures, they only load once on screen. So `RideBike` lines up all traffic meshes behind the loading screen and waits until picture memory stops changing, twice. Only tested on a PC that already had most files.
@@ -161,7 +172,6 @@ Place version 81. To undo all of it: version 77. Astra's answer: `Astra Round 2/
 - The rounds differ far more (17 to 25 ms) than the versions do, so there is no proven speed gain. GPU 6 to 9 ms, our scripts 3 to 4 ms, Roblox's render work on the CPU 12 to 20 ms: that last one is the next bottleneck.
 - The slow frames also come with traffic blur off, and in the worst ones neither our scripts, the GPU nor render CPU time explains the length. Cause unverified. The MicroProfiler library gave empty recordings.
 - Not done: 60 fps video, a semi with zero copies side by side (blur off looks almost the same).
-- **Next in Astra's list, not started:** contact shadows, then damp asphalt.
 
 ### Astra round 2 (answered, step 1 built, see above)
 Prompt and 9 pictures: `Astra Round 2/`. Asks about the traffic blur copies, contact shadows, damp road, living traffic and frame time. Nothing on that list is built yet.

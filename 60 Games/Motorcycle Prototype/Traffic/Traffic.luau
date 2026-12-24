@@ -22,6 +22,20 @@ local LANES = {
 	{ x = -14.25, way = -1, mph = { 86, 96 }, kinds = { "Sedan", "Coupe" } },
 }
 local LONG = { Sedan = 4.4, Wagon = 4.4, Hatchback = 4, Compact = 3.3, Coupe = 4.2, Minivan = 4.6, Suv = 4.6, Van = 6, Truck = 14.2, Semi = 21.8 } -- m
+local HOVER = { Van = 0.083 } -- m. This model's wheels hang above the road, so it gets lowered.
+-- The shadow on the road, one picture per kind, front at the bottom. Baked from the models by Traffic/shadows.js. Sizes in m.
+local SHADOWS = {
+	Compact = { long = 3.99, wide = 2.24, picture = "rbxassetid://129740403783073" },
+	Coupe = { long = 4.89, wide = 2.51, picture = "rbxassetid://138082268876190" },
+	Hatchback = { long = 4.67, wide = 2.28, picture = "rbxassetid://109753907645424" },
+	Minivan = { long = 5.23, wide = 2.33, picture = "rbxassetid://85112311904887" },
+	Sedan = { long = 4.96, wide = 2.29, picture = "rbxassetid://86152990828498" },
+	Suv = { long = 5.25, wide = 2.42, picture = "rbxassetid://107179762064294" },
+	Truck = { long = 14.61, wide = 3.32, picture = "rbxassetid://95864242911237" },
+	Van = { long = 6.77, wide = 2.59, picture = "rbxassetid://86977834301852" },
+	Wagon = { long = 5.09, wide = 2.32, picture = "rbxassetid://88573096423037" },
+	Semi = { long = 22.42, wide = 3.12, picture = "rbxassetid://96171188460457" },
+}
 local LOOK = Config.TrafficLook
 local BOXES = { rgb(178, 180, 180), rgb(150, 153, 155), rgb(74, 88, 104), rgb(108, 60, 52) }
 local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, the Body's gets tinted
@@ -42,6 +56,11 @@ local GAP = 25 -- m of free road a new car needs on both ends
 local BLUR = Config.TrafficBlur
 local TAKEOVER = 0.15 -- s. Copies fade in this fast when they jump to another car
 
+-- Where copy i sits along the streak, -0.5 to 0.5: the two ends first, then inward.
+local function spot(i)
+	return (0.5 - (i - 1) // 2 / BLUR.Copies) * (if i % 2 == 1 then -1 else 1)
+end
+
 local function paint(list, car)
 	for _, body in list do
 		if body.look == "Body" or body.look == "Cab" or body.look == "Trailer" then
@@ -60,7 +79,7 @@ local function bodies(kind, folder, transparency, only)
 	local list = {}
 	for look, style in LOOKS do
 		local source = Meshes:FindFirstChild(`{kind}_{look}`)
-		if source and (not only or table.find(only, look)) then
+		if source and (not only or (table.find(only, look) and not table.find(BLUR.Skip, source.Name))) then
 			local p = source:Clone()
 			p.Size *= S -- the file is in meters
 			p.Material, p.Reflectance, p.Transparency = style.material, style.shine, transparency
@@ -74,56 +93,10 @@ local function bodies(kind, folder, transparency, only)
 			p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
 			p.CFrame = CFrame.new(0, -300, 0)
 			p.Parent = folder
-			table.insert(list, { part = p, look = look, offset = CFrame.new(source:GetAttribute("Offset") * S) })
+			table.insert(list, { part = p, look = look, offset = CFrame.new((source:GetAttribute("Offset") - V(0, HOVER[kind] or 0, 0)) * S) })
 		end
 	end
 	return list
-end
-
--- Two opposite corners of a car, in studs.
-local function corners(list)
-	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
-	for _, body in list do
-		low = low:Min(body.offset.Position - body.part.Size / 2)
-		high = high:Max(body.offset.Position + body.part.Size / 2)
-	end
-	return low, high
-end
-
--- How many pixels a car smears across the screen if it moves by slide (studs). Follows the four long edges
--- of the car to the closest spot you can still see, because that spot moves the most.
-local function smeared(camera, frame, low, high, slide)
-	local most = 0
-	for i = 0, 3 do
-		local x, y = if i % 2 == 0 then low.X else high.X, if i < 2 then low.Y else high.Y
-		local far, near = frame * V(x, y, low.Z), frame * V(x, y, high.Z)
-		local a, seen = camera:WorldToViewportPoint(far)
-		local b, seenNear = camera:WorldToViewportPoint(near)
-		if a.Z < b.Z then
-			far, near, seen, seenNear = near, far, seenNear, seen
-		end
-		if seen then
-			if not seenNear then -- it leaves the screen somewhere in between
-				local out = near
-				near = far
-				for _ = 1, 6 do
-					local middle = (near + out) / 2
-					local _, inside = camera:WorldToViewportPoint(middle)
-					if inside then
-						near = middle
-					else
-						out = middle
-					end
-				end
-			end
-			a, b = camera:WorldToViewportPoint(near - slide / 2), camera:WorldToViewportPoint(near + slide / 2)
-			if a.Z < 0.1 or b.Z < 0.1 then
-				return math.huge -- behind the camera, the numbers mean nothing there
-			end
-			most = math.max(most, Vector2.new(a.X - b.X, a.Y - b.Y).Magnitude)
-		end
-	end
-	return most
 end
 
 -- Each color comes up as often as its share says.
@@ -142,21 +115,22 @@ local function pickPaint(random)
 	return LOOK.Paints[1].paint
 end
 
--- The soft dark patch under a car.
+-- The shadow under a car.
 local function shade(kind, folder)
 	local part = Instance.new("Part")
 	part.Name, part.Size, part.Transparency, part.Anchored = "Shade", Vector3.one * 0.1, 1, true
 	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
 	local flat = CFrame.fromMatrix(Vector3.zero, Vector3.zAxis, Vector3.xAxis)
 	local a, b, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
-	local half = LONG[kind] * 0.68
-	a.CFrame, b.CFrame = flat + V(0, 0, -half) * S, flat + V(0, 0, half) * S
+	local shadow = SHADOWS[kind]
+	local half = shadow.long / 2
+	a.CFrame, b.CFrame = flat + V(0, 0, half) * S, flat + V(0, 0, -half) * S
 	a.Parent, b.Parent = part, part
 	beam.Attachment0, beam.Attachment1 = a, b
 	beam.CurveSize0, beam.CurveSize1, beam.Segments = 0, 0, 1
-	beam.Width0, beam.Width1 = 3.6 * S, 3.6 * S
+	beam.Width0, beam.Width1 = shadow.wide * S, shadow.wide * S
 	beam.FaceCamera, beam.LightInfluence = false, 0
-	beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = "rbxasset://textures/particles/smoke_main.dds", Enum.TextureMode.Stretch, 1, 0
+	beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = shadow.picture, Enum.TextureMode.Stretch, 1, 0
 	beam.Color, beam.Transparency = ColorSequence.new(Color3.new()), NumberSequence.new(0)
 	beam.Parent = part
 	part.Parent = folder
@@ -192,16 +166,15 @@ function Traffic.new(loop)
 	-- See-through copies, one set per kind and side, lent to whichever car is rushing past you.
 	for kind in LONG do
 		for _, way in { 1, -1 } do
-			local style = BLUR[kind] or BLUR.Cars
-			local set = { style = style, layers = {}, parts = {}, targets = {}, away = {}, shown = 0 }
-			for i in style.Spots do
-				set.layers[i] = bodies(kind, self.folder, style.Clear, style.Copy)
+			local set = { layers = {}, parts = {}, targets = {}, away = {}, shown = 0 }
+			for i = 1, BLUR.Copies do
+				-- The first shows 1/7, the next 1/6 of what's left, and so on. That gives every one an equal share.
+				set.layers[i] = bodies(kind, self.folder, 1 - 1 / (BLUR.Copies + 2 - i), BLUR.Parts)
 				for _, body in set.layers[i] do
 					table.insert(set.parts, body.part)
 					table.insert(set.away, CFrame.new(0, -300, 0))
 				end
 			end
-			set.low, set.high = corners(set.layers[1])
 			self.ghosts[kind .. way] = set
 		end
 	end
@@ -307,30 +280,15 @@ function Traffic:update(s, eye, shutter, dt)
 		if car.placed then
 			local set = self.ghosts[car.kind .. car.lane.way]
 			local far = math.max(0, math.abs(car.z - s.z) - car.long / 2) -- to its closest end
-			if far < set.style.Near and far < set.far then
+			if far < BLUR.Near and far < set.far then
 				set.car, set.far = car, far
 			end
 		end
 	end
-	local camera = workspace.CurrentCamera
-	local scale = camera.ViewportSize.Y / 1080
 	for _, set in self.ghosts do
-		local car, style = set.car, set.style
-		local streak = if car then math.min(math.abs(mine - car.speed * car.lane.way) * shutter * c.Smear, style.Most) else 0
-		local show = 0
-		if streak > 0.01 then
-			local pixels = smeared(camera, car.frame, set.low, set.high, V(0, 0, streak * S)) / scale
-			for _ = 1, 3 do -- shrinking isn't perfectly even, so check again
-				if pixels <= style.MostPixels then
-					break
-				end
-				streak *= math.max(style.MostPixels / pixels, 0.05)
-				pixels = smeared(camera, car.frame, set.low, set.high, V(0, 0, streak * S)) / scale
-			end
-			if pixels <= style.MostPixels * 1.1 then
-				show = math.clamp(pixels / style.LeastPixels - 1, 0, 1) * math.clamp((style.Near - set.far) / BLUR.Fade, 0, 1)
-			end
-		end
+		local car = set.car
+		local streak = if car then math.abs(mine - car.speed * car.lane.way) * shutter * c.Smear else 0
+		local show = if streak < 0.03 then 0 else math.clamp((BLUR.Near - set.far) / BLUR.Fade, 0, 1)
 		if show == 0 then
 			if set.used then
 				set.used = nil
@@ -339,16 +297,18 @@ function Traffic:update(s, eye, shutter, dt)
 			continue
 		end
 		set.shown = math.min(show, (if set.used == car then set.shown else 0) + dt / TAKEOVER)
-		local clear = math.round((1 - (1 - style.Clear) * set.shown) * 100) / 100
-		if clear ~= set.clear then
-			set.clear = clear
-			for _, part in set.parts do
-				part.Transparency = clear
+		local shown = math.round(set.shown * 20) / 20
+		if shown ~= set.last then
+			set.last = shown
+			for i, layer in set.layers do
+				for _, body in layer do
+					body.part.Transparency = 1 - shown / (BLUR.Copies + 2 - i)
+				end
 			end
 		end
 		local n = 0
 		for i, layer in set.layers do
-			local frame = car.frame + V(0, 0, style.Spots[i] * streak * S)
+			local frame = car.frame + V(0, 0, spot(i) * streak * S)
 			for _, body in layer do
 				n += 1
 				set.targets[n] = frame * body.offset
