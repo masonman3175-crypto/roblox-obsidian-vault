@@ -143,7 +143,16 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Cars, loading screen, come-and-go landmarks (newest, waiting for Cade's ride)
+### Settings page, lit speedometer, less bike blur (newest)
+Place version 67. Photos and the Astra prompt: `Astra Traffic/`.
+- **Settings page:** P opens it. Field of view 60 to 120 (120 is Roblox's limit), normal 80. You keep riding while it's open. Not remembered when you leave the game. Code: `Speed/Settings.luau`.
+- **Wider = closer:** your eyes move forward 3.2 mm per degree, so the hands don't fill the view. `WideForward` in `BikeConfig.Camera`.
+- **Speedometer:** smears a little when your head shakes (`DashMost` in `BikeConfig.MotionBlur`, 0.007 was unreadable). The light around it changes it, and the sky shows on its glass (`BikeConfig.Dash`).
+- **Bike blur down:** `Bike` 4 (was 7), `BikeMost` 0.018 (was 0.032).
+- **Black cars are way too black.** Cade said leave it for now, the Astra prompt asks for numbers.
+- To undo: roll the place back to version 66.
+
+### Cars, loading screen, come-and-go landmarks
 Place version 66. Pictures: `Astra Review/World/Traffic at 302.jpg`, `Passing a Truck.jpg`.
 - **Cars:** 9 kinds, 20 going your way and 14 oncoming. Slow lane on the right. They hold their lane and brake behind slower cars and behind you. They streak when you rush past. Code: `Traffic/Traffic.luau`, meshes: `Moto.TrafficMeshes`, numbers: `BikeConfig.Traffic`.
 - **Not there yet:** no crashes (you go through cars), no lane changes.

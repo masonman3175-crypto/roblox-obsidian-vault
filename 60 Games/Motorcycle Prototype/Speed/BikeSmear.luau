@@ -11,7 +11,8 @@ local SPOTS = { -0.5, 0.5, -0.375, 0.375, -0.25, 0.25, -0.125, 0.125 } -- where 
 local BUZZ = 0.0035 -- m
 local HANDS = CFrame.new(0, 0.95, -0.55) -- m, the middle of the bars, seen from the bike
 local SKIP = { -- never in view from the seat, or must stay readable
-	"Wheel__", "Fork__", "Dash", "screen", "ens_", "amber", "leather", "body__steel", "body__alloy", "body__gold",
+	"Wheel__", "Fork__", "Dash", "screen", -- the numbers blur in BikeModel:smearDash
+	 "ens_", "amber", "leather", "body__steel", "body__alloy", "body__gold",
 }
 
 local function skipped(name)
@@ -24,7 +25,7 @@ local function skipped(name)
 end
 
 function BikeSmear.new(model)
-	local self = setmetatable({ copies = {}, move = Vector3.zero, turn = Vector3.zero }, BikeSmear)
+	local self = setmetatable({ model = model, copies = {}, move = Vector3.zero, turn = Vector3.zero }, BikeSmear)
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "BikeSmear"
 	self.parts, self.targets = {}, {}
@@ -63,6 +64,7 @@ function BikeSmear:update(bike, eye, shutter, dt)
 	if shutter == 0 or moved.Magnitude > 0.2 then -- off, or the bike was reset
 		self.move, self.turn = Vector3.zero, Vector3.zero
 		self.folder.Parent = nil
+		self.model:smearDash(nil)
 		return
 	end
 	local c = Config.MotionBlur
@@ -75,6 +77,7 @@ function BikeSmear:update(bike, eye, shutter, dt)
 	local cut = math.clamp(long - BUZZ, 0, c.BikeMost) / math.max(long, 1e-6)
 	self.folder.Parent = workspace
 	if cut == 0 then
+		self.model:smearDash(nil)
 		if not self.parked then -- out of sight. Taking them out of the world and back made the game stutter.
 			self.parked = true
 			workspace:BulkMoveTo(self.parts, table.create(#self.parts, CFrame.new(0, -300, 0)), Enum.BulkMoveMode.FireCFrameChanged)
@@ -92,6 +95,8 @@ function BikeSmear:update(bike, eye, shutter, dt)
 		local step = eye * CFrame.new(hands + self.move * spot * cut + lift) * spin * CFrame.new(-hands) * eye:Inverse()
 		steps[i] = CFrame.new(step.Position * S) * step.Rotation
 	end
+	local dash = self.model.dash.Position
+	self.model:smearDash(steps[2] * dash - steps[1] * dash) -- the two ends of the streak
 	for i, copy in self.copies do
 		self.targets[i] = steps[copy.layer] * copy.source.CFrame
 		for _, pair in copy.bones do
