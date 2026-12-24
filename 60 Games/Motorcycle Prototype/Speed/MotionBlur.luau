@@ -8,6 +8,8 @@
 --   * The bike and hands have their own script, BikeSmear.
 local Config = require(script.Parent.BikeConfig)
 
+local Meshes = script.Parent.WorldMeshes
+
 local MotionBlur = {}
 MotionBlur.__index = MotionBlur
 
@@ -26,7 +28,7 @@ local ROWS = {
 	{ x = -9.75, every = 36, first = 18, width = 0.09, ahead = 350, half = 396, strips = { { 1.21, 0.13, WHITE } } },
 }
 
--- Pictures of plants: [1] sharp, then smeared by LEVELS meters. wide, tall: size of the sharp one in meters.
+-- Smeared pictures of plants, drawn over the real 3D ones when they rush past: [1] sharp, then smeared by LEVELS meters. wide, tall: size of the sharp one in meters.
 local LEVELS = { 0, 0.4, 1.0, 2.2 }
 local KINDS = {
 	fir = { wide = 7.28, tall = 19.4, ids = { 139808368604726, 91427241190295, 110058452930111, 126703437865996 } },
@@ -34,6 +36,19 @@ local KINDS = {
 	shrub = { wide = 3.2, tall = 3.2, ids = { 94735214807734, 94697848417281, 70686171436354, 114109168954336 } },
 	bramble = { wide = 3.4, tall = 1.7, ids = { 130709234951299, 122663981113164, 74941534979946, 71801500998510 } },
 }
+-- The 3D plants: { mesh, which smeared picture, that picture's size next to the mesh }. No picture = never smeared.
+local PLANTS = {
+	fir = { { "fir_a", "fir", 1 }, { "fir_b", "fir", 0.75 }, { "fir_c", "fir", 0.77 }, { "fir_a", "fir", 1 } },
+	bare = { { "bare_0", "bare", 1 }, { "bare_1", "bare", 0.83 }, { "bare_2", "bare", 1.03 } },
+	young = { { "fir_young0", "fir", 0.3 }, { "sapling", "bare", 0.42 }, { "fir_young1", "fir", 0.3 }, { "beech", "shrub", 1.2 } },
+	shrub = { { "shrub_0", "shrub", 1 }, { "shrub_1", "shrub", 1 } },
+	bramble = { { "bramble_0", "bramble", 1 }, { "bramble_1", "bramble", 1 } },
+	tuft = { { "grass_a" }, { "grass_b" }, { "weeds_a" }, { "grass_a" } },
+	woods = { { "cluster_fir0" }, { "cluster_bare0" }, { "cluster_fir1" }, { "cluster_fir2" }, { "cluster_bare1" }, { "cluster_fir1" } },
+}
+local PLANTS_REACH = 880 -- m
+local NOTICED = 0.012 -- a smear smaller than this, next to how far away it is, can't be seen
+local SMEARED = 3 -- the first of LEVELS that is drawn as a picture. Below it you see the real plant.
 -- Pictures of things that run along the road.
 local ALONG = { 0, 0.1, 0.35, 1.2 }
 local ASPHALT = { "MotoAsphalt", "MotoAsphalt1", "MotoAsphalt2", "MotoAsphalt3" }
@@ -156,23 +171,43 @@ function MotionBlur.new(stage)
 	end
 	local ids = {}
 	local plantHolder = holder("Plants")
-	for i = 1, #stage.plants * 2 do -- two repeats, so trees start far off in the haze
-		local plant = stage.plants[(i - 1) // 2 + 1]
-		local kind = KINDS[plant.kind]
-		local tall = kind.tall * plant.size
-		local item = strip(plantHolder, tall, Config.MotionBlur.PlantTint, 1)
+	for number, plant in stage.plants do
+		local choice = PLANTS[plant.kind][number % #PLANTS[plant.kind] + 1]
+		-- Turned a different way each, and it stays that way.
+		local pose = CFrame.Angles(0, number * 2.4, 0) * CFrame.new(Meshes[choice[1]]:GetAttribute("Offset") * S * plant.size)
+		-- One in every repeat of the road. They never move: moving them all when the road jumps back made it stutter.
+		local copies = {}
+		for copy = -2, 2 do
+			local z = plant.at.Z + copy * stage.loop
+			if math.abs(z) < PLANTS_REACH then
+				local mesh = Meshes[choice[1]]:Clone()
+				mesh.Size *= S * plant.size -- the file is in meters
+				mesh.SurfaceAppearance.Color = Config.MotionBlur.PlantTint:Lerp(Color3.new(), 0.3 * (number * 0.618 % 1)) -- not all the same
+				local foot = V(plant.at.X, stage.ground(plant.at.X, z) - 0.1, z)
+				mesh.CFrame = CFrame.new(foot * S) * pose
+				mesh.Parent = self.folder
+				copies[copy] = { mesh = mesh, foot = foot }
+			end
+		end
+		if not choice[2] then
+			continue
+		end
+		local kind, size = KINDS[choice[2]], plant.size * choice[3]
+		local tall = kind.tall * size
+		local item = strip(plantHolder, tall, Config.MotionBlur.SmearTint, 1)
 		-- The very top is hidden: the picture wraps around there and drew a line over the tree.
 		item.beam.Segments = 40
 		item.beam.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.025, 0),
-			NumberSequenceKeypoint.new(1, 0),
+			NumberSequenceKeypoint.new(0.025, 0.2), -- a bit see-through, like the haze on the real ones
+			NumberSequenceKeypoint.new(1, 0.2),
 		})
 		item.beam.TextureMode = Enum.TextureMode.Stretch
 		item.beam.TextureLength, item.beam.TextureSpeed = 1, 0
 		item.beam.Texture = asset(kind.ids[1])
-		item.kind, item.size, item.tall, item.level = kind, plant.size, tall, 1
-		item.middle = plant.at + V(0, tall / 2, i % 2 * stage.loop)
+		item.beam.Enabled = false
+		item.z, item.copies = plant.at.Z, copies
+		item.kind, item.size, item.tall, item.level = kind, size, tall, 1
 		table.insert(self.plants, item)
 	end
 	for _, kind in KINDS do
@@ -321,29 +356,37 @@ function MotionBlur:update(s, eye, dt)
 
 	-- Near plants every frame, far ones take turns.
 	shutter = self:shutter("plants")
-	local center = s.z + forward * 400
-	local span = loop * 2
 	self.turn = (self.turn + 1) % 8
 	for i, item in self.plants do
-		local at = item.middle
-		local shown = at + V(0, 0, math.round((center - at.Z) / span) * span)
-		local near = math.abs(shown.Z - eye.Z) < 60
-		if not near and i % 8 ~= self.turn and shown == item.shown then
+		local copy = math.round((s.z - item.z) / loop) -- the closest one. Only close ones smear.
+		local near = math.abs(item.z + copy * loop - eye.Z) < 60
+		if not near and i % 8 ~= self.turn and copy == item.copy then
 			continue
 		end
-		item.shown = shown
+		local plant = item.copies[copy]
+		local shown = plant.foot + Vector3.yAxis * item.tall / 2
 		local across = facing(shown)
 		local smear = slide(shown, across, shutter)
-		local level = pick(LEVELS, smear / item.size, item.level)
-		if level ~= item.level then
-			item.level = level
+		local seen = smear / (shown - eye.Position).Magnitude > NOTICED
+		local level = if seen then pick(LEVELS, smear / item.size, item.level) else 1
+		if level ~= item.level or copy ~= item.copy then
+			if item.copy then
+				item.copies[item.copy].mesh.Transparency = 0
+			end
+			item.level, item.copy = level, copy
 			item.beam.Texture = asset(item.kind.ids[level])
+			item.beam.Enabled = level >= SMEARED
+			plant.mesh.Transparency = if level >= SMEARED then 1 else 0
+		end
+		if level < SMEARED then
+			continue
 		end
 		-- The smeared pictures are wider by their own smear. Stretching to the exact one hides the steps.
-		local wide = item.kind.wide * item.size + (if level == 1 then 0 else smear)
+		local wide = item.kind.wide * item.size + smear
 		item.beam.Width0, item.beam.Width1 = wide * S, wide * S
 		place(item, shown, -Vector3.yAxis, across, item.tall) -- a Beam's picture hangs down along the Beam
 	end
+	self.stage.landmarks:update()
 	for _, item in self.stage.ends do
 		local at = item.part.Position
 		item.part.Position = V(at.X, at.Y, (s.z + item.z) * S)

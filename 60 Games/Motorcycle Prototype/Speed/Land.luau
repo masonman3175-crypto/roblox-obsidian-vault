@@ -9,7 +9,7 @@ Land.Plain = -0.55 -- m. Height of the flat ground past the hills, see HighwayTe
 local S = Config.StudsPerMeter
 local CELL = 4 -- studs, fixed by Roblox
 local LOW, HIGH = -9, 24 -- cells, lowest and highest the land can go
-local GRASS, GREEN, SOIL = Enum.Material.Ground, Enum.Material.LeafyGrass, Enum.Material.Mud
+local DRY, GREEN, FIELD, FOREST = Enum.Material.Ground, Enum.Material.Grass, Enum.Material.LeafyGrass, Enum.Material.Mud
 local sin, cos, noise = math.sin, math.cos, math.noise
 
 local function ease(t)
@@ -30,40 +30,57 @@ function Land.height(x, z, loop)
 	local turn = 2 * math.pi * z / loop
 	local level, wide
 	if right then
-		level = 0.2 + 1.7 * sin(turn + 0.7) + 1.2 * sin(2 * turn + 2.1) + 0.7 * sin(3 * turn + 4)
-		wide = 13 + 5 * sin(2 * turn + 1)
+		level = 0.3 + 1.6 * sin(turn + 0.7) + 1.1 * sin(2 * turn + 2.1)
+		wide = 22 + 6 * sin(2 * turn + 1)
 	else
-		level = 0.9 + 2.1 * sin(turn + 3.4) + 1.3 * sin(2 * turn + 0.4) + 0.6 * sin(5 * turn)
-		wide = 15 + 6 * sin(3 * turn + 2)
+		level = 0.9 + 2 * sin(turn + 3.4) + 1.2 * sin(2 * turn + 0.4)
+		wide = 23 + 6 * sin(3 * turn + 2)
 	end
 	local side = if right then 0 else 40
 	local height = -0.3
 		+ level * ease(away / wide)
-		+ 1.8 * ease(away / 45) * hills(x, turn, 48, loop, side + 3.3)
-		+ 0.3 * ease(away / 6) * hills(x, turn, 9, loop, side + 7.7)
+		+ 1.3 * ease(away / 45) * hills(x, turn, 48, loop, side + 3.3)
+		+ 0.12 * ease(away / 6) * hills(x, turn, 9, loop, side + 7.7)
 		+ 9 * ease((away - 50) / 110) * (0.45 + 0.6 * hills(x, turn, 130, loop, side + 11.1))
 	-- The last stretch sinks just under the plain, so the land never ends in a cliff.
 	return height + (Land.Plain - 0.3 - height) * ease((math.abs(x) - 165) / 36)
 end
 
--- Farm fields further out, so it isn't one color everywhere.
+-- The height the land really has at z, past the end of the hills too. reach: where the hills end.
+function Land.ground(x, z, loop, reach)
+	local height = Land.height(x, z, loop)
+	return height + (Land.Plain - 0.3 - height) * ease((math.abs(z) - reach + 90) / 80)
+end
+
+-- Above 0 = deep woods here. More of them further from the road, with gaps to look through.
+function Land.wood(x, z, loop)
+	local away = if x > 0 then x - 13 else -33 - x
+	if away < 20 then
+		return -1
+	end
+	return hills(x, 2 * math.pi * z / loop, 60, loop, 31.9) + 0.75 * ease((away - 25) / 120) - 0.1
+end
+
+-- Green by the road with dry patches, dead leaves under the woods, farm fields in the gaps.
 local function cover(x, z, loop)
 	local away = if x > 0 then x - 13 else -33 - x
-	local field = hills(x, 2 * math.pi * z / loop, 70, loop, 21.7)
-	if away < 34 + 14 * field then
-		return GRASS
+	local turn = 2 * math.pi * z / loop
+	if Land.wood(x, z, loop) > -0.08 then
+		return FOREST
 	end
-	return if field > 0.25 then GREEN elseif field < -0.35 then SOIL else GRASS
+	if away > 45 + 14 * hills(x, turn, 70, loop, 21.7) then
+		return if hills(x, turn, 90, loop, 71.3) > 0.1 then FIELD else GREEN
+	end
+	return if hills(x, turn, 14, loop, 11.7) + 0.5 * hills(x, turn, 5, loop, 91.7) > 0.75 then DRY else GREEN
 end
 
 -- Fills the terrain from z = -reach to reach, nearest first.
 function Land.build(loop, reach)
 	local terrain = workspace.Terrain
-	-- Always a little smeared along the road: swapping it while riding flashes white (tested).
-	game:GetService("MaterialService"):SetBaseMaterialOverride(GRASS, "MotoGrass2")
-	terrain:SetMaterialColor(GRASS, Color3.fromRGB(180, 187, 180))
-	terrain:SetMaterialColor(GREEN, Color3.fromRGB(78, 82, 56))
-	terrain:SetMaterialColor(SOIL, Color3.fromRGB(74, 63, 52))
+	for material, look in Config.Ground do -- never swapped while riding, that flashes white (tested)
+		game:GetService("MaterialService"):SetBaseMaterialOverride(material, look.variant)
+		terrain:SetMaterialColor(material, look.color)
+	end
 	local low, high = LOW, HIGH
 	local LONG = 64
 	local first, last = math.floor(-reach * S / CELL), math.ceil(reach * S / CELL)
@@ -86,8 +103,7 @@ function Land.build(loop, reach)
 				end
 				for k = 1, LONG do
 					local z = (z0 + k - 0.5) * CELL / S
-					local height = Land.height(x, z, loop)
-					height += (Land.Plain - 0.3 - height) * ease((math.abs(z) - reach + 90) / 80)
+					local height = Land.ground(x, z, loop, reach)
 					local top = height * S / CELL - low -- cells above the lowest
 					local kind = cover(x, z, loop)
 					for j = math.max(math.ceil(top) - 3, 1), math.min(math.ceil(top), high - low) do

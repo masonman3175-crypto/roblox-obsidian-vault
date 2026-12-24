@@ -234,11 +234,12 @@ def cluster(i, kind):
         big, a = rnd.uniform(0.78, 1.18), rnd.uniform(0, 3.14)
         if kind == "fir":
             f = "abc"[(i + k) % 3]
-            tall = (14 if f == "b" else 18.6) * big
+            tall = (18.6 if f == "a" else 14) * big
             for q in range(2):
                 s.card(f"fir_{f}{q}", p, flat(a + q * 1.57), UP, big, 3)
             s.crown(f"fir_top{k % 2}", p + UP * tall * 0.62, 6.4 * big, 1.6, a, 5)
-            s.crown(f"fir_top{k % 2}", p + UP * tall * 0.85, 4.0 * big, 1.0, a + 1, 5)
+            if f != "c":  # a thin tree, nothing to sit on up there
+                s.crown(f"fir_top{k % 2}", p + UP * tall * 0.85, 4.0 * big, 1.0, a + 1, 5)
         else:
             for q in range(2):
                 s.card(f"bare_{(i + k) % 3}", p, flat(a + q * 1.57), UP, big, 3)

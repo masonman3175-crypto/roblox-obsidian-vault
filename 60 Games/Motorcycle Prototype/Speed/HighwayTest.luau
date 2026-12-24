@@ -4,6 +4,7 @@
 local Config = require(script.Parent.BikeConfig)
 local Land = require(script.Parent.Land)
 local Meshes = script.Parent.HighwayMeshes
+local Landmarks = require(script.Parent.Landmarks)
 
 local HighwayTest = {}
 
@@ -11,7 +12,7 @@ local S = Config.StudsPerMeter
 local LOOP = 540 -- m. Dashes (18), rails (20) and asphalt (2) all fit in it evenly.
 local PIECE = 20
 local V = Vector3.new
-local GRASS = Color3.fromRGB(180, 187, 180) -- darkens the MotoGrass photo texture
+local GRASS = Config.Ground[Enum.Material.Ground].color
 local PAINT = Color3.fromRGB(196, 198, 200)
 local ROAD = Color3.fromRGB(142, 136, 128) -- darkens the asphalt photo. Dry was 156, 149, 139
 local DIRT = Config.MotionBlur.Dirt
@@ -32,14 +33,20 @@ local RIGHT = { { 10.5, 0 }, { 15, -0.45 } }
 local LEFT = { { -30, 0 }, { -35, -0.5 } }
 
 local PLANTS = { -- how many per LOOP, where (x), size, how far a group spreads (m)
-	{ kind = "fir", count = 44, from = 28, to = 95, size = { 0.45, 1.25 }, spread = 13 },
-	{ kind = "bare", count = 30, from = 20, to = 70, size = { 0.35, 1.05 }, spread = 11 },
-	{ kind = "shrub", count = 36, from = 15.5, to = 40, size = { 0.4, 1.3 }, spread = 8 },
+	{ kind = "fir", count = 50, from = 28, to = 95, size = { 0.6, 1.25 }, spread = 13 },
+	{ kind = "bare", count = 34, from = 20, to = 70, size = { 0.5, 1.05 }, spread = 11 },
+	{ kind = "young", count = 22, from = 18, to = 60, size = { 0.5, 1.1 }, spread = 10 },
+	{ kind = "shrub", count = 40, from = 15.5, to = 40, size = { 0.4, 1.3 }, spread = 8 },
 	{ kind = "bramble", count = 34, from = 14.5, to = 28, size = { 0.5, 1.2 }, spread = 7 },
-	{ kind = "fir", count = 64, from = -45, to = -115, size = { 0.45, 1.3 }, spread = 16 },
-	{ kind = "bare", count = 34, from = -40, to = -85, size = { 0.4, 1.1 }, spread = 13 },
+	{ kind = "fir", count = 70, from = -45, to = -115, size = { 0.6, 1.3 }, spread = 16 },
+	{ kind = "bare", count = 38, from = -40, to = -85, size = { 0.5, 1.1 }, spread = 13 },
 	{ kind = "shrub", count = 26, from = -37, to = -60, size = { 0.6, 1.4 }, spread = 9 },
+	{ kind = "tuft", count = 150, from = 13.5, to = 34, size = { 0.7, 1.4 }, spread = 9 },
+	{ kind = "tuft", count = 60, from = -35, to = -52, size = { 0.8, 1.5 }, spread = 10 },
 }
+-- Groups of 5 trees that make the deep woods: how many per LOOP, where (x)
+local WOODS = { { 210, 45, 290 }, { 210, -64, -295 } }
+local WOODS_GAP = 8 -- m between groups
 
 -- Where the road stays damp: { x, how far it strays, longest, widest, how many per LOOP }
 local WET = {
@@ -153,17 +160,11 @@ function HighwayTest.build()
 		d.Parent = p
 		return p
 	end
-	for z = -LOOP * 2.5 + 45, LOOP * 2.5, 90 do
-		local wave = 2 * math.pi * z / LOOP -- repeats with the loop
-		local right, left = 150 + 25 * math.sin(wave), -150 + 25 * math.cos(2 * wave)
-		far(right, Land.height(right, z, LOOP) - 1.5, z, math.pi / 2 + 0.12 * math.cos(wave))
-		far(left, Land.height(left, z, LOOP) - 1.5, z, -math.pi / 2 + 0.12 * math.sin(2 * wave))
-	end
 	-- Flat ground from the end of the hills to the horizon, with a forest on it. Without it the
 	-- land just stops and the far trees hang in the air.
 	local function plain(x0, x1, z0, z1)
 		local p = add(V(x1 - x0, 1, z1 - z0), CFrame.new((x0 + x1) / 2, Land.Plain - 0.5, (z0 + z1) / 2), GRASS, Enum.Material.Ground)
-		p.MaterialVariant = "MotoGrass2"
+		p.MaterialVariant = "MotoGrass"
 	end
 	local BIG, LAND = 570, LOOP * 1.3 -- m. A Part can't be longer than 573
 	for i = -3, 2 do
@@ -178,8 +179,8 @@ function HighwayTest.build()
 	end
 	for z = -LOOP * 2.5 + 30, LOOP * 2.5, 60 do
 		local wave = 2 * math.pi * z / LOOP
-		far(300 + 45 * math.sin(wave + 1) + 20 * math.sin(3 * wave), Land.Plain - 1.5, z, math.pi / 2 + 0.15 * math.cos(2 * wave), 1.2 + 0.2 * math.sin(2 * wave))
-		far(-310 + 45 * math.sin(wave + 2) + 20 * math.sin(2 * wave), Land.Plain - 1.5, z, -math.pi / 2 + 0.15 * math.sin(2 * wave), 1.2 + 0.2 * math.cos(3 * wave))
+		far(320 + 30 * math.sin(wave + 1) + 20 * math.sin(3 * wave), Land.Plain - 1.5, z, math.pi / 2 + 0.15 * math.cos(2 * wave), 1.2 + 0.2 * math.sin(2 * wave))
+		far(-330 + 30 * math.sin(wave + 2) + 20 * math.sin(2 * wave), Land.Plain - 1.5, z, -math.pi / 2 + 0.15 * math.sin(2 * wave), 1.2 + 0.2 * math.cos(3 * wave))
 	end
 	for x = -720, 720, 72 do
 		for _, side in { -1, 1 } do
@@ -204,13 +205,37 @@ function HighwayTest.build()
 			left -= 1
 			local x = math.clamp(side + around(spec.spread), low, high)
 			local z = (middle + around(spec.spread) + LOOP / 2) % LOOP - LOOP / 2
-			table.insert(stage.plants, {
-				kind = spec.kind,
-				size = random:NextNumber(spec.size[1], spec.size[2]),
-				at = V(x, Land.height(x, z, LOOP) - 0.2, z),
-			})
+			if not Landmarks.near(x, z, LOOP) then
+				table.insert(stage.plants, {
+					kind = spec.kind,
+					size = random:NextNumber(spec.size[1], spec.size[2]),
+					at = V(x, 0, z),
+				})
+			end
 		end
 	end
+	local groups = {}
+	for _, spec in WOODS do
+		local tries, left = 0, spec[1]
+		while left > 0 and tries < 4000 do
+			tries += 1
+			local x, z = spec[2] + (spec[3] - spec[2]) * random:NextNumber(), random:NextNumber(-LOOP / 2, LOOP / 2)
+			local free = Land.wood(x, z, LOOP) > 0 and not Landmarks.near(x, z, LOOP)
+			for _, other in groups do
+				local dz = math.abs(z - other.Z)
+				if not free or (x - other.X) ^ 2 + math.min(dz, LOOP - dz) ^ 2 < WOODS_GAP ^ 2 then
+					free = false
+					break
+				end
+			end
+			if free then
+				left -= 1
+				table.insert(groups, V(x, 0, z))
+				table.insert(stage.plants, { kind = "woods", size = random:NextNumber(0.8, 1.2), at = V(x, 0, z) })
+			end
+		end
+	end
+	stage.landmarks = Landmarks.new(folder, LOOP)
 
 	-- Dark damp spots, no water: Cade didn't like the puddles.
 	local function spot(x, z, long, wide)
@@ -239,6 +264,9 @@ function HighwayTest.build()
 	-- Not longer: Roblox simplifies terrain about 1 km away, and then it closes over the road.
 	task.spawn(Land.build, LOOP, LAND)
 	stage.loop = LOOP
+	function stage.ground(x, z)
+		return Land.ground(x, z, LOOP, LAND)
+	end
 	return folder, stage
 end
 

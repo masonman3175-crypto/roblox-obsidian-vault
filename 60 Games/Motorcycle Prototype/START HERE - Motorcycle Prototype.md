@@ -143,7 +143,24 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Closer camera (newest, waiting for Cade's ride)
+### Real trees, grass, turbines and power lines (newest, waiting for Cade's ride)
+Place version 61. Picture: `Astra Review/World/Real Trees and Turbines.jpg`.
+- **Trees:** real 3D models from the Blender highway, standing still, about 2,900 pieces. Only close ones rushing past turn into a smeared picture (`NOTICED` in `MotionBlur`). `SmearTint` in `BikeConfig.MotionBlur` matches their color.
+- **Sides:** 420 groups of 5 trees make deep woods on both sides (`WOODS` in `HighwayTest`), plus grass clumps and young trees.
+- **Ground:** sharp grass, dead leaves and field pictures instead of the smeared brown one. Tints are in `BikeConfig.Ground`. Roblox's own 3D grass blades grow on it (Terrain GrassLength 0.35, was 0.7). Hills are smoother.
+- **Turbines and power lines:** `Speed/Landmarks.luau`. Three turbines with turning blades, one line along the left, one crossing the road, per 540 m.
+- **Camera:** `Eye` is 0, 1.22, -0.135 (was 0, 1.28, -0.10). **Lens dirt:** Strength 0.14 (was 0.28).
+- **Speed:** on Cade's PC at about 290 mph the usual frame is 16 ms and the worst 1% is 33 to 36 ms (was 28 before this). Hiding every tree only changed it to 31, so most of the hitching is older.
+- To undo: roll the place back to version 57.
+
+| Upload | Id |
+|---|---|
+| Highway World Pack (made by `Highway/export_world.py`) | 75933313348151 |
+| Land Green, normal | 121606217292660, 127413263134198 |
+| Land Forest, normal | 105654214559054, 92087739623500 |
+| Land Field, normal | 113862927957109, 125970224663541 |
+
+### Closer camera
 Cade wants it like Limitless: eyes closer to the windshield, no gas cap, hands only from about the wrist on. Place version 57. Picture: `Astra Review/Arms Fixed/Closer Camera.jpg`.
 
 | `BikeConfig.Camera` | Old | Now |
