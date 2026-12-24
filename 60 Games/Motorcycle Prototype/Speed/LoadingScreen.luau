@@ -5,7 +5,7 @@ local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local TweenService = game:GetService("TweenService")
 
 local DASHES = 14
-local GIVE_UP = 45 -- s. If something breaks, don't leave the player in the dark.
+local GIVE_UP = 75 -- s. If something breaks, don't leave the player in the dark.
 local FADE = TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 
 local player = Players.LocalPlayer

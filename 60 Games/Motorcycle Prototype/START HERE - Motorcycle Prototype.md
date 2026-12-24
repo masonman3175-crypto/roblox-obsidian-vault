@@ -143,7 +143,27 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Astra round 2 (newest, waiting for Astra's answer)
+### Pause menu, loading, smaller tag, new traffic blur (newest, waiting for Cade's ride)
+Place version 81. To undo all of it: version 77. Astra's answer: `Astra Round 2/Astra Answer 2.md`. Photos: `Astra Round 2/Step 1 Traffic Blur/`.
+- **Pause menu:** P (gamepad: d-pad down). Resume, Restart, Settings. The ride freezes and goes quiet. Esc belongs to Roblox. Code: `Speed/PauseMenu.luau`, replaces the old Settings page. Its key is in `Inputs.MenuContext`, the riding keys (`RideContext`) are off while it's open.
+- **Loading:** Roblox can't preload SurfaceAppearance or MaterialVariant pictures, they only load once on screen. So `RideBike` lines up all traffic meshes behind the loading screen and waits until picture memory stops changing, twice. Only tested on a PC that already had most files.
+- **Tag:** 0.7 of the old size, swings more. Knobs at the top of `BikeModel`: `TAG_SIZE`, `SWING`, `SPRING`.
+- **Traffic blur (Astra step 1):** 2 copies instead of 4, no wheels or lamps, for the semi only the trailer. The streak is capped at 4 pixels on the screen (3 for the semi). Knobs: `Config.TrafficBlur`.
+
+| 25 s near 290 mph, same traffic, average of 3 | Old blur | Off | New blur |
+|---|---|---|---|
+| Average frame | 21.0 ms | 20.9 | 20.9 |
+| Median | 19.1 | 19.2 | 19.2 |
+| p95 | 34.8 | 35.0 | 34.6 |
+| p99 | 49.6 | 47.0 | 47.3 |
+| Copied triangles, average / most | 116,013 / 276,684 | 0 | 7,690 / 41,696 |
+
+- The rounds differ far more (17 to 25 ms) than the versions do, so there is no proven speed gain. GPU 6 to 9 ms, our scripts 3 to 4 ms, Roblox's render work on the CPU 12 to 20 ms: that last one is the next bottleneck.
+- The slow frames also come with traffic blur off, and in the worst ones neither our scripts, the GPU nor render CPU time explains the length. Cause unverified. The MicroProfiler library gave empty recordings.
+- Not done: 60 fps video, a semi with zero copies side by side (blur off looks almost the same).
+- **Next in Astra's list, not started:** contact shadows, then damp asphalt.
+
+### Astra round 2 (answered, step 1 built, see above)
 Prompt and 9 pictures: `Astra Round 2/`. Asks about the traffic blur copies, contact shadows, damp road, living traffic and frame time. Nothing on that list is built yet.
 
 **Uploads:** on 2026-12-23 Cade gave a standing OK for reasonable uploads. Ask only when on the fence.
@@ -196,7 +216,7 @@ Place version 69 (68 is an in-between save, skip it).
 
 ### Settings page, lit speedometer, less bike blur
 Place version 67. Photos and the Astra prompt: `Astra Traffic/`.
-- **Settings page:** P opens it. Field of view 60 to 120 (120 is Roblox's limit), normal 96. You keep riding while it's open. Not remembered when you leave the game. Code: `Speed/Settings.luau`.
+- **Settings page:** P opens it. Field of view 60 to 120 (120 is Roblox's limit), normal 96. You keep riding while it's open. Not remembered when you leave the game. Now part of the pause menu.
 - **Wider = closer:** your eyes move forward 3.2 mm per degree, so the hands don't fill the view. `WideForward` in `BikeConfig.Camera`.
 - **Speedometer:** smears a little when your head shakes (`DashMost` in `BikeConfig.MotionBlur`, 0.007 was unreadable). The light around it changes it, and the sky shows on its glass (`BikeConfig.Dash`).
 - **Bike blur down:** `Bike` 4 (was 7), `BikeMost` 0.018 (was 0.032).

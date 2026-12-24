@@ -39,8 +39,8 @@ local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, 
 	Front = { material = Enum.Material.SmoothPlastic, shine = 0.1, lamp = true },
 }
 local GAP = 25 -- m of free road a new car needs on both ends
-local GHOSTS = { { -0.5, 0.78 }, { 0.5, 0.78 }, { -0.25, 0.62 }, { 0.25, 0.62 } } -- { where along the streak, how see-through }
-local NEAR = 45 -- m. Only cars closer than this streak.
+local BLUR = Config.TrafficBlur
+local TAKEOVER = 0.15 -- s. Copies fade in this fast when they jump to another car
 
 local function paint(list, car)
 	for _, body in list do
@@ -55,11 +55,12 @@ local function paint(list, car)
 	end
 end
 
-local function bodies(kind, folder, transparency)
+-- only: a list of looks, or nothing for the whole car
+local function bodies(kind, folder, transparency, only)
 	local list = {}
 	for look, style in LOOKS do
 		local source = Meshes:FindFirstChild(`{kind}_{look}`)
-		if source and (transparency == 0 or not style.lamp) then -- copies of the lamps would look like extra lamps
+		if source and (not only or table.find(only, look)) then
 			local p = source:Clone()
 			p.Size *= S -- the file is in meters
 			p.Material, p.Reflectance, p.Transparency = style.material, style.shine, transparency
@@ -77,6 +78,52 @@ local function bodies(kind, folder, transparency)
 		end
 	end
 	return list
+end
+
+-- Two opposite corners of a car, in studs.
+local function corners(list)
+	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, body in list do
+		low = low:Min(body.offset.Position - body.part.Size / 2)
+		high = high:Max(body.offset.Position + body.part.Size / 2)
+	end
+	return low, high
+end
+
+-- How many pixels a car smears across the screen if it moves by slide (studs). Follows the four long edges
+-- of the car to the closest spot you can still see, because that spot moves the most.
+local function smeared(camera, frame, low, high, slide)
+	local most = 0
+	for i = 0, 3 do
+		local x, y = if i % 2 == 0 then low.X else high.X, if i < 2 then low.Y else high.Y
+		local far, near = frame * V(x, y, low.Z), frame * V(x, y, high.Z)
+		local a, seen = camera:WorldToViewportPoint(far)
+		local b, seenNear = camera:WorldToViewportPoint(near)
+		if a.Z < b.Z then
+			far, near, seen, seenNear = near, far, seenNear, seen
+		end
+		if seen then
+			if not seenNear then -- it leaves the screen somewhere in between
+				local out = near
+				near = far
+				for _ = 1, 6 do
+					local middle = (near + out) / 2
+					local _, inside = camera:WorldToViewportPoint(middle)
+					if inside then
+						near = middle
+					else
+						out = middle
+					end
+				end
+			end
+			a, b = camera:WorldToViewportPoint(near - slide / 2), camera:WorldToViewportPoint(near + slide / 2)
+			if a.Z < 0.1 or b.Z < 0.1 then
+				return math.huge -- behind the camera, the numbers mean nothing there
+			end
+			most = math.max(most, Vector2.new(a.X - b.X, a.Y - b.Y).Magnitude)
+		end
+	end
+	return most
 end
 
 -- Each color comes up as often as its share says.
@@ -145,13 +192,16 @@ function Traffic.new(loop)
 	-- See-through copies, one set per kind and side, lent to whichever car is rushing past you.
 	for kind in LONG do
 		for _, way in { 1, -1 } do
-			local set = { layers = {}, parts = {}, targets = {} }
-			for i, ghost in GHOSTS do
-				set.layers[i] = bodies(kind, self.folder, ghost[2])
+			local style = BLUR[kind] or BLUR.Cars
+			local set = { style = style, layers = {}, parts = {}, targets = {}, away = {}, shown = 0 }
+			for i in style.Spots do
+				set.layers[i] = bodies(kind, self.folder, style.Clear, style.Copy)
 				for _, body in set.layers[i] do
 					table.insert(set.parts, body.part)
+					table.insert(set.away, CFrame.new(0, -300, 0))
 				end
 			end
+			set.low, set.high = corners(set.layers[1])
 			self.ghosts[kind .. way] = set
 		end
 	end
@@ -230,7 +280,9 @@ function Traffic:update(s, eye, shutter, dt)
 	local jump = (lap - self.lap) * self.loop -- the road was moved back by a repeat, so the cars move too
 	self.lap = lap
 	local mine = s.speed * math.cos(s.heading)
-	local near = {}
+	for _, set in self.ghosts do
+		set.car, set.far = nil, math.huge
+	end
 	for _, car in self.cars do
 		if car.placed then
 			car.z += jump
@@ -252,25 +304,51 @@ function Traffic:update(s, eye, shutter, dt)
 		for i, body in car.list do
 			self.targets[car.first + i] = car.frame * body.offset
 		end
-		local far = math.abs(car.z - s.z)
-		local key = car.kind .. car.lane.way
-		if car.placed and far < NEAR + car.long / 2 and (not near[key] or far < near[key].far) then
-			near[key] = { car = car, far = far }
+		if car.placed then
+			local set = self.ghosts[car.kind .. car.lane.way]
+			local far = math.max(0, math.abs(car.z - s.z) - car.long / 2) -- to its closest end
+			if far < set.style.Near and far < set.far then
+				set.car, set.far = car, far
+			end
 		end
 	end
-	for key, set in self.ghosts do
-		local car = near[key] and near[key].car
-		local streak = if car then math.abs(mine - car.speed * car.lane.way) * shutter * c.Smear else 0
-		if streak < 0.12 then
+	local camera = workspace.CurrentCamera
+	local scale = camera.ViewportSize.Y / 1080
+	for _, set in self.ghosts do
+		local car, style = set.car, set.style
+		local streak = if car then math.min(math.abs(mine - car.speed * car.lane.way) * shutter * c.Smear, style.Most) else 0
+		local show = 0
+		if streak > 0.01 then
+			local pixels = smeared(camera, car.frame, set.low, set.high, V(0, 0, streak * S)) / scale
+			for _ = 1, 3 do -- shrinking isn't perfectly even, so check again
+				if pixels <= style.MostPixels then
+					break
+				end
+				streak *= math.max(style.MostPixels / pixels, 0.05)
+				pixels = smeared(camera, car.frame, set.low, set.high, V(0, 0, streak * S)) / scale
+			end
+			if pixels <= style.MostPixels * 1.1 then
+				show = math.clamp(pixels / style.LeastPixels - 1, 0, 1) * math.clamp((style.Near - set.far) / BLUR.Fade, 0, 1)
+			end
+		end
+		if show == 0 then
 			if set.used then
 				set.used = nil
-				workspace:BulkMoveTo(set.parts, table.create(#set.parts, CFrame.new(0, -300, 0)), Enum.BulkMoveMode.FireCFrameChanged)
+				workspace:BulkMoveTo(set.parts, set.away, Enum.BulkMoveMode.FireCFrameChanged)
 			end
 			continue
 		end
+		set.shown = math.min(show, (if set.used == car then set.shown else 0) + dt / TAKEOVER)
+		local clear = math.round((1 - (1 - style.Clear) * set.shown) * 100) / 100
+		if clear ~= set.clear then
+			set.clear = clear
+			for _, part in set.parts do
+				part.Transparency = clear
+			end
+		end
 		local n = 0
 		for i, layer in set.layers do
-			local frame = car.frame + V(0, 0, GHOSTS[i][1] * streak * S)
+			local frame = car.frame + V(0, 0, style.Spots[i] * streak * S)
 			for _, body in layer do
 				n += 1
 				set.targets[n] = frame * body.offset
