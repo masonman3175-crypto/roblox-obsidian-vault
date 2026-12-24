@@ -82,8 +82,22 @@ LightLooks.List = {
 	},
 }
 
-function LightLooks.apply(index)
-	local look = LightLooks.List[index]
+-- Night, only behind the title screen. L doesn't reach it.
+LightLooks.Title = {
+	name = "title night",
+	light = {
+		Brightness = 0.25, ClockTime = 17.6, ExposureCompensation = -1.15,
+		Ambient = rgb(20, 27, 44), OutdoorAmbient = rgb(56, 69, 100),
+		EnvironmentDiffuseScale = 0.5, EnvironmentSpecularScale = 0.9, ShadowSoftness = 1,
+	},
+	air = {
+		Density = 0.3, Offset = 0, Haze = 1.2, Glare = 0,
+		Color = rgb(150, 175, 225), Decay = rgb(90, 112, 160),
+	},
+	grade = { Brightness = 0, Contrast = 0.12, Saturation = -0.18, TintColor = rgb(176, 202, 255) },
+}
+
+function LightLooks.apply(look)
 	for target, values in { [Lighting] = look.light, [Lighting.Atmosphere] = look.air, [Lighting.Overcast] = look.grade } do
 		for name, value in values do
 			target[name] = value

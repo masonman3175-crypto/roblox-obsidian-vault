@@ -1,17 +1,35 @@
--- Every menu: the start screen, the pause menu (P), and the black screen after a crash.
+-- Every menu: the title screen, the pause menu (P), and the black screen after a crash.
+-- The title is flat on the screen. All other pages are on a tilted board in front of the camera.
 -- mode: "start", "pause", "dead", "photo" (see FreeCam), or nil while you ride.
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Config = require(script.Parent.BikeConfig)
+local player = game:GetService("Players").LocalPlayer
 local Keys = require(script.Parent.Keys)
+local Shop = require(script.Parent.Shop)
+local Snow = require(script.Parent.Snow)
 
 local Menus = {}
 Menus.__index = Menus
 
-local PALE, GRAY = Color3.fromRGB(226, 228, 230), Color3.fromRGB(150, 153, 157) -- same as the loading screen
+local PALE, GRAY = Color3.fromRGB(226, 228, 230), Color3.fromRGB(180, 183, 187)
 local LEAST, MOST = 60, 120 -- degrees up-down. 120 is the widest Roblox can go.
-local WIDE, TALL = 380, 46 -- pixels, one row
+local WIDE, TALL, GAP = 350, 32, 4 -- pixels, one row and the space between two
+local TILT = 24 -- degrees the board turns away
+local BOARD = Vector2.new(420, 760) -- pixels
+local MADE_FOR = 900 -- pixels. On a taller or shorter screen everything grows or shrinks with it.
+local CREDITS = {
+	{ "Bike", "appsnation" },
+	{ "Arms", "DJMaesen" },
+	{ "Cars", "comrade1280, Max-5532" },
+	{ "", "roy.gearloft.in" },
+	{ "Truck", "Burhan3D" },
+	{ "Trees, road, sky", "Poly Haven" },
+	{ "Sounds", "Pro Sound Effects" },
+	{ "", "Czlopek" },
+	{ "Models: CC BY 4.0, edited", "" },
+}
 local FONT = "rbxasset://fonts/families/Inconsolata.json"
 local PLAIN, BOLD = Font.new(FONT), Font.new(FONT, Enum.FontWeight.SemiBold)
 
@@ -35,37 +53,48 @@ end
 function Menus.new(playerGui, changed, restart, choices)
 	local self = setmetatable({ changed = changed, restart = restart, choices = {}, first = {}, pages = {}, sounds = {}, rides = 0 }, Menus)
 	self.gui = make("ScreenGui", playerGui, { Name = "Menus", ResetOnSpawn = false, DisplayOrder = 10, ScreenInsets = Enum.ScreenInsets.None })
-	self.dim = make("CanvasGroup", self.gui, { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(8, 9, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0, GroupTransparency = 1, Visible = false })
+	self.title = make("CanvasGroup", self.gui, { Name = "Title", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false })
+	self.board = make("Part", nil, { Name = "MenuBoard", Anchored = true, CanCollide = false, CanTouch = false, Transparency = 1 }) -- CanQuery stays on, clicks need it
+	self.surface = make("SurfaceGui", playerGui, { Name = "MenuBoard", Adornee = self.board, Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = BOARD, LightInfluence = 0, ResetOnSpawn = false })
+	self.sheet = make("CanvasGroup", self.surface, { Name = "Sheet", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false })
 	self.black = make("Frame", self.gui, { Name = "Black", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BorderSizePixel = 0, Visible = false })
 	for name, sound in Config.Sounds do
 		self.sounds[name] = make("Sound", self.gui, { Name = name, SoundId = sound.id, Volume = sound.volume })
 	end
 
 	local function text(class, parent, words, align)
-		local label = make(class, parent, { Text = words, Size = UDim2.new(1, 0, 0, TALL), BackgroundTransparency = 1, TextColor3 = GRAY, FontFace = PLAIN, TextSize = 26, TextXAlignment = align or Enum.TextXAlignment.Left })
+		local label = make(class, parent, { Text = words, Size = UDim2.new(1, 0, 0, TALL), BackgroundTransparency = 1, TextColor3 = GRAY, FontFace = PLAIN, TextSize = 18, TextXAlignment = align or Enum.TextXAlignment.Left })
 		return label
 	end
-	local function page(title, words)
-		local frame = make("Frame", self.dim, { Name = title, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.08, 0.5), Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false })
-		make("UIListLayout", frame, { SortOrder = Enum.SortOrder.LayoutOrder })
-		local head = text("TextLabel", frame, words or title)
-		head.Size, head.TextColor3, head.TextSize, head.TextYAlignment = UDim2.new(1, 0, 0, 72), PALE, 48, Enum.TextYAlignment.Top
+	-- The see-through black window behind a row
+	local function strip(row)
+		row.BackgroundColor3, row.BackgroundTransparency, row.BorderSizePixel = Color3.new(), 0.45, 0
+		make("UIPadding", row, { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) })
+		return row
+	end
+	local function page(title)
+		local frame = make("Frame", self.sheet, { Name = title, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 50, 0.5, 0), Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false })
+		make("UIListLayout", frame, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) })
+		local head = text("TextLabel", frame, title)
+		head.Size, head.TextColor3, head.TextSize, head.TextYAlignment = UDim2.new(1, 0, 0, 46), PALE, 32, Enum.TextYAlignment.Top
 		head.FontFace = BOLD
 		self.pages[title] = frame
 		return frame
 	end
 	-- A row you can click. A lane dash shows up next to the one you point at.
 	local function button(parent, words, sound, act)
-		local row = text("TextButton", parent, words)
+		local row = strip(text("TextButton", parent, words))
 		row.Name, row.AutoButtonColor = words, false
-		local dash = make("Frame", row, { Name = "Dash", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -14, 0.5, 0), Size = UDim2.fromOffset(28, 4), BackgroundColor3 = PALE, BorderSizePixel = 0, Visible = false })
+		local dash = make("Frame", row, { Name = "Dash", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -22, 0.5, 0), Size = UDim2.fromOffset(20, 3), BackgroundColor3 = PALE, BorderSizePixel = 0, Visible = false })
 		row.SelectionImageObject = make("Frame", nil, { BackgroundTransparency = 1 })
+		local lit = false
 		local function light(on)
 			return function()
-				if on and not dash.Visible then
+				if on and not lit then
 					self:play("Hover")
 				end
-				dash.Visible, row.TextColor3 = on, if on then PALE else GRAY
+				lit, dash.Visible, row.TextColor3 = on, on and not dash:GetAttribute("Off"), if on then PALE else GRAY
+				row.BackgroundTransparency = if on then 0.25 else 0.45
 			end
 		end
 		row.MouseEnter:Connect(light(true))
@@ -80,7 +109,7 @@ function Menus.new(playerGui, changed, restart, choices)
 		return row
 	end
 	local function link(parent, title)
-		button(parent, title, "Open", function()
+		return button(parent, title, "Open", function()
 			self:show(title)
 		end)
 	end
@@ -90,12 +119,52 @@ function Menus.new(playerGui, changed, restart, choices)
 		end)
 	end
 
-	local start = page("Start", Config.Title)
-	button(start, "Ride", "Close", function()
-		self:set(nil)
-	end)
-	link(start, "Settings")
-	link(start, "Controls")
+	-- Title screen: two by two, one below, and snow
+	local start = make("Frame", self.title, { Name = "Start", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.fromOffset(510, 200), BackgroundTransparency = 1 })
+	self.scale = make("UIScale", start, {})
+	self.pages.Start = start
+	local head = text("TextLabel", start, Config.Title, Enum.TextXAlignment.Center)
+	head.Size, head.TextColor3, head.TextSize, head.FontFace = UDim2.new(1, 0, 0, 56), PALE, 44, BOLD
+	local ledges = {}
+	for i, row in {
+		button(start, "Ride", "Close", function()
+			self:cut(function()
+				self:set(nil)
+			end)
+		end),
+		link(start, "Shop"),
+		link(start, "Settings"),
+		link(start, "Controls"),
+		link(start, "Credits"),
+	} do
+		row.AnchorPoint, row.TextXAlignment = Vector2.new(0.5, 0), Enum.TextXAlignment.Center
+		row.Size = UDim2.fromOffset(249, TALL + 4)
+		row.Position = UDim2.new(0.5, if i == 5 then 0 elseif i % 2 == 1 then -131 else 131, 0, 72 + (i - 1) // 2 * 50)
+		row.Dash:SetAttribute("Off", true) -- would end up on the button next to it
+		row.UIPadding:Destroy()
+		ledges[i] = row
+	end
+	self.name = strip(text("TextLabel", self.title, ""))
+	self.name.AnchorPoint, self.name.Position, self.name.Size = Vector2.new(0, 1), UDim2.new(0, 14, 1, -14), UDim2.fromOffset(0, 26)
+	self.name.AutomaticSize, self.name.TextSize, self.name.RichText = Enum.AutomaticSize.X, 15, true
+	self.snow = Snow.new(self.title, ledges)
+
+	local shop = page("Shop")
+	local sample = strip(text("TextLabel", shop, Shop.name(true)))
+	sample.RichText, sample.TextColor3 = true, PALE
+	strip(text("TextLabel", shop, "Goes next to your name."))
+	strip(text("TextLabel", shop, "For the ones who were here first."))
+	local buy = button(shop, "Get it", "Press", Shop.buy)
+	local cost = text("TextLabel", buy, "", Enum.TextXAlignment.Right)
+	cost.TextColor3 = PALE
+	table.insert(self.choices, { value = cost, get = Shop.state })
+	back(shop)
+
+	local credits = page("Credits")
+	for _, credit in CREDITS do
+		text("TextLabel", strip(text("TextLabel", credits, credit[1])), credit[2], Enum.TextXAlignment.Right).TextColor3 = PALE
+	end
+	back(credits)
 
 	local main = page("Paused")
 	button(main, "Resume", "Close", function()
@@ -107,6 +176,12 @@ function Menus.new(playerGui, changed, restart, choices)
 	end)
 	link(main, "Settings")
 	link(main, "Controls")
+	button(main, "Title screen", "Close", function()
+		self:cut(function()
+			restart()
+			self:set("start")
+		end)
+	end)
 
 	local controls = page("Controls")
 	-- Click a row, then press the new key
@@ -143,12 +218,12 @@ function Menus.new(playerGui, changed, restart, choices)
 	local settings = page("Settings")
 	local camera = Config.Camera
 	local normal, eye, tuckEye = camera.Fov, camera.Eye, camera.TuckEye
-	local number = text("TextLabel", text("TextLabel", settings, "Field of view"), "", Enum.TextXAlignment.Right)
+	local number = text("TextLabel", strip(text("TextLabel", settings, "Field of view")), "", Enum.TextXAlignment.Right)
 	-- Taller than the line you see, so it's easy to grab.
-	local bar = make("TextButton", settings, { Name = "Bar", Text = "", AutoButtonColor = false, Selectable = false, Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1 })
-	local line = make("Frame", bar, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.4), Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = Color3.fromRGB(70, 74, 80), BorderSizePixel = 0 })
+	local bar = strip(make("TextButton", settings, { Name = "Bar", Text = "", AutoButtonColor = false, Selectable = false, Size = UDim2.new(1, 0, 0, TALL) }))
+	local line = make("Frame", bar, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Color3.fromRGB(70, 74, 80), BorderSizePixel = 0 })
 	local full = make("Frame", line, { BackgroundColor3 = PALE, BorderSizePixel = 0 })
-	local knob = make("Frame", bar, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(16, 16), BackgroundColor3 = PALE, BorderSizePixel = 0 })
+	local knob = make("Frame", bar, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(13, 13), BackgroundColor3 = PALE, BorderSizePixel = 0 })
 	make("UICorner", knob, { CornerRadius = UDim.new(1, 0) })
 	local function setView(fov)
 		camera.Fov = math.clamp(math.round(fov), LEAST, MOST)
@@ -156,11 +231,11 @@ function Menus.new(playerGui, changed, restart, choices)
 		camera.Eye, camera.TuckEye = eye + forward, tuckEye + forward
 		local share = (camera.Fov - LEAST) / (MOST - LEAST)
 		number.Text = tostring(camera.Fov)
-		knob.Position, full.Size = UDim2.fromScale(share, 0.4), UDim2.fromScale(share, 1)
+		knob.Position, full.Size = UDim2.fromScale(share, 0.5), UDim2.fromScale(share, 1)
 	end
 	setView(normal)
-	local function drag(input)
-		setView(LEAST + (MOST - LEAST) * (input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X)
+	local function drag()
+		setView(LEAST + (MOST - LEAST) * math.clamp((self:pointer() - line.AbsolutePosition.X) / line.AbsoluteSize.X, 0, 1))
 	end
 	local held = false
 	local function press(input)
@@ -170,10 +245,15 @@ function Menus.new(playerGui, changed, restart, choices)
 		if press(input) then
 			held = true
 			self:play("Press")
-			drag(input)
+			drag()
 		end
 	end)
+	local function name()
+		self.name.Text = Shop.name(player:GetAttribute("OG"))
+		self:refresh()
+	end
 	self.links = {
+		player:GetAttributeChangedSignal("OG"):Connect(name),
 		UserInputService.InputBegan:Connect(function(input)
 			if asking and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
 				if input.KeyCode ~= Enum.KeyCode.Escape then -- Escape belongs to Roblox, here it means never mind
@@ -186,7 +266,7 @@ function Menus.new(playerGui, changed, restart, choices)
 		end),
 		UserInputService.InputChanged:Connect(function(input)
 			if held and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-				drag(input)
+				drag()
 			end
 		end),
 		UserInputService.InputEnded:Connect(function(input)
@@ -211,6 +291,7 @@ function Menus.new(playerGui, changed, restart, choices)
 	end)
 	back(settings)
 
+	name()
 	self.setView = setView
 	self.stopAsking = done
 
@@ -222,7 +303,8 @@ function Menus.new(playerGui, changed, restart, choices)
 		self:respawn()
 	end)
 	self.again.AnchorPoint, self.again.Position, self.again.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(170, 64)
-	self.again.TextSize, self.again.TextXAlignment = 34, Enum.TextXAlignment.Center
+	self.again.Visible = false
+	self.again.TextSize, self.again.TextXAlignment = 28, Enum.TextXAlignment.Center
 	return self
 end
 
@@ -292,13 +374,76 @@ function Menus:remind()
 	end)
 end
 
+local function layer(group, on)
+	group.Interactable = on
+	if on then
+		group.Visible = true
+	end
+	fade(group, if on then 0.15 else 0.3, { GroupTransparency = if on then 0 else 1 }).Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and not on then
+			group.Visible = false
+		end
+	end)
+end
+
+-- title: which page. nil = none
 function Menus:show(title)
 	for name, frame in self.pages do
-		frame.Visible = name == title
+		frame.Visible = name == title or name == "Start"
 	end
 	self.stopAsking()
 	self:refresh()
-	self:select(self.first[title])
+	layer(self.title, title == "Start")
+	layer(self.sheet, title ~= nil and title ~= "Start")
+	self:select(title and self.first[title])
+end
+
+-- Fade to black, do something, fade back in
+function Menus:cut(act)
+	if self.cutting then
+		return
+	end
+	self.cutting = true
+	self.black.BackgroundTransparency, self.black.Visible = 1, true
+	fade(self.black, 0.4, { BackgroundTransparency = 0 }).Completed:Wait()
+	act()
+	task.wait(0.15) -- the light needs a moment to change
+	self.cutting = false
+	self:unveil(0.9)
+end
+
+function Menus:unveil(seconds)
+	self.veil = fade(self.black, seconds, { BackgroundTransparency = 1 })
+	self.veil.Completed:Once(function()
+		self.black.Visible = self.mode == "dead"
+	end)
+end
+
+-- Every frame, after the camera: snow, and the board stays in front of the camera.
+function Menus:update(dt)
+	local camera = workspace.CurrentCamera
+	local view = camera.ViewportSize
+	self.scale.Scale = view.Y / MADE_FOR
+	if self.title.Visible then
+		self.snow:update(dt)
+	end
+	self.board.Parent = if self.sheet.Visible then workspace else nil
+	if self.sheet.Visible then
+		local away = 0.6 -- studs, so close that the bike can't be in front of it
+		local pixel = 2 * away * math.tan(math.rad(camera.FieldOfView / 2)) / view.Y
+		local size = BOARD * pixel * view.Y / MADE_FOR
+		self.surface.Brightness = if self.mode == "start" then 4 else 1.3 -- the night darkens it too
+		self.board.Size = Vector3.new(size.X, size.Y, 0.01)
+		self.board.CFrame = camera.CFrame:Orthonormalize() * CFrame.new(-0.47 * view.X * pixel, 0, -away) * CFrame.Angles(0, math.rad(TILT), 0) * CFrame.new(size.X / 2, 0, 0)
+	end
+end
+
+-- Where the mouse is on the tilted board, in pixels from its left side
+function Menus:pointer()
+	local mouse = UserInputService:GetMouseLocation()
+	local ray = workspace.CurrentCamera:ViewportPointToRay(mouse.X, mouse.Y)
+	local from, way = self.board.CFrame:PointToObjectSpace(ray.Origin), self.board.CFrame:VectorToObjectSpace(ray.Direction)
+	return ((from.X - way.X * from.Z / way.Z) / self.board.Size.X + 0.5) * BOARD.X
 end
 
 function Menus:set(mode)
@@ -308,25 +453,13 @@ function Menus:set(mode)
 	self.mode = mode
 	UserInputService.MouseIconEnabled = mode ~= nil and mode ~= "dead" -- back when the button fades in
 	self.hint.Visible = mode == nil
-	local open = mode == "start" or mode == "pause"
-	self.dim.Interactable = open
-	if open then
-		self.dim.Visible = true
-		self:show(if mode == "start" then "Start" else "Paused")
-	else
-		self:select(nil)
-	end
-	fade(self.dim, if open then 0.15 else 0.3, { GroupTransparency = if open then 0 else 1 }).Completed:Once(function(state)
-		if state == Enum.PlaybackState.Completed then
-			self.dim.Visible = self.mode == "start" or self.mode == "pause"
-		end
-	end)
+	self:show(if mode == "start" then "Start" elseif mode == "pause" then "Paused" else nil)
 	self.changed(mode)
 end
 
 -- The P key
 function Menus:toggle()
-	if self.asking then
+	if self.asking or self.cutting then
 		return
 	elseif self.mode == nil then
 		self:play("Open")
@@ -339,6 +472,9 @@ end
 
 -- Straight to black and silence. The button comes up slowly after a moment.
 function Menus:die()
+	if self.veil then
+		self.veil:Cancel()
+	end
 	self:set("dead")
 	self.black.BackgroundTransparency, self.black.Visible = 0, true
 	self.again.Visible, self.again.Dash.Visible, self.again.TextColor3, self.again.TextTransparency = false, false, GRAY, 1
@@ -357,9 +493,7 @@ function Menus:respawn()
 	self.again.Visible = false
 	self.restart()
 	self:set(nil)
-	fade(self.black, 0.7, { BackgroundTransparency = 1 }).Completed:Once(function()
-		self.black.Visible = self.mode == "dead"
-	end)
+	self:unveil(0.7)
 end
 
 function Menus:destroy()
@@ -368,6 +502,8 @@ function Menus:destroy()
 	end
 	UserInputService.MouseIconEnabled = true
 	self.gui:Destroy()
+	self.surface:Destroy()
+	self.board:Destroy()
 end
 
 return Menus

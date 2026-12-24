@@ -143,7 +143,17 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Free camera, own keys, quiet death (newest, waiting for Cade's menu screenshot)
+### Night title screen, snow, tilted menus, OG tag (newest, waiting for Cade)
+Place version 92. To undo: version 90. Photos: `Photos/Title screen/`.
+- **Title screen:** Cade's own camera spot (10.5 0.5 2.3, look 0 15, zoom 70) and Paint layout: Ride, Shop / Settings, Controls / Credits. Night only here (`LightLooks.Title`), the ride is still the foggy day. `Speed/TitleScene.luau` has the lamp, tail light and camera. Black fade between them.
+- **Snow** (`Speed/Snow.luau`): dots fall and pile up on the buttons, about a minute to fill.
+- **Look:** 18 px code font, see-through black strip behind every row. All pages except the title are on a board tilted 24 degrees (`TILT` in `Speed/Menus.luau`). The board sits 0.6 studs from the camera, because AlwaysOnTop boards didn't show up in screenshots.
+- **OG tag:** `Speed/Shop.luau` and `Speed/Passes.luau` (server). Pass not made yet: put its id in `Config.Shop.Og`. Until then the shop says "Soon". The server sets a player attribute "OG", name tags can use it once there is multiplayer.
+- **Credits page** has every CC BY author we use. Add new ones to `CREDITS` in Menus.
+- **Crash:** button is fully there 1.7 s after the crash.
+- **Title name still open.** Lanesplit is a Steam game, Redlane and Cut Up are on Roblox.
+
+### Free camera, own keys, quiet death
 Place version 90. To undo: version 88. Photos: `Photos/Menus and free camera/`.
 - **Free camera** (`Speed/FreeCam.luau`, Studio only): in a test press C. WASD fly, Q/E down/up, arrows or right mouse look, Shift faster, scroll zoom, H arms, C back. The bottom shows `spot x y z  look up/down left/right  zoom` (meters, degrees), so a screenshot is enough to rebuild the camera. x = across the road, -z = ahead of the start.
 - **Next:** Cade picks the camera spot and sketches the real menu. The start screen now is a placeholder.
