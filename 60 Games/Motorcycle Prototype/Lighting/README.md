@@ -1,15 +1,28 @@
-# Lighting and contact shadow (2026-12-23, waiting for Cade's OK)
+# Lighting and contact shadow (2026-12-23)
+
+## Now: after rain, foggy (Cade's pick: after rain, plus fog)
+
+![[4 Fog and bike blur.jpg]]
+
+- Look 5 in `Moto.LightLooks`, the game starts on it. Fog thickness is `Density`. The old look is still number 1, key **L**.
+- The K key is gone. You can't see the bike's shadow from the seat, it only shows in outside views.
+- Road is darker and a little shiny, like it just rained. This part shows in all five looks. Dry again: `ROAD` = 156, 149, 139 and `Reflectance` = 0 in `Moto.HighwayTest`.
+- Uneven dirt on the edge of the asphalt, `stage.edge` in `Moto.HighwayTest`. The edge is softer but not ragged yet, that needs a new picture uploaded.
+- Fixed thin lines floating over the trees.
+- Bike blur: see [[60 Games/Motorcycle Prototype/Speed/README|Motion blur]].
+
+## Earlier: the four looks
 
 ![[1 Before and after.jpg]]
 
-Four looks in `Moto.LightLooks`. Press **L** while riding to switch, **K** turns the bike's shadow on and off.
+Looks 1 to 4 in `Moto.LightLooks`. Press **L** while riding to switch.
 
 | # | Look | Verdict |
 | --- | --- | --- |
 | 1 | old | Exactly how it was. Blue and dark |
 | 2 | natural (Astra A, exact numbers) | Good, but the horizon is still a bit dark |
 | 3 | after rain (Astra B, exact numbers) | Moody, but the low sun turns grass yellow and throws a shadow off to the side |
-| 4 | bright horizon | Look 2 with brighter haze. My pick, it starts on this one |
+| 4 | bright horizon | Look 2 with brighter haze. Was my pick |
 
 - **Undo:** `LightLooks.Start = 1`, and `ContactShadow.new()` has `on = true`, set it to false.
 - Bloom, sun rays, clouds and the sun disc are off in all four. Same sky pictures. Nothing uploaded.

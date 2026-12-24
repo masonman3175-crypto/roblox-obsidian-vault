@@ -25,7 +25,7 @@ Roblox has no motion blur, no custom shaders and no way to read the screen each 
 | Trees and bushes | Swaps to pictures smeared 0.4, 1.0 or 2.2 m, picked per plant by how fast it crosses the view | textured Beams that face the rider |
 | Guardrail posts, reflectors | Beam as wide as the real smear, fainter by the same amount | `ROWS` in `MotionBlur` |
 | Lane dashes | Longer, soft ends. Wider and fainter when changing lanes | Beams |
-| Bike, hands, dash | Go soft when your head shakes against them. Soft in all directions, not streaky | `DepthOfFieldEffect` BikeBlur, near blur only |
+| Bike, hands, dash | Streak the way they really moved when your head shakes against them | `Moto.BikeSmear`: 6 see-through copies along the path |
 | Sky, far trees | Never touched | |
 
 - `build_maps.py` makes every smeared picture and `Barrier.glb` from our own maps. `Smear levels.png` shows them.
@@ -62,3 +62,8 @@ Later the same day everything was drawn out to about 900 m (trees used to start 
 - Not checked: other PCs, phones, 30 or 120 fps, low graphics levels, flicker in motion by eye.
 - The left rail's posts are not smeared, they are 32 m away behind the wall.
 - Traffic: cars need the same treatment, see Astra's section on future lights.
+
+## Bike and hand blur, second version (2026-12-23)
+- `Moto.BikeSmear` replaces the old soft focus blur. Length: `Config.MotionBlur.Bike` (4 = four times a real camera), longest streak `BikeMost` (m). Key 5 turns it off.
+- The dash stays sharp so you can read it. Nothing blurs when you're stopped.
+- Cost: middle frame still 16.5 ms (60 fps), worst 1% went from about 18.6 to 23 ms. Fewer entries in `SPOTS` makes it cheaper.

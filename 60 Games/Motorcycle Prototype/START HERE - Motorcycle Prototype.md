@@ -220,3 +220,7 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Milestone 1 from `Astra Audit/Astra Answer.md`. Horizon no longer goes dark, bike sits on the road. No uploads. Place version 38.
 - Pictures, numbers and undo: [[60 Games/Motorcycle Prototype/Lighting/README|Lighting]].
 - Next in Astra's order, only after Cade's OK: less blur on the bike and hands, then blur strengths per surface, then the Blender highway.
+
+### Fog, bike blur, road edge (2026-12-23, waiting for Cade's ride)
+- Cade picked after rain and asked for fog, real blur on the bike and a less perfect road edge. All in, no uploads. Place version 43.
+- Next: ragged grass and gravel edge (needs an upload OK), then the Blender highway.

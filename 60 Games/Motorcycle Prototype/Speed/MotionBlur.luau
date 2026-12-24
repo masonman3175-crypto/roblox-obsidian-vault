@@ -5,8 +5,7 @@
 --   * Things that stand alone (posts, trees, bushes) smear by how fast each one really crosses
 --     your view, so near ones streak and far ones stay sharp.
 --   * Lane dashes stretch and get fainter by the same amount.
---   * The bike and hands ride along with you, so they only blur when your head shakes against
---     them. That uses Roblox's own near focus blur, which goes soft in every direction.
+--   * The bike and hands have their own script, BikeSmear.
 local Config = require(script.Parent.BikeConfig)
 
 local MotionBlur = {}
@@ -41,7 +40,10 @@ local ASPHALT = { "MotoAsphalt", "MotoAsphalt1", "MotoAsphalt2", "MotoAsphalt3" 
 local GRASS = { "MotoGrass", "MotoGrass", "MotoGrass2", "MotoGrass3" }
 local BARRIER = { 112206530041375, 132335956043544, 90734255178403, 139787294289838 }
 local BLADES = { 98918123265328, 113205115769598, 102861377559725, 134501723603511 }
-local BLADE_ROWS = { { 11.25, 0.55 }, { 12.3, 0.7 }, { -9.35, 0.4 } } -- { x, height }
+-- { x, height }
+local BLADE_ROWS = {
+	{ 11.25, 0.55 }, { 12.3, 0.7 }, { -9.35, 0.4 },
+}
 local BLADE_LONG = 560
 
 -- The picture whose smear is closest. Sticks to the old one near the border, so it can't flicker between two.
@@ -79,6 +81,13 @@ local function asset(id)
 	return "rbxassetid://" .. id
 end
 
+-- A Beam that doesn't face the camera is wide along the attachment's Y (tested in Studio).
+local function place(item, middle, along, across, length)
+	local turn = CFrame.fromMatrix(Vector3.zero, along, across)
+	item.a.CFrame = turn + (middle - along * length / 2) * S
+	item.b.CFrame = turn + (middle + along * length / 2) * S
+end
+
 function MotionBlur.new(stage)
 	local self = setmetatable({
 		on = true,
@@ -89,6 +98,7 @@ function MotionBlur.new(stage)
 		rows = {},
 		plants = {},
 		blades = {},
+		dirt = {},
 		roadLevel = 1,
 		turn = 0,
 	}, MotionBlur)
@@ -148,7 +158,13 @@ function MotionBlur.new(stage)
 		local kind = KINDS[plant.kind]
 		local tall = kind.tall * plant.size
 		local item = strip(plantHolder, tall, Config.MotionBlur.PlantTint, 1)
-		item.beam.Transparency = NumberSequence.new(0)
+		-- The very top is hidden: the picture wraps around there and drew a line over the tree.
+		item.beam.Segments = 40
+		item.beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.025, 0),
+			NumberSequenceKeypoint.new(1, 0),
+		})
 		item.beam.TextureMode = Enum.TextureMode.Stretch
 		item.beam.TextureLength, item.beam.TextureSpeed = 1, 0
 		item.beam.Texture = asset(kind.ids[1])
@@ -165,12 +181,28 @@ function MotionBlur.new(stage)
 		local part = holder("Blades")
 		part.Size = V(0.02, row[2], BLADE_LONG) * S
 		local t = Instance.new("Texture")
-		t.Face = if row[1] > 0 then Enum.NormalId.Left else Enum.NormalId.Right
+		local right = row[1] > 0
+		t.Face = if right then Enum.NormalId.Left else Enum.NormalId.Right
 		t.StudsPerTileU, t.StudsPerTileV = 4 * S, row[2] * S
 		t.Texture = asset(BLADES[1])
 		t.Color3 = Config.MotionBlur.GrassTint
+		t.OffsetStudsU = #self.blades * 1.3 * S -- so the rows don't line up
 		t.Parent = part
 		table.insert(self.blades, { part = part, texture = t, x = row[1], y = row[2] / 2 - 0.04 })
+	end
+	for _, patch in stage.edge do
+		local part = holder("Dirt")
+		for layer = 1, 4 do -- narrow on top of wide, so the sides fade too
+			local one = strip(part, patch.reach * 2 * layer / 4, Config.MotionBlur.Dirt, 12)
+			place(one, V(0, 0.007 + layer * 0.0004, 0), Vector3.zAxis, Vector3.xAxis, patch.long * (0.6 + 0.1 * layer))
+			one.beam.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.35, 0.5),
+				NumberSequenceKeypoint.new(0.65, 0.5),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+		end
+		table.insert(self.dirt, { part = part, x = patch.x, z = patch.z, turn = CFrame.Angles(0, patch.turn, 0) })
 	end
 	for _, list in { BARRIER, BLADES } do
 		for _, id in list do
@@ -183,12 +215,6 @@ function MotionBlur.new(stage)
 	task.spawn(function()
 		game:GetService("ContentProvider"):PreloadAsync(ids)
 	end)
-	local near = Instance.new("DepthOfFieldEffect")
-	near.Name = "BikeBlur"
-	near.FarIntensity, near.NearIntensity = 0, 0
-	near.FocusDistance, near.InFocusRadius = 30, 10 -- studs. Tested: softens the bike and hands, leaves the road alone
-	near.Parent = game:GetService("Lighting")
-	self.near, self.nearNow = near, 0
 	self.folder.Parent = workspace
 	return self
 end
@@ -199,13 +225,6 @@ function MotionBlur:shutter(part)
 		return 0
 	end
 	return Config.MotionBlur.Shutters[self.profile].time
-end
-
--- A Beam that doesn't face the camera is wide along the attachment's Y (tested in Studio).
-local function place(item, middle, along, across, length)
-	local turn = CFrame.fromMatrix(Vector3.zero, along, across)
-	item.a.CFrame = turn + (middle - along * length / 2) * S
-	item.b.CFrame = turn + (middle + along * length / 2) * S
 end
 
 -- s: bike state. eye: camera in meters. dt: seconds since the last frame.
@@ -241,7 +260,6 @@ function MotionBlur:update(s, eye, dt)
 
 	self:updateRoad(s)
 	self:updateDashes(s)
-	self:updateBike(s, eye, dt)
 	local forward = -math.cos(s.heading)
 
 	local shutter = self:shutter("posts")
@@ -311,26 +329,20 @@ function MotionBlur:update(s, eye, dt)
 	end
 end
 
--- The bike and hands: how far they swing across the view while the shutter is open.
-function MotionBlur:updateBike(s, eye, dt)
-	local bike = CFrame.new(s.x, 0, s.z) * CFrame.Angles(0, s.heading, 0) * CFrame.Angles(0, 0, s.lean)
-	local seat = bike:ToObjectSpace(eye)
-	local old = self.seat or seat
-	self.seat = seat
-	local hands = CFrame.new(0, 0.95, -0.55) -- m, the middle of the bars
-	local moved = (seat:ToObjectSpace(hands).Position - old:ToObjectSpace(hands).Position) * V(1, 1, 0)
-	local smear = moved.Magnitude / math.max(dt, 1 / 1000) * self:shutter("bike") -- m
-	local c = Config.MotionBlur
-	local want = math.min(smear * 200 * c.Bike, 1) * c.BikeMost
-	self.nearNow += (want - self.nearNow) * (1 - math.exp(-dt * 20))
-	self.near.NearIntensity = self.nearNow
-end
-
 -- Road, grass and wall slide along themselves, so one number does all of them.
 function MotionBlur:updateRoad(s)
 	local z = math.round((s.z - math.cos(s.heading) * 230) / 4) * 4
 	for _, row in self.blades do
 		row.part.Position = V(row.x, row.y, z) * S
+	end
+	local loop = self.stage.loop
+	local center = s.z - math.cos(s.heading) * loop * 0.4 -- most of them ahead of you
+	for _, item in self.dirt do
+		local at = item.z + math.round((center - item.z) / loop) * loop
+		if at ~= item.shown then
+			item.shown = at
+			item.part.CFrame = CFrame.new(V(item.x, 0, at) * S) * item.turn
+		end
 	end
 	local level = pick(ALONG, math.abs(s.speed * math.cos(s.heading)) * self:shutter("road"), self.roadLevel)
 	if level == self.roadLevel then
@@ -372,7 +384,6 @@ function MotionBlur:updateDashes(s)
 end
 
 function MotionBlur:destroy()
-	self.near:Destroy()
 	self.folder:Destroy()
 end
 

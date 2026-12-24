@@ -12,6 +12,8 @@ local PIECE = 20
 local V = Vector3.new
 local GRASS = Color3.fromRGB(180, 187, 180) -- darkens the MotoGrass photo texture
 local PAINT = Color3.fromRGB(196, 198, 200)
+local ROAD = Color3.fromRGB(142, 136, 128) -- darkens the asphalt photo. Dry was 156, 149, 139
+local DIRT = Config.MotionBlur.Dirt
 
 function HighwayTest.wrap(s)
 	-- shortcut: you slide along the wall and the rail with no crash, until crashes get built
@@ -64,7 +66,8 @@ function HighwayTest.build()
 		return p
 	end
 	local function road(x0, x1, z)
-		local p = add(V(x1 - x0, 1, LOOP), CFrame.new((x0 + x1) / 2, -0.5, z), Color3.fromRGB(156, 149, 139), Enum.Material.Asphalt)
+		local p = add(V(x1 - x0, 1, LOOP), CFrame.new((x0 + x1) / 2, -0.5, z), ROAD, Enum.Material.Asphalt)
+		p.Reflectance = 0.12 -- damp: the sky shows in it a little
 		p.MaterialVariant = "MotoAsphalt"
 		local streaks = Instance.new("Texture") -- faint tire wear
 		streaks.Face = Enum.NormalId.Top
@@ -82,6 +85,27 @@ function HighwayTest.build()
 		p.MaterialVariant = "MotoGrass"
 		table.insert(stage.grass, p)
 	end
+	-- Dirt washed onto the asphalt: solid at the edge, gone a little way in. One wide Beam per side.
+	local dirt = add(V(0.1, 0.1, 0.1), CFrame.identity, GRASS, Enum.Material.SmoothPlastic)
+	dirt.Transparency = 1
+	local function wash(from, to, z)
+		local beam, a, b = Instance.new("Beam"), Instance.new("Attachment"), Instance.new("Attachment")
+		local along = V(math.sign(to - from), 0, 0)
+		local flat = CFrame.fromMatrix(Vector3.zero, along, Vector3.zAxis)
+		a.CFrame, b.CFrame = flat + V(from, 0.006, z) * S, flat + V(to, 0.006, z) * S
+		a.Parent, b.Parent = dirt, dirt
+		beam.Attachment0, beam.Attachment1 = a, b
+		beam.Width0, beam.Width1 = LOOP * S, LOOP * S
+		beam.FaceCamera, beam.LightInfluence, beam.Segments = false, 1, 10
+		beam.CurveSize0, beam.CurveSize1 = 0, 0
+		beam.Color = ColorSequence.new(DIRT)
+		beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.1),
+			NumberSequenceKeypoint.new(0.3, 0.55),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		beam.Parent = dirt
+	end
 	local function mesh(name, x, y, z, turn)
 		local m = Meshes[name]:Clone()
 		m.Size *= S -- the file is in meters
@@ -97,6 +121,8 @@ function HighwayTest.build()
 		road(-7.75, 10.5, z)
 		road(-30, -11.75, z)
 		slope({ -11.75, -0.02 }, { -7.75, -0.02 }, z)
+		wash(10.5, 9.1, z)
+		wash(-7.75, -7.2, z)
 		for k = 2, 4 do
 			slope(RIGHT[k - 1], RIGHT[k], z)
 			slope(LEFT[k - 1], LEFT[k], z)
@@ -154,6 +180,22 @@ function HighwayTest.build()
 				size = random:NextNumber(spec.size[1], spec.size[2]),
 				at = V(x, bank(x) - 0.1, (middle + random:NextNumber(-22, 22) + LOOP / 2) % LOOP - LOOP / 2),
 			})
+		end
+	end
+	-- Dirt patches that make the edge of the asphalt uneven.
+	-- shortcut: soft patches only. A ragged grass edge needs a new picture uploaded.
+	stage.edge = {}
+	for _, x in { 10.5, -7.75 } do
+		local z = -LOOP / 2
+		while z < LOOP / 2 do
+			local long = random:NextNumber(1, 7)
+			table.insert(stage.edge, {
+				x = x, z = z + long / 2, long = long,
+				reach = random:NextNumber() ^ 1.5 * 0.9 + 0.1, -- m onto the asphalt. Mostly short, sometimes far
+				turn = random:NextNumber(-0.09, 0.09),
+
+			})
+			z += long * random:NextNumber(0.3, 1)
 		end
 	end
 	stage.loop = LOOP

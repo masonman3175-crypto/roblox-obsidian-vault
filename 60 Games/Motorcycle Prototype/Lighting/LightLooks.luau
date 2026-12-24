@@ -1,4 +1,4 @@
--- Four lighting looks. L switches between them while riding. Change a number, press Play, look.
+-- Five lighting looks. L switches between them while riding. Change a number, press Play, look.
 -- "old" is an exact copy of what was in the game before, so nothing is lost.
 -- Bloom, sun rays, Roblox clouds and the sun disc stay off in all of them. The sky is the same too.
 local Lighting = game:GetService("Lighting")
@@ -6,7 +6,7 @@ local rgb = Color3.fromRGB
 
 local LightLooks = {}
 
-LightLooks.Start = 4 -- which one you start with. 1 = how it was before
+LightLooks.Start = 5 -- which one you start with. 1 = how it was before
 
 LightLooks.List = {
 	{
@@ -65,6 +65,19 @@ LightLooks.List = {
 			Color = rgb(255, 255, 255), Decay = rgb(230, 232, 238),
 		},
 		grade = { Brightness = 0, Contrast = 0.01, Saturation = -0.06, TintColor = rgb(255, 255, 255) },
+	},
+	{ -- "after rain" with fog. Fog hides the sun, so the sun is weaker too.
+		name = "after rain, foggy",
+		light = {
+			Brightness = 0.8, ClockTime = 15.5, ExposureCompensation = 0.1,
+			Ambient = rgb(46, 47, 50), OutdoorAmbient = rgb(88, 89, 92),
+			EnvironmentDiffuseScale = 0.9, EnvironmentSpecularScale = 1, ShadowSoftness = 1,
+		},
+		air = {
+			Density = 0.36, Offset = 0, Haze = 2.2, Glare = 0, -- Density = how thick the fog is
+			Color = rgb(246, 243, 236), Decay = rgb(214, 213, 210),
+		},
+		grade = { Brightness = 0, Contrast = 0.07, Saturation = -0.12, TintColor = rgb(252, 252, 255) },
 	},
 }
 

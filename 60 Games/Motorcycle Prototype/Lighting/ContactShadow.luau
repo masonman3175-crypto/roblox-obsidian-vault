@@ -1,5 +1,5 @@
 -- The soft dark patch under the bike. A cloudy sky lights from everywhere, so the only real
--- darkness is right underneath. K turns it on and off.
+-- darkness is right underneath. You can't see it from the seat, only in outside views.
 -- Each patch is a stack of see-through strips, big to small, so the edge fades with no picture needed.
 local Config = require(script.Parent.BikeConfig)
 
