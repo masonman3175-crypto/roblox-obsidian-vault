@@ -50,15 +50,10 @@ local PLANTS = { -- how many per LOOP, where (x), size, how far a group spreads 
 local WOODS = { { 210, 45, 290 }, { 210, -64, -295 } }
 local WOODS_GAP = 8 -- m between groups
 
--- Where the road stays damp: { x, how far it strays, longest, widest, how many per LOOP }
-local WET = {
-	{ 9.1, 0.4, 13, 1.7, 16 }, -- the shoulder
-	{ 1.0, 0.25, 9, 1.1, 10 }, { 2.6, 0.25, 9, 1.1, 10 }, -- the two wheel tracks of each lane
-	{ 4.8, 0.25, 9, 1, 8 }, { 6.3, 0.2, 9, 1, 8 },
-	{ -2.5, 0.25, 9, 1.1, 8 }, { -1.0, 0.25, 9, 1.1, 8 },
-	{ -5.9, 0.25, 9, 1, 8 }, { -4.4, 0.25, 9, 1, 8 },
-}
-local SOFT = "rbxasset://textures/particles/smoke_main.dds" -- comes with Roblox
+-- Damp road, no water: Cade didn't like the puddles. One picture per side of the highway, dark and smooth
+-- where it's damp, see-through where it's dry. Made by Road/build_wet.py. It's a ready-made Texture because
+-- a running game may not set RoughnessMapContent, only copy it.
+local DAMP = script.Parent.DampRoad
 
 function HighwayTest.build()
 	local folder = Instance.new("Folder")
@@ -77,13 +72,15 @@ function HighwayTest.build()
 	end
 	local function road(x0, x1, z)
 		local p = add(V(x1 - x0, 1, LOOP), CFrame.new((x0 + x1) / 2, -0.5, z), ROAD, Enum.Material.Asphalt)
-		p.Reflectance = 0.12 -- damp: the sky shows in it a little
 		p.MaterialVariant = "MotoAsphalt"
 		local streaks = Instance.new("Texture") -- faint tire wear
 		streaks.Face = Enum.NormalId.Top
 		streaks.Texture = "rbxassetid://130969521327811"
 		streaks.StudsPerTileU, streaks.StudsPerTileV = 108 * S, 108 * S
 		streaks.Parent = p
+		local wet = DAMP:Clone()
+		wet.Rotation = if x0 < -10 then 180 else 0 -- the far side drives the other way
+		wet.Parent = p
 		table.insert(stage.asphalt, p)
 	end
 	-- A strip of grass between two corners.
@@ -239,30 +236,6 @@ function HighwayTest.build()
 	end
 	stage.landmarks = Landmarks.new(folder, LOOP)
 
-	-- Dark damp spots, no water: Cade didn't like the puddles.
-	local function spot(x, z, long, wide)
-		for i = -1, 1 do
-			local damp, a, b = Instance.new("Beam"), Instance.new("Attachment"), Instance.new("Attachment")
-			local flat = CFrame.fromMatrix(Vector3.zero, Vector3.zAxis, Vector3.xAxis)
-			a.CFrame = flat + V(x, 0.005, z + i * LOOP - long * 0.85) * S
-			b.CFrame = flat + V(x, 0.005, z + i * LOOP + long * 0.85) * S
-			a.Parent, b.Parent = dirt, dirt
-			damp.Attachment0, damp.Attachment1 = a, b
-			damp.Width0, damp.Width1 = wide * 2.8 * S, wide * 2.8 * S
-			damp.FaceCamera, damp.LightInfluence, damp.Segments = false, 1, 1
-			damp.CurveSize0, damp.CurveSize1 = 0, 0
-			damp.Texture, damp.TextureMode, damp.TextureLength, damp.TextureSpeed = SOFT, Enum.TextureMode.Stretch, 1, 0
-			damp.Color = ColorSequence.new(Color3.fromRGB(18, 19, 21))
-			damp.Transparency = NumberSequence.new(0.25)
-			damp.Parent = dirt
-		end
-	end
-	for _, spec in WET do
-		for _ = 1, spec[5] do
-			local size = random:NextNumber(0.25, 1)
-			spot(spec[1] + random:NextNumber(-1, 1) * spec[2], random:NextNumber(-LOOP / 2, LOOP / 2), spec[3] * size, spec[4] * random:NextNumber(0.5, 1))
-		end
-	end
 	-- Not longer: Roblox simplifies terrain about 1 km away, and then it closes over the road.
 	stage.land = 0 -- how much of the land is built, 0 to 1
 	task.spawn(Land.build, LOOP, LAND, function(part)

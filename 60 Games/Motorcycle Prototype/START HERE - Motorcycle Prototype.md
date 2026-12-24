@@ -143,7 +143,17 @@ Skipped: two Yamahas by dragos12_ (taken from Ride 4), bikes by VTX (no commerci
 
 Photos: [[Astra Review Photos]]. Prompt: [[Astra Prompt]]. Answer: [[Astra Answer]].
 
-### Strong traffic blur back, shadows under the cars (newest, waiting for Cade's ride)
+### Damp road (newest, waiting for Cade's ride)
+Place version 85. To undo: version 83. Photos: `Astra Round 2/Step 3 Damp Road/`. Details: [[60 Games/Motorcycle Prototype/Road/README|Road]].
+- One see-through picture over each side of the highway: damp parts are dark and smooth so they catch the sky, dry parts show the plain asphalt. Dark spots along the wheel tracks and shoulder are in it. No water.
+- The old 252 dark Beams are gone, and so is the flat shine on the whole road (`Reflectance`). The asphalt itself is duller now.
+- Same place at every motion blur level, because it lies on top of the asphalt pictures.
+- Shinier than Astra's numbers (0.38), those hardly showed. Repeats every 108 m.
+- Speed near 250 mph, picture on and off in turns, 400 frames each: on 18.5 to 18.8 ms, off 19.0 to 19.2 ms, so no measurable cost. Measured with the version just before the last bake, same size.
+- Not built: car lights reflecting in the road (Astra calls it an experiment).
+- Astra's three main fixes are done. Astra wants to review again before anything else.
+
+### Strong traffic blur back, shadows under the cars (Cade: good)
 Place version 83. To undo: version 81. Photos: `Astra Round 2/Step 2 Shadows and Strong Blur/`.
 - **Traffic blur:** Cade liked the old strong one more than Astra's capped one. It's back at the full old length, now 6 faint copies instead of 4, so the edges blend. No pixel cap. **Don't cap it again.** Knobs: `Config.TrafficBlur` (Copies, Near), length: `Config.Traffic.Smear`.
 - The van's, box truck's and 18-wheeler's heaviest parts and the 18-wheeler's small lights are not copied. The lights turned into rows of dots.
@@ -152,7 +162,6 @@ Place version 83. To undo: version 81. Photos: `Astra Round 2/Step 2 Shadows and
 - The van's model hung 8 cm above the road, now lowered (`HOVER`).
 - Speed, 1200 frames near 290 mph, same traffic, measured with the first, lighter shadow pictures: blur off 17.9 and 18.3 ms average, on 18.5 and 18.8. p99 the same (35.4 to 35.8).
 - 20 pictures uploaded, 10 in use. The lighter "Shadow <kind>" ones without a 2 are spare.
-- **Next in Astra's list, not started:** damp asphalt.
 
 ### Pause menu, loading, smaller tag, first new traffic blur (blur replaced, see above)
 Place version 81. To undo all of it: version 77. Astra's answer: `Astra Round 2/Astra Answer 2.md`. Photos: `Astra Round 2/Step 1 Traffic Blur/`.
