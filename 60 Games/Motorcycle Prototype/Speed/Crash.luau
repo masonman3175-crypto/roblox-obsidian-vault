@@ -84,7 +84,8 @@ local function cars(s, list, dt)
 		end
 		car.gap = gap
 		local dir = if s.x >= car.x then 1 else -1
-		local out, long = reach(s, -dir)
+		local out, long = reach(s, -dir, c.LeanReach)
+		out, long = out - c.Forgive, long - c.ForgiveLong
 		local deep = car.wide / 2 + out - math.abs(s.x - car.x)
 		local touch = car.half + long
 		if deep <= 0 or math.min(gap, before) >= touch or math.max(gap, before) <= -touch then

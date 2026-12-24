@@ -53,6 +53,7 @@ local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, 
 	Rear = { material = Enum.Material.SmoothPlastic, shine = 0.1, lamp = true }, -- lamps have a picture, and a second one that says where they glow
 	Front = { material = Enum.Material.SmoothPlastic, shine = 0.1, lamp = true },
 }
+local SOLID = { Body = 0.2, Wheels = 0, Paint = 0, Box = 0, Trailer = 0, Cab = 0 } -- what you can hit from the side, minus this much for mirrors (m)
 local GAP = 25 -- m of free road a new car needs on both ends
 local BLUR = Config.TrafficBlur
 local TAKEOVER = 0.15 -- s. Copies fade in this fast when they jump to another car
@@ -100,20 +101,28 @@ local function bodies(kind, folder, transparency, only)
 	return list
 end
 
--- Each color comes up as often as its share says.
-local total = 0
-for _, color in LOOK.Paints do
-	total += color.share
-end
-local function pickPaint(random)
+-- Each one comes up as often as its share says.
+local function pick(list, random)
+	local total = 0
+	for _, one in list do
+		total += one.share
+	end
 	local n = random:NextNumber(0, total)
-	for _, color in LOOK.Paints do
-		n -= color.share
+	for _, one in list do
+		n -= one.share
 		if n <= 0 then
-			return color.paint
+			return one
 		end
 	end
-	return LOOK.Paints[1].paint
+	return list[1]
+end
+
+local function glow(list, on)
+	for _, body in list do
+		if body.look == "Rear" then
+			body.part:FindFirstChildOfClass("SurfaceAppearance").EmissiveStrength = if on then LOOK.BrakeGlow else LOOK.TailGlow
+		end
+	end
 end
 
 -- The shadow under a car.
@@ -159,11 +168,13 @@ function Traffic.new(loop)
 			local wide, half = 0, 0 -- m, for crashes
 			for _, body in list do
 				local at, size = body.offset.Position / S, body.part.Size / S
-				wide = math.max(wide, 2 * math.abs(at.X) + size.X)
+				if SOLID[body.look] then
+					wide = math.max(wide, 2 * math.abs(at.X) + size.X - SOLID[body.look])
+				end
 				half = math.max(half, math.abs(at.Z) + size.Z / 2)
 			end
 			table.insert(list, shade(kind, self.folder))
-			local car = { wide = wide - 0.1, half = half, kind = kind, lane = lane, long = LONG[kind], list = list, first = #self.parts, z = 0, speed = 0, want = 0 }
+			local car = { wide = wide, half = half, kind = kind, lane = lane, long = LONG[kind], list = list, first = #self.parts, z = 0, speed = 0, want = 0 }
 			for _, body in list do
 				table.insert(self.parts, body.part)
 			end
@@ -192,12 +203,21 @@ end
 -- Puts a car somewhere free between two distances ahead of you.
 function Traffic:drop(car, s, from, to)
 	local way = car.lane.way
-	for _ = 1, 12 do
+	for _ = 1, 20 do
 		local z = s.z - self.random:NextNumber(from, to)
-		local free = true
+		local free, beside = true, nil
 		for _, other in self.cars do
-			if other ~= car and other.lane == car.lane and other.placed and math.abs(other.z - z) < (other.long + car.long) / 2 + GAP then
-				free = false
+			if other == car or not other.placed or other.lane.way ~= way then
+				continue
+			end
+			local gap = math.abs(other.z - z) - (other.long + car.long) / 2
+			if other.lane == car.lane then
+				free = gap > GAP
+			elseif gap < Config.Traffic.Row then
+				free = not beside or beside == other.lane
+				beside = other.lane
+			end
+			if not free then
 				break
 			end
 		end
@@ -206,9 +226,12 @@ function Traffic:drop(car, s, from, to)
 			car.z, car.placed, car.gap = z, true, nil
 			car.want = self.random:NextNumber(mph[1], mph[2]) * 0.44704
 			car.speed = car.want
+			local time = pick(Config.Traffic.Drivers, self.random).time
+			car.headway = self.random:NextNumber(time[1], time[2])
+			car.braking, car.lit = 0, 0
 			car.x = car.lane.x + self.random:NextNumber(-0.25, 0.25) * (if car.long > 10 then 0.4 else 1)
 			car.turn = if way == 1 then CFrame.identity else CFrame.Angles(0, math.pi, 0)
-			car.paint, car.box = pickPaint(self.random), BOXES[self.random:NextInteger(1, #BOXES)]
+			car.paint, car.box = pick(LOOK.Paints, self.random).paint, BOXES[self.random:NextInteger(1, #BOXES)]
 			paint(car.list, car)
 			return
 		end
@@ -221,11 +244,26 @@ function Traffic:drive(car, s, mine, dt)
 	local way = car.lane.way
 	-- Who is in front of me? Distances count in the direction this lane drives.
 	local gap, ahead = math.huge, 0
+	-- And in the other lanes: the closest car, and the closest one in yet another lane
+	local lane1, gap1, speed1, gap2, speed2 = nil, math.huge, 0, math.huge, 0
 	for _, other in self.cars do
-		if other ~= car and other.placed and other.lane == car.lane then
-			local free = (car.z - other.z) * way - (car.long + other.long) / 2
+		if other == car or not other.placed or other.lane.way ~= way then
+			continue
+		end
+		local off = (car.z - other.z) * way
+		local free = off - (car.long + other.long) / 2
+		if other.lane == car.lane then
 			if free > -1 and free < gap then
 				gap, ahead = free, other.speed
+			end
+		elseif off > 0 then
+			if free < gap1 then
+				if other.lane ~= lane1 then
+					gap2, speed2 = gap1, speed1
+				end
+				lane1, gap1, speed1 = other.lane, free, other.speed
+			elseif other.lane ~= lane1 and free < gap2 then
+				gap2, speed2 = free, other.speed
 			end
 		end
 	end
@@ -236,11 +274,31 @@ function Traffic:drive(car, s, mine, dt)
 		end
 	end
 	local want = car.want
-	local room = 6 + car.speed * 1.1
+	local room = 4 + car.speed * car.headway
 	if gap < room * 1.6 then
 		want = math.min(want, ahead + (gap - room) * 0.5)
 	end
-	car.speed = math.max(0, car.speed + math.clamp((want - car.speed) * 1.5, -8, 2) * dt)
+	-- Two lanes are taken up ahead: stay behind until one of them is gone, or it would be a wall for you.
+	local row = Config.Traffic.Row
+	if way == 1 and gap2 < row * 2 then
+		want = math.min(want, speed2 + math.max((gap2 - row) * 0.5, -5))
+	end
+	local push = math.clamp((want - car.speed) * 1.5, -8, 2) -- m/s2
+	car.speed = math.max(0, car.speed + push * dt)
+	-- Brake lights: only when it slows down for real, then on for a moment so they never flicker.
+	if push < -0.8 then
+		car.braking += dt
+		if car.braking > 0.12 then
+			car.lit = 0.35
+		end
+	elseif push > -0.35 then
+		car.braking = 0
+		car.lit = if car.speed < 0.5 then 0.35 else math.max(0, car.lit - dt)
+	end
+	if (car.lit > 0) ~= car.glow then
+		car.glow = car.lit > 0
+		glow(car.list, car.glow)
+	end
 	car.z -= car.speed * way * dt
 end
 
@@ -323,8 +381,11 @@ function Traffic:update(s, eye, shutter, dt)
 			if set.used ~= car or set.paint ~= car.paint then
 				paint(layer, car)
 			end
+			if set.glow ~= car.glow then
+				glow(layer, car.glow)
+			end
 		end
-		set.used, set.paint = car, car.paint
+		set.used, set.paint, set.glow = car, car.paint, car.glow
 		workspace:BulkMoveTo(set.parts, set.targets, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 	workspace:BulkMoveTo(self.parts, self.targets, Enum.BulkMoveMode.FireCFrameChanged)

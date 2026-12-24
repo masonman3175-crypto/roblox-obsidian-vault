@@ -450,7 +450,7 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Astra round 3, step 1. Cade picked halfway between A and B. [[60 Games/Motorcycle Prototype/Windscreen Test/README|Windscreen test]].
 - Next in Astra order: the roadside (done, below).
 
-### Roadside (2026-12-24, version 98, waiting for Cade's ride)
+### Roadside (2026-12-24, version 98. Cade: the grass on the title screen was still flat, fixed below. )
 - Astra round 3, step 2. Photo: `Photos/Roadside/Before and after, 213 mph.jpg`.
 - **Giant sharp grass gone:** it was Roblox's own terrain grass, `Terrain.Decoration` is now off.
 - **By the rail:** a 14 m wide dry strip that smears at speed (`RIGHT` in `HighwayTest`), with thin patchy grass 0.16 to 0.7 m tall (`BLADE_ROWS`). Loose dry clumps start 20 m out.
@@ -460,3 +460,14 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Known: ground past the strip stays sharp at speed (terrain can't swap pictures). The standing grass is hard to see at speed. Not checked: hard lean next to the rail.
 - To undo: version 96.
 - Next in Astra order, needs Cade's OK: brake lights and uneven gaps.
+
+### Cruise, fair traffic, brake lights (2026-12-24, version 100, waiting for Cade's ride)
+- **Name:** Cade picked "Cruise". It is on the title screen (`Config.Title`). The key tag still says NOT REAL.
+- **Hitbox:** leaning made the bike count as up to 0.7 m wider, and car mirrors counted too. At a 45 degree lean a sedan now hits at 1.23 m from its middle, was 1.80 m (exactly the middle of the gap between two cars). `Forgive`, `ForgiveLong`, `LeanReach` in `Config.Crash`.
+- **Never 3 in a row:** a car waits behind when two other lanes are taken up ahead (`Row` in `Config.Traffic`). Simulated 6 minutes at 75 and 200 mph: cars in 3 lanes within 20 m went from 32 to 40% of the time to 0.
+- **Uneven gaps:** relaxed, normal and impatient drivers (`Drivers`). **Brake lights:** on when a car really slows down (`BrakeGlow` in `Config.TrafficLook`).
+- **Title grass:** 900 small 3D clumps where the bike is parked, `TitleScene`. The rest of the road still has the flat picture.
+- Check: `Traffic/TrafficCheck.luau`, put it in ServerStorage and call it with the Moto folder, mph, seconds.
+- Photos: `Photos/Title screen/Cruise, real grass.jpg`, `Photos/Traffic/Brake lights.jpg`. No script errors. Not run again: the frame time test.
+- To undo: version 98.
+- Next in Astra order, needs Cade's OK: blinkers, then lane changes.
