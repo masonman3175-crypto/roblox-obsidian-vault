@@ -22,19 +22,18 @@ local LANES = {
 	{ x = -14.25, way = -1, mph = { 86, 96 }, kinds = { "Sedan", "Coupe" } },
 }
 local LONG = { Sedan = 4.4, Wagon = 4.4, Hatchback = 4, Compact = 3.3, Coupe = 4.2, Minivan = 4.6, Suv = 4.6, Van = 6, Truck = 14.2 } -- m
-local PAINTS = { rgb(196, 198, 200), rgb(170, 173, 176), rgb(98, 101, 105), rgb(52, 54, 57), rgb(24, 25, 27), rgb(24, 25, 27), rgb(34, 48, 72), rgb(88, 24, 24), rgb(120, 112, 98) }
+local LOOK = Config.TrafficLook
 local BOXES = { rgb(178, 180, 180), rgb(150, 153, 155), rgb(74, 88, 104), rgb(108, 60, 52) }
 local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, the Body's gets tinted
 	Body = { material = Enum.Material.SmoothPlastic, shine = 0.1 },
 	Wheels = { material = Enum.Material.SmoothPlastic, shine = 0 },
-	Lamp = { material = Enum.Material.SmoothPlastic, shine = 0.1, color = rgb(150, 74, 20) },
 	Paint = { material = Enum.Material.SmoothPlastic, shine = 0.12 },
 	Box = { material = Enum.Material.SmoothPlastic, shine = 0.02 },
 	Glass = { material = Enum.Material.SmoothPlastic, shine = 0.22, color = rgb(16, 18, 21) },
 	Dark = { material = Enum.Material.SmoothPlastic, shine = 0, color = rgb(22, 22, 23) },
 	Pale = { material = Enum.Material.SmoothPlastic, shine = 0.1, color = rgb(132, 134, 136) },
-	Red = { material = Enum.Material.Neon, shine = 0, color = rgb(190, 22, 16) }, -- lights are on, it's foggy
-	White = { material = Enum.Material.Neon, shine = 0, color = rgb(255, 246, 226) },
+	Rear = { material = Enum.Material.SmoothPlastic, shine = 0.1, lamp = true }, -- lamps have a picture, and a second one that says where they glow
+	Front = { material = Enum.Material.SmoothPlastic, shine = 0.1, lamp = true },
 }
 local GAP = 25 -- m of free road a new car needs on both ends
 local GHOSTS = { { -0.5, 0.78 }, { 0.5, 0.78 }, { -0.25, 0.62 }, { 0.25, 0.62 } } -- { where along the streak, how see-through }
@@ -57,11 +56,16 @@ local function bodies(kind, folder, transparency)
 	local list = {}
 	for look, style in LOOKS do
 		local source = Meshes:FindFirstChild(`{kind}_{look}`)
-		if source and (transparency == 0 or style.material ~= Enum.Material.Neon) then -- copies of the lamps would look like extra lamps
+		if source and (transparency == 0 or not style.lamp) then -- copies of the lamps would look like extra lamps
 			local p = source:Clone()
 			p.Size *= S -- the file is in meters
 			p.Material, p.Reflectance, p.Transparency = style.material, style.shine, transparency
 			p.Color = style.color or Color3.new()
+			if style.lamp then
+				local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+				skin.EmissiveStrength = if look == "Rear" then LOOK.TailGlow else LOOK.HeadGlow
+				skin.EmissiveTint = if look == "Rear" then LOOK.TailColor elseif LOOK.OldHeadlights[kind] then LOOK.HeadOld else LOOK.HeadNew
+			end
 			p.Anchored = true
 			p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
 			p.CFrame = CFrame.new(0, -300, 0)
@@ -70,6 +74,22 @@ local function bodies(kind, folder, transparency)
 		end
 	end
 	return list
+end
+
+-- Each color comes up as often as its share says.
+local total = 0
+for _, color in LOOK.Paints do
+	total += color.share
+end
+local function pickPaint(random)
+	local n = random:NextNumber(0, total)
+	for _, color in LOOK.Paints do
+		n -= color.share
+		if n <= 0 then
+			return color.paint
+		end
+	end
+	return LOOK.Paints[1].paint
 end
 
 -- The soft dark patch under a car.
@@ -154,7 +174,7 @@ function Traffic:drop(car, s, from, to)
 			car.speed = car.want
 			car.x = car.lane.x + self.random:NextNumber(-0.25, 0.25) * (if car.kind == "Truck" then 0.4 else 1)
 			car.turn = if way == 1 then CFrame.identity else CFrame.Angles(0, math.pi, 0)
-			car.paint, car.box = PAINTS[self.random:NextInteger(1, #PAINTS)], BOXES[self.random:NextInteger(1, #BOXES)]
+			car.paint, car.box = pickPaint(self.random), BOXES[self.random:NextInteger(1, #BOXES)]
 			paint(car.list, car)
 			return
 		end
