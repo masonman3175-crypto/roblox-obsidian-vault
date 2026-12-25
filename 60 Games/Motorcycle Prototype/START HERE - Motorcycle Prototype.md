@@ -497,7 +497,22 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Overpass, green sign over the lanes, and roadside signs (exits, rest area, speed limit). All names are made up. Code: `Moto.Roadside` (`Speed/Roadside.luau`), made from parts, nothing uploaded.
 - **How often:** `Config.Roadside`, counted in repeats of the road (540 m). They appear about 1.2 km ahead, never close. A new ride gets other gaps and signs. Never a big sign and a bridge in the same repeat.
 - **Headlights:** whiter, with a glow on oncoming cars you see through the fog. `Glare` and `GlareSize` in `Config.TrafficLook`. **Windows:** lighter and less mirror-like, `Glass` and `GlassShine`.
-- **Dirt on the cars: painted, NOT in the game yet.** Pictures: `Traffic/exports/dirty/` (made by `Traffic/dirt.py`). Uploading needs Cade to allow this folder in Studio: Assistant Settings > MCP Permissions > Local file access. Then put them in the ColorMap of each `_Body` SurfaceAppearance.
+- **Dirt on the cars:** in the game since version 111, see below.
 - Tested: 50 s ride, 5 things passed, no script errors. On Cade's laptop 16.7 ms average, worst 1% 17.5, the same with the new things hidden (it is capped at 60 fps, so small costs don't show).
 - Photos: `Photos/Overpass and signs/`. To undo: version 104.
 - **Next, Cade picks: new scenes.** Astra's plan with all numbers: [[Astra Answer 4]]. Order: Afterglow (sunset), Underpass (tunnel), Canopy (sunny forest), First Snow. Picked under the Ride button.
+
+### Real hill, bridge, road paint (2026-12-24, version 111, waiting for Cade's ride)
+Cade: the hill was "like a trapezoid". Astra round 5, both answers: [[Astra Answer 5]], [[Astra Answer 5b]] (the second has the 3 milestones we followed).
+- **Hill:** uneven slope that melts into the land, with worn patches, bushes, weeds and a guardrail following the small road down. **Bridge:** stained concrete, girders, bearings, joints, real railing. Model 78037391635300, pieces in `Moto.BridgeMeshes`, code `Moto.Roadside` and `Moto.BridgeGrowth`. Made by `Highway/export_bridge.py`. The plants in `Speed/BridgeGrowth.luau` were thinned to 130 by hand, so don't overwrite that file.
+- **Bridge shade:** the painted black shade is gone, you see the road under it.
+- **Road:** American paint, yellow by the middle wall and white outside, worn lines, 3 m dashes every 12 m, pavement right up to the wall.
+- **Wall and rail:** gray concrete with stains (was beige), zinc steel rail and sign frames (`MotoRail`). Made by `Speed/build_wall.py`.
+- **Trees:** new firs, model 136918788608721. The old ones wait in `ServerStorage.OldFirs`, delete once Cade is happy.
+- **Cars:** road dirt, dull tires (they had a white outline), fainter blur copies, smaller headlight glow (`Glare` 0.42, `GlareSize` 0.85).
+- **Signs:** one arrow per lane, thicker zinc frame, better proportions.
+- Pictures: wall 106626356384150, 87952837436926, 92619133898414, 76753452372959. Line 86959530248300. Rail 79090534840055.
+- Textures: Poly Haven CC0, listed in `Highway/structures.md`. No Creator Store models. Tires use Roblox's Rubber only for how dull they are, the picture is ours.
+- Tested: two rides past the bridge, no script errors or warnings, 16.7 ms average, worst 1% 17.5, same as before (capped at 60 fps). Laptop only, not a phone.
+- Photos: `Photos/Bridge and road round 5/`. Before: `Astra Round 5/` 03, 08, 09, 11. **To undo: version 106.**
+- **Open, from Astra:** softer contrast and lighter shadows (Cade picks from pictures), more tree shapes, road repairs, more mixed traffic speeds. New scenes on hold (Cade).

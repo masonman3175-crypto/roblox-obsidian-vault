@@ -51,7 +51,7 @@ local LOOK = Config.TrafficLook
 local BOXES = { rgb(178, 180, 180), rgb(150, 153, 155), rgb(74, 88, 104), rgb(108, 60, 52) }
 local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, the Body's gets tinted
 	Body = { material = Enum.Material.SmoothPlastic, shine = 0.1 },
-	Wheels = { material = Enum.Material.SmoothPlastic, shine = 0 },
+	Wheels = { material = Enum.Material.Rubber, shine = 0 }, -- dull, or the sky draws a white line around the tires
 	Paint = { material = Enum.Material.SmoothPlastic, shine = 0.12 },
 	Box = { material = Enum.Material.SmoothPlastic, shine = 0.02 },
 	Trailer = { material = Enum.Material.SmoothPlastic, shine = 0.02 },
@@ -86,6 +86,12 @@ local function paint(list, car)
 	end
 end
 
+-- How much of copy i you see: the same on both ends, most near the car itself.
+local WEIGHTS = { 0.09, 0.15, 0.24 }
+local function solid(i, look, shown)
+	return 1 - WEIGHTS[math.min((i + 1) // 2, #WEIGHTS)] * shown * (if look == "Glass" then 0.65 else 1)
+end
+
 -- only: a list of looks, or nothing for the whole car
 local function bodies(kind, folder, transparency, only)
 	local list = {}
@@ -105,6 +111,15 @@ local function bodies(kind, folder, transparency, only)
 			p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
 			p.CFrame = CFrame.new(0, -300, 0)
 			p.Parent = folder
+			if only and look == "Trailer" then -- copies are a plain box, so its tape and hinges don't show up 7 times
+				local box = Instance.new("Part")
+				box.Size, box.Material = V(2.6, 2.9, 16.15) * S, Enum.Material.SmoothPlastic
+				box.Anchored, box.CanCollide, box.CanQuery, box.CanTouch, box.CastShadow = true, false, false, false, false
+				box.Transparency, box.CFrame, box.Parent = transparency, p.CFrame, folder
+				p:Destroy()
+				table.insert(list, { part = box, look = "Box", offset = CFrame.new(V(0, 2.65, 2.82) * S) })
+				continue
+			end
 			table.insert(list, { part = p, look = look, offset = CFrame.new((source:GetAttribute("Offset") - V(0, HOVER[kind] or 0, 0)) * S) })
 		end
 	end
@@ -174,16 +189,21 @@ local function blinker(kind, side, folder)
 	return { part = part, look = "Blinker", side = side, gui = gui, offset = CFrame.new(BLINKERS[kind] * V(side, 1, 1) * S) }
 end
 
+-- Middle of the brightest spot in each headlight, measured on the models (m from the middle of the car)
+local HEADLIGHTS = {
+	Compact = V(0.456, 0.616, -1.45), Coupe = V(0.413, 0.609, -1.93), Hatchback = V(0.479, 0.704, -1.82), Minivan = V(0.648, 0.627, -2.13),
+	Sedan = V(0.473, 0.641, -2.02), Suv = V(0.637, 0.741, -2.15), Wagon = V(0.475, 0.644, -2.08), Van = V(0.73, 0.951, -2.59),
+	Truck = V(0.785, 0.792, -6.9), Semi = V(0.89, 1.192, -10.86),
+}
+
 -- The glow around an oncoming headlight. At least a few pixels big, so you see lights coming through the fog.
 local function glare(kind, side, folder)
-	local lamps = Meshes[kind .. "_Front"]
-	local at, size = lamps:GetAttribute("Offset"), lamps.Size
 	local part = Instance.new("Part")
 	part.Name, part.Size, part.Transparency, part.Anchored = "Glare", Vector3.one * 0.1, 1, true
 	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
 	local gui = Instance.new("BillboardGui")
 	local wide = LOOK.GlareSize * S
-	gui.Size, gui.StudsOffset, gui.LightInfluence, gui.MaxDistance = UDim2.new(wide, 5, wide, 5), V(0, 0, 0.4), 0, 700 * S
+	gui.Size, gui.StudsOffset, gui.LightInfluence, gui.MaxDistance = UDim2.new(wide, 5, wide, 5), V(0, 0, 0.2), 0, 700 * S
 	local dot = Instance.new("ImageLabel")
 	dot.Size, dot.BackgroundTransparency = UDim2.fromScale(1, 1), 1
 	dot.Image, dot.ImageTransparency = "rbxassetid://78654479314482", 1 - LOOK.Glare -- Traffic/exports/blinker_glow.png
@@ -191,7 +211,7 @@ local function glare(kind, side, folder)
 	dot.Parent = gui
 	gui.Parent = part
 	part.Parent = folder
-	return { part = part, look = "Glare", offset = CFrame.new(V(at.X + side * (size.X / 2 - 0.2), at.Y, at.Z - size.Z / 2) * S) }
+	return { part = part, look = "Glare", offset = CFrame.new(HEADLIGHTS[kind] * V(side, 1, 1) * S) }
 end
 
 function Traffic.new(loop)
@@ -240,8 +260,7 @@ function Traffic.new(loop)
 		for _, way in { 1, -1 } do
 			local set = { layers = {}, parts = {}, targets = {}, away = {}, shown = 0 }
 			for i = 1, BLUR.Copies do
-				-- The first shows 1/7, the next 1/6 of what's left, and so on. That gives every one an equal share.
-				set.layers[i] = bodies(kind, self.folder, 1 - 1 / (BLUR.Copies + 2 - i), BLUR.Parts)
+				set.layers[i] = bodies(kind, self.folder, 1, BLUR.Parts)
 				for _, body in set.layers[i] do
 					table.insert(set.parts, body.part)
 					table.insert(set.away, CFrame.new(0, -300, 0))
@@ -526,11 +545,17 @@ function Traffic:update(s, eye, shutter, dt)
 		end
 		set.shown = math.min(show, (if set.used == car then set.shown else 0) + dt / TAKEOVER)
 		local shown = math.round(set.shown * 20) / 20
+		-- Right behind a truck its flat back fills your view, and six copies of it look like stacked blocks.
+		-- Its real blur there is tiny anyway: you look along the way it moves. Next to it they come back.
+		if car.long > 10 and set.far > 0 and math.abs(s.x - car.x) < 2.6 then
+			shown *= math.clamp((set.far - 7) / 14, 0, 1)
+			shown = math.round(shown * 20) / 20
+		end
 		if shown ~= set.last then
 			set.last = shown
 			for i, layer in set.layers do
 				for _, body in layer do
-					body.part.Transparency = 1 - shown / (BLUR.Copies + 2 - i)
+					body.part.Transparency = solid(i, body.look, shown)
 				end
 			end
 		end
@@ -544,11 +569,8 @@ function Traffic:update(s, eye, shutter, dt)
 			if set.used ~= car or set.paint ~= car.paint then
 				paint(layer, car)
 			end
-			if set.glow ~= car.glow then
-				glow(layer, car.glow)
-			end
 		end
-		set.used, set.paint, set.glow = car, car.paint, car.glow
+		set.used, set.paint = car, car.paint
 		workspace:BulkMoveTo(set.parts, set.targets, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 	workspace:BulkMoveTo(self.parts, self.targets, Enum.BulkMoveMode.FireCFrameChanged)

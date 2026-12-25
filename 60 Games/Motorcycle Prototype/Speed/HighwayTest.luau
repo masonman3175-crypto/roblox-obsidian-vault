@@ -10,11 +10,13 @@ local Roadside = require(script.Parent.Roadside)
 local HighwayTest = {}
 
 local S = Config.StudsPerMeter
-local LOOP = 540 -- m. Dashes (18), rails (20) and asphalt (2) all fit in it evenly.
+local LOOP = 540 -- m. Dashes (12), rails (20) and asphalt (2) all fit in it evenly.
 local PIECE = 20
 local V = Vector3.new
 local GRASS = Config.Ground[Enum.Material.Ground].color
-local PAINT = Color3.fromRGB(196, 198, 200)
+local WHITE, YELLOW = Color3.fromRGB(190, 192, 190), Color3.fromRGB(204, 166, 55) -- American: yellow beside the middle wall
+local LINE = "rbxassetid://86959530248300" -- worn paint, 36 m long. Speed/build_wall.py
+local PANELS = { 1, 0.96, 1.03, 0.98, 1.02, 0.95, 1.01, 0.99, 1 } -- brightness of each 20 m of wall. 27 pieces per LOOP, so 9 fits
 local ROAD = Color3.fromRGB(142, 136, 128) -- darkens the asphalt photo. Dry was 156, 149, 139
 local DIRT = Config.MotionBlur.Dirt
 
@@ -125,8 +127,11 @@ function HighwayTest.build()
 		local m = Meshes[name]:Clone()
 		m.Size *= S -- the file is in meters
 		m.CFrame = CFrame.new(V(x, y, z) * S) * CFrame.Angles(0, turn, 0)
-		m.Material = Enum.Material.SmoothPlastic
-		m.Color = if name == "Barrier" then Color3.fromRGB(150, 147, 140) else Color3.fromRGB(128, 131, 134)
+		if name == "Barrier" then
+			m.Material, m.Color = Enum.Material.SmoothPlastic, Color3.fromRGB(139, 140, 137)
+		else
+			m.Material, m.MaterialVariant, m.Color = Enum.Material.Metal, "MotoRail", Color3.fromRGB(172, 176, 179)
+		end
 		m.Parent = folder
 		return m
 	end
@@ -135,19 +140,30 @@ function HighwayTest.build()
 		local z = i * LOOP
 		road(-7.75, 10.5, z)
 		road(-30, -11.75, z)
-		slope({ -11.75, -0.02 }, { -7.75, -0.02 }, z)
+		-- Paved up to the wall. Its own piece, so the damp spots on the lanes stay where they are
+		local shoulder = add(V(4, 1, LOOP), CFrame.new(-9.75, -0.5, z), ROAD, Enum.Material.Asphalt)
+		shoulder.MaterialVariant = "MotoAsphalt"
+		table.insert(stage.asphalt, shoulder)
 		wash(10.5, 9.1, z)
-		wash(-7.75, -7.2, z)
+		wash(-9.55, -8.9, z) -- dirt collects along the wall
+		wash(-9.95, -10.6, z)
 		slope(RIGHT[1], RIGHT[2], z)
 		slope(LEFT[1], LEFT[2], z)
-		for _, x in { -27, -12.5, -7, 7.5 } do
-			add(V(0.3, 0.01, LOOP), CFrame.new(x, 0.003, z), PAINT, Enum.Material.SmoothPlastic)
+		for x, color in { [-27] = WHITE, [-12.5] = YELLOW, [-7] = YELLOW, [7.5] = WHITE } do
+			local p = add(V(0.15, 0.01, LOOP), CFrame.new(x, 0.003, z), color, Enum.Material.SmoothPlastic)
+			p.Transparency = 1
+			local paint = Instance.new("Texture")
+			paint.Face, paint.Texture, paint.Color3 = Enum.NormalId.Top, LINE, color
+			paint.Rotation = 90 -- the picture lies along the road
+			paint.StudsPerTileU, paint.StudsPerTileV = 0.15 * S, 36 * S -- across, along
+			paint.Parent = p
 		end
 	end
 	for z = -LOOP * 2.5 + PIECE / 2, LOOP * 2.5, PIECE do -- long enough that the end is never seen
 		local concrete = Instance.new("Decal") -- a Decal can be brightened, a mesh's own texture can't
 		concrete.Face = Enum.NormalId.Right -- the side you ride on
-		concrete.Color3 = Color3.new(1.5, 1.42, 1.28)
+		local bright = PANELS[math.round((z + LOOP * 2.5 - PIECE / 2) / PIECE) % #PANELS + 1] * 0.96
+		concrete.Color3 = Color3.new(bright, bright * 0.995, bright * 0.97)
 		concrete.Parent = mesh("Barrier", -9.75, 0.45, z, 0)
 		table.insert(stage.barriers, concrete)
 		mesh("RailBeam", 10.96, 0.595, z, 0)

@@ -1,6 +1,6 @@
 """Paints road dirt on the car pictures: a thin film low on the doors, more behind the wheels.
 Needs numpy, so run it with Blender: blender -b --factory-startup -P dirt.py
-Reads exports/Traffic.glb (where every spot of a picture sits on the car) and exports/softer/*.png.
+Reads exports/Traffic.glb (where every spot of a picture sits on the car) and exports/softer/*.png, and exports/fixed/*.png for what may be painted.
 Writes exports/dirty/*.png. See-through there = "don't color this with the paint color" (AlphaMode TintMask).
 """
 import bpy, json, os, struct
@@ -9,7 +9,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(HERE, "exports/softer"), os.path.join(HERE, "exports/dirty")
 DIRT = np.array([83, 78, 69]) / 255
-LOW, WHEEL = .24, .5  # how strong: low on the body, right behind a wheel
+LOW, WHEEL = .22, .45  # how strong: low on the body, right behind a wheel
 KINDS = "Compact Coupe Hatchback Minivan Sedan Suv Wagon".split()
 os.makedirs(OUT, exist_ok=True)
 
@@ -74,29 +74,39 @@ def where(pos, uv, faces, n):
     return spot, hit
 
 
+def load(path):
+    image = bpy.data.images.load(path)
+    image.alpha_mode = "CHANNEL_PACKED"
+    n = image.size[0]
+    pixels = np.empty(n * n * 4, np.float32)
+    image.pixels.foreach_get(pixels)
+    return pixels.reshape(n, n, 4)[::-1].copy()  # Blender starts at the bottom
+
+
 for kind in KINDS:
     pos, uv, faces = mesh(kind + "_Body")
     wheels = mesh(kind + "_Wheels")[0]
     floor, radius = wheels[:, 1].min(), (wheels[:, 1].max() - wheels[:, 1].min()) / 2
-    image = bpy.data.images.load(os.path.join(SRC, kind + ".png"))
-    n = image.size[0]
-    pixels = np.empty(n * n * 4, np.float32)
-    image.pixels.foreach_get(pixels)
-    pixels = pixels.reshape(n, n, 4)[::-1].copy()  # Blender starts at the bottom
+    pixels = load(os.path.join(SRC, kind + ".png"))
+    n = len(pixels)
+    fixed = load(os.path.join(HERE, "exports/fixed", kind + ".png"))
+    mask = fixed[..., 3:]  # 0 = grille, chrome, trim: never painted
+    pixels[..., :3] = np.where(mask == 0, fixed[..., :3], pixels[..., :3])  # the softer pictures lost those colors
     spot, hit = where(pos, uv, faces, n)
     high = spot[..., 1] - floor
     rough = .55 * noise(spot, .16) + .3 * noise(spot, .05) + .15 * noise(spot, .018)
     amount = LOW * (1 - fade(high + (rough - .5) * .3, .25, .62))
     for z in (wheels[:, 2].min() + radius, wheels[:, 2].max() - radius):
-        back = spot[..., 2] - z - radius  # m behind the wheel. The car drives toward -z
+        back = z - spot[..., 2] - radius  # m behind the wheel. In the file the car drives toward +z
         spray = fade(back, -.12, .0) * (1 - fade(back + (rough - .5) * .3, .08, .62)) * (1 - fade(high + back * .35 + (rough - .5) * .35, .3, .8))
         amount = np.maximum(amount, WHEEL * spray)
     amount *= (.55 + .9 * rough) * hit
     amount = np.clip(amount, 0, .7)[..., None]
     pixels[..., :3] = pixels[..., :3] * (1 - amount) + DIRT * amount
-    pixels[..., 3:] = 1 - amount
+    pixels[..., 3:] = mask * (1 - amount)
+    assert (pixels[..., 3:][mask == 0] == 0).all()
     new = bpy.data.images.new(kind, n, n, alpha=True)
-    new.alpha_mode = "STRAIGHT"
+    new.alpha_mode = "CHANNEL_PACKED"  # or the color under see-through spots is lost
     new.pixels.foreach_set(pixels[::-1].astype(np.float32).ravel())
     new.filepath_raw, new.file_format = os.path.join(OUT, kind + ".png"), "PNG"
     new.save()

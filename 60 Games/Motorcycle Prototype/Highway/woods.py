@@ -156,20 +156,17 @@ def flat(a):
 def fir(k):
     s, tall = Shape("fir_" + k, "firs"), alpha(f"fir_{k}0").any(1).nonzero()[0][-1] / 512 * CELLS[f"fir_{k}0"][6]
     s.tube("fir_bark", [Vector((0, 0, -0.5)), Vector((0, 0, 0.5)), Vector((0, 0, tall * 0.8))], [0.27, 0.19, 0.06], 6)
-    for i in range(3):
-        s.card(f"fir_{k}{i % 2}", (0, 0, 0), flat(i * math.pi / 3 + 0.2) * (-1 if i == 2 else 1), bands=4)
-    whorls = ((0.72, 0.45), (0.88, 0.3)) if k == "c" else ((0.5, 1.0), (0.66, 0.92), (0.8, 0.7), (0.92, 0.42))  # c is a thin tree
-    for t, size in whorls:
-        s.crown("fir_top0" if k != "b" else "fir_top1", (0, 0, tall * t + 0.5), 6.4 * size, 1.1 * size, t * 20)
+    # Only standing cards. Flat rounds of branches showed as straight lines from the road, and nobody sees these from above.
+    for i in range(4 if k == "c" else 5):
+        turn = i * math.pi / (4 if k == "c" else 5) + 0.2
+        s.card(f"fir_{k}{i % 2}", flat(turn + 1.57) * (0.22 * (i % 3 - 1)), flat(turn) * (-1 if i % 3 == 2 else 1), scale=(1, 0.95, 0.98, 0.9, 0.96)[i], bands=4)
     return s.done()
 
 
 def fir_young(i):
     s = Shape(f"fir_young{i}", "firs")
-    for k in range(3):
-        s.card(f"fir_young{(i + k) % 2}", (0, 0, -0.15), flat(k * math.pi / 3 + 0.5), bands=3)
-    for t, size in ((0.22, 0.75), (0.55, 0.5)):
-        s.crown(f"fir_top{i}", (0, 0, 6.7 * t + 0.5), 6 * size, 1.0 * size, t * 9)
+    for k in range(4):
+        s.card(f"fir_young{(i + k) % 2}", (0, 0, -0.15), flat(k * math.pi / 4 + 0.5), scale=1 - 0.05 * k, bands=3)
     return s.done()
 
 
@@ -234,12 +231,8 @@ def cluster(i, kind):
         big, a = rnd.uniform(0.78, 1.18), rnd.uniform(0, 3.14)
         if kind == "fir":
             f = "abc"[(i + k) % 3]
-            tall = (18.6 if f == "a" else 14) * big
-            for q in range(2):
-                s.card(f"fir_{f}{q}", p, flat(a + q * 1.57), UP, big, 3)
-            s.crown(f"fir_top{k % 2}", p + UP * tall * 0.62, 6.4 * big, 1.6, a, 5)
-            if f != "c":  # a thin tree, nothing to sit on up there
-                s.crown(f"fir_top{k % 2}", p + UP * tall * 0.85, 4.0 * big, 1.0, a + 1, 5)
+            for q in range(3):
+                s.card(f"fir_{f}{q % 2}", p, flat(a + q * math.pi / 3), UP, big * (1 - 0.04 * q), 3)
         else:
             for q in range(2):
                 s.card(f"bare_{(i + k) % 3}", p, flat(a + q * 1.57), UP, big, 3)

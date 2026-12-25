@@ -2,6 +2,8 @@
 -- fog, gets some of them or none. How often: Config.Roadside.
 -- Each one belongs to a lap and moves with it, so the text on a sign never changes while you look at it.
 local Config = require(script.Parent.BikeConfig)
+local Meshes = script.Parent.BridgeMeshes -- made by Highway/export_bridge.py
+local Growth = require(script.Parent.BridgeGrowth)
 
 local Roadside = {}
 Roadside.__index = Roadside
@@ -12,12 +14,9 @@ local rgb = Color3.fromRGB
 local REACH = 2 -- repeats you can see each way
 local BRIDGE_Z, SIGN_Z, GANTRY_Z = -90, 150, 60 -- m, where in a repeat they stand. The bridge is between two pylons
 local MIDDLE, HALF = -9.75, 26 -- m. The bridge goes this far to both sides of the middle wall
-local CLEAR, DECK, WIDE = 5.4, 1.3, 11 -- m: room under the bridge, how thick, how wide its road is
-local TOP = CLEAR + DECK
+local TOP, WIDE = 6.5, 11 -- m: height of the road on the bridge, how wide it is
 local FONT = Font.new("rbxasset://fonts/families/HighwayGothic.json")
-local GREEN, WHITE, STEEL = rgb(0, 84, 58), rgb(226, 228, 226), rgb(112, 116, 119)
-local CONCRETE, STAINED = rgb(142, 139, 131), rgb(104, 102, 97)
-local ARROW = "\u{2193}"
+local GREEN, WHITE, STEEL = rgb(0, 95, 67), rgb(226, 228, 226), rgb(150, 154, 157)
 local INK = rgb(20, 20, 20)
 
 -- All places are made up. big = town, small = the line under it, tab = the little plate on top
@@ -30,36 +29,38 @@ local SIGNS = {
 	{ big = "Dunmoor  18", small = "Port Ellery  52" },
 	{ limit = "65" },
 }
-local GANTRIES = { -- { left panel, right panel }
-	{ { big = "Port Ellery", small = ARROW .. "        " .. ARROW }, { tab = "EXIT 45", big = "Harlow Creek", small = "1 MILE" } },
-	{ { big = "Dunmoor", small = ARROW .. "        " .. ARROW }, { tab = "EXIT 48", big = "Airport", small = "EXIT ONLY  " .. ARROW, yellow = true } },
-	{ { big = "Route 9 North", small = ARROW .. "        " .. ARROW }, { tab = "EXIT 52", big = "Route 30", small = "2 MILES" } },
+local GANTRIES = { -- { left panel, right panel }. arrows = m from the middle of the panel, each one over its lane
+	{ { big = "Port Ellery", arrows = { -1.7, 1.75 } }, { tab = "EXIT 45", big = "Harlow Creek", small = "1 MILE" } },
+	{ { big = "Dunmoor", arrows = { -1.7, 1.75 } }, { tab = "EXIT 48", big = "Airport", small = "2 MILES" } },
+	{ { big = "Route 9 North", arrows = { -1.7, 1.75 } }, { tab = "EXIT 52", big = "Route 30", small = "2 MILES" } },
 }
 local BRIDGE_NAMES = { "Quarry Rd", "Old Mill Rd", "Tanner Ln", "County Rd 12" }
 
 -- Is this where something may stand? Then no plants there. z = place in one repeat
 function Roadside.near(x, z)
-	if math.abs(z - BRIDGE_Z) < 19 and math.abs(x) < 165 then
+	if math.abs(z - BRIDGE_Z) < 23 and math.abs(x) < 165 then
 		return true
 	end
 	return x > 0 and x < 24 and z > SIGN_Z - 4 and z < SIGN_Z + 70 -- so you can see the sign coming
 end
 
-local function part(model, size, frame, color, material, class)
-	local p = Instance.new(class or "Part")
+local function part(model, size, frame, color, material)
+	local p = Instance.new("Part")
 	p.Anchored = true
 	p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	p.Size = size * S
 	p.CFrame = CFrame.new(frame.Position * S) * frame.Rotation
-	p.Color, p.Material = color, material or Enum.Material.Concrete
+	p.Color, p.Material = color, material
 	p.Parent = model
 	return p
 end
 
 local function bar(model, a, b, thick, color)
 	local up = if math.abs((b - a).Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
-	return part(model, V(thick, thick, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b, up), color or STEEL, Enum.Material.Metal)
+	local p = part(model, V(thick, thick, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b, up), color or STEEL, Enum.Material.Metal)
+	p.MaterialVariant = "MotoRail"
+	return p
 end
 
 -- One sign plate that faces you. at = the middle of the plate. what.only = one line of text
@@ -71,7 +72,7 @@ local function plate(model, at, wide, tall, what)
 	local edge = if what.only then 8 else 12
 	local frame, line, round = Instance.new("Frame"), Instance.new("UIStroke"), Instance.new("UICorner")
 	frame.Size, frame.Position, frame.BackgroundTransparency = UDim2.new(1, -edge * 2, 1, -edge * 2), UDim2.fromOffset(edge, edge), 1
-	line.Thickness, line.Color, round.CornerRadius = edge / 2, if what.limit then INK else WHITE, UDim.new(0, edge * 2)
+	line.Thickness, line.Color, round.CornerRadius = edge / 2, if what.limit then INK else WHITE, UDim.new(0, edge * 2.5)
 	line.Parent, round.Parent, frame.Parent = frame, frame, gui
 	local function text(words, y, size, ink)
 		local t = Instance.new("TextLabel")
@@ -81,106 +82,86 @@ local function plate(model, at, wide, tall, what)
 		return t
 	end
 	if what.only then
-		text(what.only, 0.5, 46)
+		text(what.only, 0.5, tall * 82)
 	elseif what.limit then
-		text("SPEED", 0.19, 46, INK)
-		text("LIMIT", 0.38, 46, INK)
-		text(what.limit, 0.72, 100, INK)
+		text("SPEED", 0.19, 37, INK)
+		text("LIMIT", 0.38, 37, INK)
+		text(what.limit, 0.71, 86, INK)
 	else
 		text(what.big, 0.32, tall * 41)
-		local small = text(what.small, 0.72, if string.find(what.small, ARROW .. " ") then 120 else tall * 30, if what.yellow then INK else nil)
-		if what.yellow then
-			small.BackgroundTransparency, small.BackgroundColor3 = 0, rgb(232, 178, 32)
-			small.Size, small.Position = UDim2.new(1, -48, 0, 92), UDim2.new(0, 24, 0.72, -46)
+		if what.small then
+			text(what.small, 0.72, tall * 30)
+		end
+		for _, x in what.arrows or {} do
+			-- { across, down, long, turn }: the stem and the two sides of the head
+			for _, piece in { { 0, -14, 72, 90 }, { -22, 8, 74, 45 }, { 22, 8, 74, -45 } } do
+				local bit = Instance.new("Frame")
+				bit.AnchorPoint, bit.Size, bit.Rotation = Vector2.new(0.5, 0.5), UDim2.fromOffset(piece[3], 21), piece[4]
+				bit.Position = UDim2.new(0.5, x * 130 + piece[1], 0.75, piece[2])
+				bit.BackgroundColor3, bit.BorderSizePixel, bit.Parent = WHITE, 0, gui
+			end
 		end
 	end
 	gui.Parent = board
 	if what.tab then
-		plate(model, at + V(wide / 2 - 0.85, tall / 2 + 0.29, 0), 1.7, 0.55, { only = what.tab })
+		plate(model, at + V(wide / 2 - 1.45, tall / 2 + 0.4, 0), 2.9, 0.76, { only = what.tab })
 	end
 end
 
--- Earth that carries the small road up to the bridge. from, to = m from the end of the bridge, side = 1 right, -1 left
-local function earth(model, side, from, to, high, low)
-	local deep, core = 9, WIDE + 2 -- m
-	local a, b = V(MIDDLE + side * (HALF + from), high, 0), V(MIDDLE + side * (HALF + to), low, 0)
-	local long = (b - a).Magnitude
-	local turn = CFrame.lookAt((a + b) / 2, b)
-	local function dirt(size, offset, class)
-		local p = part(model, size, turn * offset, Config.Ground[Enum.Material.Ground].color, Enum.Material.Ground, class)
-		p.MaterialVariant = "MotoGrass"
+-- Everything but the name plate is the same for every bridge, so it's built once and copied.
+local whole
+local function build()
+	local model = Instance.new("Model")
+	model.Name = "Overpass"
+	local center = CFrame.new(MIDDLE * S, 0, 0)
+	local back = CFrame.Angles(0, math.pi, 0) -- Roblox turns uploaded files around
+	local function put(source, frame, size)
+		local p = source:Clone()
+		p.Size *= S * (size or 1) -- the files are in meters
+		p.CFrame = frame * CFrame.new((source:GetAttribute("Offset") or Vector3.zero) * S * (size or 1))
+		p.Anchored = true
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p.Parent = model
+		return p
 	end
-	dirt(V(core, deep, long), CFrame.new(0, -deep / 2, 0))
-	for _, way in { 1, -1 } do -- a WedgePart is highest at its back (+Z), so its back leans on the core
-		dirt(V(long, deep, deep * 1.7), CFrame.new(way * (core / 2 + deep * 0.85), -deep / 2, 0) * CFrame.Angles(0, -way * math.pi / 2, 0), "WedgePart")
+	for _, source in Meshes:GetChildren() do
+		if string.find(source.Name, "^Bridge_") then
+			put(source, center * back).CastShadow = source.Name ~= "Bridge_Steel"
+		end
 	end
-	local road = part(model, V(8.2, 0.1, long), turn * CFrame.new(0, 0.02, 0), rgb(92, 92, 92), Enum.Material.Asphalt)
-	road.MaterialVariant = "MotoAsphalt"
+	for _, turn in { 0, math.pi } do -- the same bank on both sides, turned around, so you never see its twin at once
+		local wall = center * CFrame.Angles(0, turn, 0) * CFrame.new(HALF * S, 0, 0)
+		for _, name in { "Bank_Near", "Bank_Far", "Bank_Road" } do
+			put(Meshes[name], wall * back).CastShadow = name == "Bank_Near"
+		end
+		for _, plant in Growth.plants do -- { kind, away from the bridge, to the side, height, size, turn }
+			local source = script.Parent.WorldMeshes[plant[1]]
+			local p = put(source, wall * CFrame.new(V(plant[2], plant[4], -plant[3]) * S) * CFrame.Angles(0, plant[6], 0), plant[5])
+			local tint = if string.find(plant[1], "grass") or string.find(plant[1], "weeds") then Config.MotionBlur.TuftTint else Config.MotionBlur.PlantTint
+			p.SurfaceAppearance.Color = tint:Lerp(Color3.new(), 0.25 * (plant[6] * 7 % 1))
+			p.CastShadow = false
+		end
+		-- Guardrail along the small road, following it down
+		for i = 1, #Growth.rail - 1 do
+			local a, b = Growth.rail[i], Growth.rail[i + 1]
+			for _, side in { -1, 1 } do
+				local from, to = V(a[1], a[2], side * 4.4) * S, V(b[1], b[2], side * 4.4) * S
+				local frame = wall * CFrame.lookAt((from + to) / 2, to) * CFrame.Angles(0, if side == 1 then math.pi else 0, 0)
+				for name, high in { RailBeam = 0.6, RailPosts = 0.3 } do
+					local p = put(script.Parent.HighwayMeshes[name], frame * CFrame.new(0, high * S, 0))
+					p.Color, p.Material, p.MaterialVariant, p.CastShadow = rgb(172, 176, 179), Enum.Material.Metal, "MotoRail", false
+				end
+			end
+		end
+	end
+	return model
 end
 
 local function bridge(random)
-	local model = Instance.new("Model")
-	model.Name = "Overpass"
-	local function add(size, x, y, z, color)
-		local p = part(model, size, CFrame.new(x, y, z), color or CONCRETE)
-		p.CastShadow = true
-		return p
-	end
-	local long = HALF * 2
-	add(V(long, 0.25, WIDE - 0.6), MIDDLE, TOP - 0.125, 0)
-	for z = -4, 4, 2 do -- beams you see from below
-		add(V(long, DECK - 0.25, 0.55), MIDDLE, CLEAR + (DECK - 0.25) / 2, z, STAINED)
-	end
-	for _, side in { 1, -1 } do
-		local z = side * (WIDE / 2)
-		add(V(long + 1, 0.75, 0.35), MIDDLE, TOP - 0.1, z)
-		part(model, V(long + 1, 0.1, 0.37), CFrame.new(MIDDLE, TOP - 0.43, z), STAINED) -- a dirty lower edge
-		for _, y in { 0.35, 0.65, 0.95, 1.2 } do
-			bar(model, V(MIDDLE - HALF, TOP + y, z), V(MIDDLE + HALF, TOP + y, z), if y == 1.2 then 0.09 else 0.04)
-		end
-		for x = -HALF, HALF, 2 do
-			bar(model, V(MIDDLE + x, TOP + 0.2, z), V(MIDDLE + x, TOP + 1.2, z), 0.07)
-		end
-		-- The wall at the end, a ledge, and wings that hold back the earth
-		local face = MIDDLE + side * (HALF - 2.2)
-		add(V(2.2, CLEAR + 1, WIDE + 0.6), face + side * 1.1, (CLEAR - 1) / 2 - 0.05, 0)
-		add(V(1.4, DECK + 0.1, WIDE + 0.6), face + side * 1.9, CLEAR + DECK / 2, 0)
-		local tall = TOP + 1
-		for _, way in { 1, -1 } do
-			local wing = CFrame.new(face + side * 0.45, (TOP - 1) / 2, way * (WIDE / 2 + 0.3 + tall * 0.85)) * CFrame.Angles(0, if way == 1 then math.pi else 0, 0)
-			part(model, V(0.5, tall, tall * 1.7), wing, CONCRETE, nil, "WedgePart").CastShadow = true
-		end
-		earth(model, side, -0.6, 22, TOP, TOP)
-		earth(model, side, 22, 130, TOP, -3)
-	end
-	-- Pillars in the middle wall, no thicker than it, so they never stick out into your lane
-	add(V(1.2, 0.95, WIDE - 1.4), MIDDLE, CLEAR - 0.48, 0)
-	for z = -3.9, 3.9, 2.6 do
-		local pillar = add(V(CLEAR, 0.58, 0.58), MIDDLE, CLEAR / 2 - 0.4, z)
-		pillar.Shape = Enum.PartType.Cylinder
-		pillar.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
-	end
+	whole = whole or build()
+	local model = whole:Clone()
 	-- Road name, on the side you come from
-	plate(model, V(1.9, TOP - 0.08, WIDE / 2 + 0.22), 2.9, 0.62, { only = BRIDGE_NAMES[random:NextInteger(1, #BRIDGE_NAMES)] })
-	-- It is darker on the road underneath, softer toward both ends
-	local shade = part(model, V(0.1, 0.1, 0.1), CFrame.identity, Color3.new())
-	shade.Transparency = 1
-	for _, half in { { -30, -11.75 }, { -7.75, 10.5 } } do
-		local a, b, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
-		local flat, x = CFrame.fromMatrix(Vector3.zero, Vector3.zAxis, Vector3.xAxis), (half[1] + half[2]) / 2
-		a.CFrame, b.CFrame = flat + V(x, 0.016, -WIDE / 2 - 3) * S, flat + V(x, 0.016, WIDE / 2 + 3) * S
-		a.Parent, b.Parent = shade, shade
-		beam.Attachment0, beam.Attachment1, beam.CurveSize0, beam.CurveSize1, beam.Segments = a, b, 0, 0, 20
-		beam.Width0, beam.Width1 = (half[2] - half[1]) * S, (half[2] - half[1]) * S
-		beam.FaceCamera, beam.LightInfluence, beam.Color = false, 0, ColorSequence.new(Color3.new())
-		beam.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.3, 0.55),
-			NumberSequenceKeypoint.new(0.7, 0.55),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		beam.Parent = shade
-	end
+	plate(model, V(1.9, TOP - 0.16, WIDE / 2 + 0.16), 2.9, 0.6, { only = BRIDGE_NAMES[random:NextInteger(1, #BRIDGE_NAMES)] })
 	return model, BRIDGE_Z
 end
 
@@ -208,8 +189,8 @@ local function gantry(random, number)
 		end
 	end
 	local pair = GANTRIES[number % #GANTRIES + 1]
-	plate(model, V(-3.5, 7.75, 0.75), 5.6, 3, pair[1])
-	plate(model, V(5.4, 7.75, 0.75), 5.6, 3, pair[2])
+	plate(model, V(-3.5, 7.4, 0.75), 5.6, 2.6, pair[1])
+	plate(model, V(5.4, 7.4, 0.75), 5.6, 2.6, pair[2])
 	return model, GANTRY_Z
 end
 
@@ -217,8 +198,8 @@ local function sign(_, number)
 	local model = Instance.new("Model")
 	model.Name = "RoadSign"
 	local what = SIGNS[number % #SIGNS + 1]
-	local wide, tall = if what.limit then 1.5 else 4.6, if what.limit then 1.9 else 2.5
-	local x, y = if what.limit then 12.7 else 14.8, 2.1 + tall / 2
+	local wide, tall = if what.limit then 1.22 else 4.6, if what.limit then 1.52 else 2.3
+	local x, y = if what.limit then 12.7 else 14.8, 2.2 + tall / 2
 	plate(model, V(x, y, 0), wide, tall, what)
 	for _, side in if what.limit then { 0 } else { -0.3, 0.3 } do
 		bar(model, V(x + side * wide, -1.5, -0.09), V(x + side * wide, y + tall / 2 - 0.1, -0.09), 0.12)
