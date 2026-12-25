@@ -530,3 +530,6 @@ From Cade's ride on version 111. He likes the bridge, the trees and the signs.
 ### Next scene: Sunset Wheat Hills (Cade picked it 2026-12-24, nothing built yet)
 Golden wheat farms, low sun, rolling hills beside the same flat road. Plan: [[Astra Wheat Hills Answer]]. The gray map stays as Outskirts.
 - Order: 1. one picture from the seat in Blender, 2. a short rideable stretch, 3. speed and repeat test, then farms, dust and the combine.
+- **First picture done (2026-12-24):** `Sunset Wheat Hills/1 First look.jpg`, waiting for Cade's opinion. It is a Blender render, not the game. The bike is a real in-game photo laid on top. Nothing in Studio changed.
+- Made by `Sunset Wheat Hills/shot.py` (view), `fields.py` (hill shapes and painted fields, reusable for the game) and `add_bike.py`. Sun 19 degrees left of the road, 6 degrees up in the sky photo, light set at 9 degrees. Sky: Poly Haven Qwantani Sunset (Pure Sky), 8k, CC0, not in the repo.
+- Learned: real wheat stalks only within about 20 m of the rail, further out they hide the harvest lines. Too much orange makes it look like a desert.
