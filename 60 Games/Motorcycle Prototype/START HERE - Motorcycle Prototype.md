@@ -2,8 +2,8 @@
 type: system
 owner: shared
 status: building
-sources: [https://www.youtube.com/watch?v=fjlrlKsKzKY]
-updated: 2026-12-23
+sources: [https://www.youtube.com/watch?v=fjlrlKsKzKY, https://theofficialfullthrottle.itch.io/full-throttle-early-access]
+updated: 2026-12-24
 ---
 
 # START HERE - Motorcycle Prototype
@@ -11,6 +11,14 @@ updated: 2026-12-23
 First-person realistic motorcycle on an empty test surface. The goal is ride feel only: no traffic, map, shop or menus until Cade says the ride is good. Related: [[START HERE - Park It Anyway]] (separate game, do not mix).
 
 **Studio place:** jett, placeId `112201911174644`.
+
+## Reference games
+Links only. Don't put their pictures in this public repo.
+- **Limitless (the main one, Cade: "mostly limitless is the better one"):** [video](https://www.youtube.com/watch?v=fjlrlKsKzKY), [channel](https://www.youtube.com/@limitlessgg), [Epic Games page](https://store.epicgames.com/p/limitless-d412bf) (name and style match, same makers as the video unverified).
+- **Full Throttle (second):** [itch.io page with 8 screenshots](https://theofficialfullthrottle.itch.io/full-throttle-early-access). Unreal Engine, Windows, $15. Seen in its screenshots on 2026-12-24:
+  - Gray highway from the seat: closest match to our scene. The whole picture is darker, flatter and blue-gray. Trees are one dark mass, not separate trees. Road, trees and cars all smear, and only the bike is sharp.
+  - Under a bridge: the shade is dark but you still see the road and lane lines in it. The concrete walls have panels, seams and stains.
+  - Overhead sign: light gray metal truss, sign panel almost as tall as the truss.
 
 ## Phases (stop for Cade's OK after each)
 1. Rough bike, handling, camera. Done.
