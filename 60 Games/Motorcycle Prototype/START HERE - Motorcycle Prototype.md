@@ -483,3 +483,13 @@ Measured from the Limitless video: sky is dark blue-gray, about RGB 97,110,135 u
 - Numbers: `Config.Traffic` (`LaneChanges`, `Blink`, `ChangeTime`, `Restless`: lower = busier), `BlinkColor` in `Config.TrafficLook`. Photos: `Photos/Traffic/`.
 - To undo: version 100. For only the lane changes: `LaneChanges = false`.
 - Next in Astra order, needs Cade's OK: windows, dirt and headlights on the cars.
+
+### Overpass, signs, headlights, windows (2026-12-24, version 106, waiting for Cade's ride)
+- **Why they were gone:** the overpass and sign were only ever made in Blender (`Highway/structures.py`), never put in the game. Nothing was deleted.
+- Overpass, green sign over the lanes, and roadside signs (exits, rest area, speed limit). All names are made up. Code: `Moto.Roadside` (`Speed/Roadside.luau`), made from parts, nothing uploaded.
+- **How often:** `Config.Roadside`, counted in repeats of the road (540 m). They appear about 1.2 km ahead, never close. A new ride gets other gaps and signs. Never a big sign and a bridge in the same repeat.
+- **Headlights:** whiter, with a glow on oncoming cars you see through the fog. `Glare` and `GlareSize` in `Config.TrafficLook`. **Windows:** lighter and less mirror-like, `Glass` and `GlassShine`.
+- **Dirt on the cars: painted, NOT in the game yet.** Pictures: `Traffic/exports/dirty/` (made by `Traffic/dirt.py`). Uploading needs Cade to allow this folder in Studio: Assistant Settings > MCP Permissions > Local file access. Then put them in the ColorMap of each `_Body` SurfaceAppearance.
+- Tested: 50 s ride, 5 things passed, no script errors. On Cade's laptop 16.7 ms average, worst 1% 17.5, the same with the new things hidden (it is capped at 60 fps, so small costs don't show).
+- Photos: `Photos/Overpass and signs/`. To undo: version 104.
+- **Next, Cade picks: new scenes.** Astra's plan with all numbers: [[Astra Answer 4]]. Order: Afterglow (sunset), Underpass (tunnel), Canopy (sunny forest), First Snow. Picked under the Ride button.

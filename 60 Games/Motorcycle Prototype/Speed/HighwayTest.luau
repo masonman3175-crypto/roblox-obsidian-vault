@@ -5,6 +5,7 @@ local Config = require(script.Parent.BikeConfig)
 local Land = require(script.Parent.Land)
 local Meshes = script.Parent.HighwayMeshes
 local Landmarks = require(script.Parent.Landmarks)
+local Roadside = require(script.Parent.Roadside)
 
 local HighwayTest = {}
 
@@ -221,7 +222,7 @@ function HighwayTest.build()
 			left -= 1
 			local x = math.clamp(side + around(spec.spread), low, high)
 			local z = (middle + around(spec.spread) + LOOP / 2) % LOOP - LOOP / 2
-			if not Landmarks.near(x) then
+			if not Landmarks.near(x) and not Roadside.near(x, z) then
 				table.insert(stage.plants, {
 					kind = spec.kind,
 					size = random:NextNumber(spec.size[1], spec.size[2]),
@@ -236,7 +237,7 @@ function HighwayTest.build()
 		while left > 0 and tries < 4000 do
 			tries += 1
 			local x, z = spec[2] + (spec[3] - spec[2]) * random:NextNumber(), random:NextNumber(-LOOP / 2, LOOP / 2)
-			local free = Land.wood(x, z, LOOP) > 0 and not Landmarks.near(x)
+			local free = Land.wood(x, z, LOOP) > 0 and not Landmarks.near(x) and not Roadside.near(x, z)
 			for _, other in groups do
 				local dz = math.abs(z - other.Z)
 				if not free or (x - other.X) ^ 2 + math.min(dz, LOOP - dz) ^ 2 < WOODS_GAP ^ 2 then
@@ -252,6 +253,7 @@ function HighwayTest.build()
 		end
 	end
 	stage.landmarks = Landmarks.new(folder, LOOP)
+	stage.roadside = Roadside.new(folder, LOOP)
 
 	-- Not longer: Roblox simplifies terrain about 1 km away, and then it closes over the road.
 	stage.land = 0 -- how much of the land is built, 0 to 1

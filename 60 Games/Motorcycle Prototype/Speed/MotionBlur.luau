@@ -389,6 +389,7 @@ function MotionBlur:update(s, eye, dt)
 		place(item, shown, -Vector3.yAxis, across, item.tall) -- a Beam's picture hangs down along the Beam
 	end
 	self.stage.landmarks:update(s.lap or 0)
+	self.stage.roadside:update(s.lap or 0)
 	for _, item in self.stage.ends do
 		local at = item.part.Position
 		item.part.Position = V(at.X, at.Y, (s.z + item.z) * S)

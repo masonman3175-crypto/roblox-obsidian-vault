@@ -57,7 +57,7 @@ local LOOKS = { -- how each kind of part looks. Body and Wheels have a picture, 
 	Trailer = { material = Enum.Material.SmoothPlastic, shine = 0.02 },
 	Cab = { material = Enum.Material.SmoothPlastic, shine = 0.1 },
 	Chrome = { material = Enum.Material.Metal, shine = 0.35, color = rgb(178, 181, 185) },
-	Glass = { material = Enum.Material.SmoothPlastic, shine = 0.22, color = rgb(16, 18, 21) },
+	Glass = { material = Enum.Material.SmoothPlastic, shine = LOOK.GlassShine, color = LOOK.Glass },
 	Dark = { material = Enum.Material.SmoothPlastic, shine = 0, color = rgb(22, 22, 23) },
 	Pale = { material = Enum.Material.SmoothPlastic, shine = 0.1, color = rgb(132, 134, 136) },
 	Rear = { material = Enum.Material.SmoothPlastic, shine = 0.1, lamp = true }, -- lamps have a picture, and a second one that says where they glow
@@ -174,6 +174,26 @@ local function blinker(kind, side, folder)
 	return { part = part, look = "Blinker", side = side, gui = gui, offset = CFrame.new(BLINKERS[kind] * V(side, 1, 1) * S) }
 end
 
+-- The glow around an oncoming headlight. At least a few pixels big, so you see lights coming through the fog.
+local function glare(kind, side, folder)
+	local lamps = Meshes[kind .. "_Front"]
+	local at, size = lamps:GetAttribute("Offset"), lamps.Size
+	local part = Instance.new("Part")
+	part.Name, part.Size, part.Transparency, part.Anchored = "Glare", Vector3.one * 0.1, 1, true
+	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
+	local gui = Instance.new("BillboardGui")
+	local wide = LOOK.GlareSize * S
+	gui.Size, gui.StudsOffset, gui.LightInfluence, gui.MaxDistance = UDim2.new(wide, 5, wide, 5), V(0, 0, 0.4), 0, 700 * S
+	local dot = Instance.new("ImageLabel")
+	dot.Size, dot.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	dot.Image, dot.ImageTransparency = "rbxassetid://78654479314482", 1 - LOOK.Glare -- Traffic/exports/blinker_glow.png
+	dot.ImageColor3 = if LOOK.OldHeadlights[kind] then LOOK.HeadOld else LOOK.HeadNew
+	dot.Parent = gui
+	gui.Parent = part
+	part.Parent = folder
+	return { part = part, look = "Glare", offset = CFrame.new(V(at.X + side * (size.X / 2 - 0.2), at.Y, at.Z - size.Z / 2) * S) }
+end
+
 function Traffic.new(loop)
 	local c = Config.Traffic
 	local self = setmetatable({ cars = {}, ghosts = {}, parts = {}, targets = {}, loop = loop, lap = 0, random = Random.new() }, Traffic)
@@ -204,6 +224,9 @@ function Traffic.new(loop)
 			if way == 1 then
 				table.insert(list, blinker(kind, 1, self.folder))
 				table.insert(list, blinker(kind, -1, self.folder))
+			elseif LOOK.Glare > 0 then
+				table.insert(list, glare(kind, 1, self.folder))
+				table.insert(list, glare(kind, -1, self.folder))
 			end
 			local car = { home = lane, wide = wide, half = half, kind = kind, lane = lane, long = LONG[kind], list = list, first = #self.parts, z = 0, speed = 0, want = 0 }
 			for _, body in list do
