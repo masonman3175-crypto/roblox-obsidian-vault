@@ -1,4 +1,5 @@
 -- What you see behind the title screen: the bike parked at the roadside at night.
+-- Other maps have their own view and light instead, see use().
 local Config = require(script.Parent.BikeConfig)
 local LightLooks = require(script.Parent.LightLooks)
 local HighwayTest = require(script.Parent.HighwayTest)
@@ -60,17 +61,25 @@ function TitleScene.new(model)
 	return self
 end
 
+-- title: { eye, zoom } of the map, light: its look. Nothing = the night at the highway.
+function TitleScene:use(title, light)
+	self:set(false, light or LightLooks.Title)
+	self.title, self.light = title, light
+	self.grass.Parent = nil
+end
+
 -- look: which light look to go back to
 function TitleScene:set(on, look)
 	if on == self.on then
 		return
 	end
 	self.on = on
-	LightLooks.apply(if on then LightLooks.Title else LightLooks.List[look])
+	LightLooks.apply(if on then self.light or LightLooks.Title else look)
+	local night = on and not self.title
 	for _, part in self.lights do
-		part.Parent = if on then workspace else nil
+		part.Parent = if night then workspace else nil
 	end
-	for name, value in if on then { Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 40, 30) } else self.tailWas do
+	for name, value in if night then { Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 40, 30) } else self.tailWas do
 		self.tail[name] = value
 	end
 	self:hideArms()
@@ -85,6 +94,9 @@ end
 
 -- The grass stays until you have ridden away from it, and is back when you start over.
 function TitleScene:update(s)
+	if self.title then
+		return
+	end
 	if self.on or math.abs(s.z) < 1 and s.speed < 1 then
 		self.grass.Parent = workspace
 	elseif s.z < GRASS.from - 5 or s.z > 5 then
@@ -94,7 +106,8 @@ end
 
 function TitleScene:aim()
 	local camera = workspace.CurrentCamera
-	camera.FieldOfView, camera.CFrame, camera.Focus = ZOOM, EYE, EYE
+	local eye = if self.title then self.title.eye else EYE
+	camera.FieldOfView, camera.CFrame, camera.Focus = if self.title then self.title.zoom else ZOOM, eye, eye
 end
 
 function TitleScene:destroy()

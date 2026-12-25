@@ -68,16 +68,18 @@ local function walls(s, sides, dt)
 	return nil
 end
 
-local function cars(s, list, dt)
+-- open: nothing stands between you and the cars coming at you, so those count too
+local function cars(s, list, dt, open)
 	local c = Config.Crash
 	local mine = s.speed * math.cos(s.heading)
 	local kind, strength, away
 	for _, car in list do
-		if not car.placed or car.lane.way == -1 then -- the other side is behind the wall
+		if not car.placed or car.lane.way == -1 and not open then -- the other side is behind the wall
 			continue
 		end
+		local theirs = car.speed * car.lane.way -- below 0 = coming at you
 		-- Above 0 = the car is ahead. Cars move after you do, so this looks at where it will be.
-		local gap = s.z - (car.z - car.speed * dt)
+		local gap = s.z - (car.z - theirs * dt)
 		local before = car.gap or gap
 		if math.abs(gap - before) > 30 then
 			before = gap
@@ -93,27 +95,27 @@ local function cars(s, list, dt)
 		end
 		if math.abs(before) < touch - 0.05 or deep < c.Clip then
 			-- Side by side, or just a corner
-			if s.speed * MPH > c.ClipMph then
+			if math.max(s.speed, math.abs(mine - theirs)) * MPH > c.ClipMph then
 				return "dead", 1, dir
 			end
 			s.x += dir * math.min(deep, 5 * dt) -- pushed out, not teleported
 			turnAway(s, dir, 1.5, dt)
 			if (s.touched or 0) <= 0 then
 				s.touched = AGAIN
-				strength = math.clamp(math.max(s.speed, math.abs(mine - car.speed)) * MPH / c.ClipMph, 0.15, 1)
+				strength = math.clamp(math.max(s.speed, math.abs(mine - theirs)) * MPH / c.ClipMph, 0.15, 1)
 				shove(s, dir, strength)
 				kind, away = "car", dir
 			end
 		else
 			-- Straight into the back of it, or it runs into you
-			local closing = math.abs(mine - car.speed)
+			local closing = math.abs(mine - theirs)
 			if closing * MPH > c.SquareMph then
 				return "dead", 1, dir
 			end
 			local behind = before > 0
-			s.z = car.z - car.speed * dt + (touch + 0.02) * (if behind then 1 else -1)
-			car.gap = s.z - (car.z - car.speed * dt)
-			s.speed = if math.cos(s.heading) > 0.5 then math.max(0, car.speed + (if behind then -1 - closing * 0.25 else 1)) else 0
+			s.z = car.z - theirs * dt + (touch + 0.02) * (if behind then 1 else -1)
+			car.gap = s.z - (car.z - theirs * dt)
+			s.speed = if math.cos(s.heading) > 0.5 then math.max(0, theirs + (if behind then -1 - closing * 0.25 else 1)) else 0
 			if (s.touched or 0) <= 0 and closing > 0.7 then
 				s.touched = AGAIN
 				strength = math.clamp(closing * MPH / c.SquareMph, 0.1, 1)
@@ -127,9 +129,9 @@ end
 
 -- Call after every physics step, before the road jumps back. Returns nothing, or
 -- what you hit ("wall", "car" or "dead"), how hard (0 to 1), and which way it pushes you.
-function Crash.check(s, sides, list, dt)
+function Crash.check(s, sides, list, dt, open)
 	s.touched = math.max(0, (s.touched or 0) - dt)
-	local kind, strength, away = cars(s, list, dt)
+	local kind, strength, away = cars(s, list, dt, open)
 	if kind == "dead" then
 		return kind, strength, away
 	end

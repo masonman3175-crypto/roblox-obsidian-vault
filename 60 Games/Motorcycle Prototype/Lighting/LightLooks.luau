@@ -97,7 +97,47 @@ LightLooks.Title = {
 	grade = { Brightness = 0, Contrast = 0.12, Saturation = -0.18, TintColor = rgb(176, 202, 255) },
 }
 
+-- Golden hour, for Sunset Wheat Hills. The sky is our own: 3D clouds from Blender (clouds.py in the vault).
+-- The sun of the light stands exactly where the sun in the picture is: 17 degrees left, 6.5 up.
+LightLooks.Wheat = {
+	name = "golden hour",
+	light = {
+		Brightness = 3.2, ClockTime = 16.6, GeographicLatitude = -48, ExposureCompensation = 0,
+		Ambient = rgb(74, 56, 52), OutdoorAmbient = rgb(150, 112, 100),
+		EnvironmentDiffuseScale = 0.6, EnvironmentSpecularScale = 0.8, ShadowSoftness = 0.4,
+	},
+	air = {
+		Density = 0.24, Offset = 0, Haze = 0.6, Glare = 0,
+		Color = rgb(255, 196, 140), Decay = rgb(255, 150, 90),
+	},
+	grade = { Brightness = 0, Contrast = 0.06, Saturation = 0.06, TintColor = rgb(255, 246, 236) },
+	bloom = { Intensity = 0.5, Size = 40, Threshold = 1.6 },
+	sky = {
+		SkyboxBk = "rbxassetid://85048390518644", SkyboxDn = "rbxassetid://78317929800625", SkyboxFt = "rbxassetid://136512615415688",
+		SkyboxLf = "rbxassetid://78904363388059", SkyboxRt = "rbxassetid://70719150093170", SkyboxUp = "rbxassetid://106315785641356",
+	},
+}
+
+local usual = { sky = {}, latitude = Lighting.GeographicLatitude } -- what the other looks use
+for name in LightLooks.Wheat.sky do
+	usual.sky[name] = Lighting.Sky[name]
+end
+
 function LightLooks.apply(look)
+	Lighting.GeographicLatitude = usual.latitude
+	for name, id in look.sky or usual.sky do
+		if Lighting.Sky[name] ~= id then
+			Lighting.Sky[name] = id
+		end
+	end
+	local bloom = Lighting:FindFirstChild("SunBloom")
+	if look.bloom then
+		bloom = bloom or Instance.new("BloomEffect")
+		bloom.Name, bloom.Intensity, bloom.Size, bloom.Threshold = "SunBloom", look.bloom.Intensity, look.bloom.Size, look.bloom.Threshold
+		bloom.Parent = Lighting
+	elseif bloom then
+		bloom:Destroy()
+	end
 	for target, values in { [Lighting] = look.light, [Lighting.Atmosphere] = look.air, [Lighting.Overcast] = look.grade } do
 		for name, value in values do
 			target[name] = value

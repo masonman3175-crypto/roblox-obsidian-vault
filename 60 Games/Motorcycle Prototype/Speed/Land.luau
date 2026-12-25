@@ -77,8 +77,14 @@ local function cover(x, z, loop)
 end
 
 -- Fills the terrain from z = -reach to reach, nearest first.
+local turn = 0 -- goes up when the land is taken away, so a build that is still going stops
+function Land.clear()
+	turn += 1
+	workspace.Terrain:Clear()
+end
+
 function Land.build(loop, reach, report)
-	local terrain = workspace.Terrain
+	local terrain, mine = workspace.Terrain, turn
 	for material, look in Config.Ground do -- never swapped while riding, that flashes white (tested)
 		game:GetService("MaterialService"):SetBaseMaterialOverride(material, look.variant)
 		terrain:SetMaterialColor(material, look.color)
@@ -119,6 +125,9 @@ function Land.build(loop, reach, report)
 				CELL, materials, amounts
 			)
 			task.wait()
+			if turn ~= mine then
+				return
+			end
 		end
 		report(step / #starts)
 	end

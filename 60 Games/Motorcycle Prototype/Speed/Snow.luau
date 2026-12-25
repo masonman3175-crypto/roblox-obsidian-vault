@@ -22,6 +22,12 @@ function Snow.new(parent)
 	return self
 end
 
+function Snow:show(on)
+	for _, flake in self.flakes do
+		flake.frame.Visible = on
+	end
+end
+
 function Snow:update(dt)
 	self.time += dt
 	local screen = self.parent.AbsoluteSize

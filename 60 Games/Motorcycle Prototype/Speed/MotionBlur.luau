@@ -106,6 +106,8 @@ local function place(item, middle, along, across, length)
 	item.b.CFrame = turn + (middle + along * length / 2) * S
 end
 
+MotionBlur.tools = { pick = pick, look = look, place = place, along = ALONG, asphalt = ASPHALT } -- WheatHills uses these too
+
 function MotionBlur.new(stage)
 	local self = setmetatable({
 		on = true,

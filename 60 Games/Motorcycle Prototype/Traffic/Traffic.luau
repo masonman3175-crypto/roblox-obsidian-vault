@@ -23,9 +23,14 @@ local LANES = {
 	{ x = -17.75, way = -1, mph = { 74, 82 }, kinds = { "Sedan", "Wagon", "Suv" } },
 	{ x = -14.25, way = -1, mph = { 86, 96 }, kinds = { "Sedan", "Coupe" } },
 }
-for i, lane in LANES do
-	lane.left = if lane.way == 1 and LANES[i + 1].way == 1 then LANES[i + 1] else nil
-	lane.right = if lane.way == 1 then LANES[i - 1] else nil
+local HIGHWAY = { lanes = LANES, cars = Config.Traffic.Cars, oncoming = Config.Traffic.Oncoming }
+-- Every lane knows the ones next to it.
+local function link(lanes)
+	for i, lane in lanes do
+		local after = lanes[i + 1]
+		lane.left = if lane.way == 1 and after and after.way == 1 then after else nil
+		lane.right = if lane.way == 1 then lanes[i - 1] else nil
+	end
 end
 -- Where the right blinker is, m. Measured on the models. The left one is the mirror image.
 local BLINKERS = {
@@ -215,16 +220,18 @@ local function glare(kind, side, folder)
 	return { part = part, look = "Glare", offset = CFrame.new(HEADLIGHTS[kind] * V(side, 1, 1) * S) }
 end
 
-function Traffic.new(loop)
-	local c = Config.Traffic
+-- plan: { lanes, cars, oncoming } of another map. Nothing = the highway.
+function Traffic.new(loop, plan)
+	plan = plan or HIGHWAY
+	link(plan.lanes)
 	local self = setmetatable({ cars = {}, ghosts = {}, parts = {}, targets = {}, loop = loop, lap = 0, random = Random.new() }, Traffic)
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "Traffic"
-	local count = { [1] = c.Cars, [-1] = c.Oncoming }
+	local count = { [1] = plan.cars, [-1] = plan.oncoming }
 	local first = self.random:NextInteger(0, 99)
 	for _, way in { 1, -1 } do
 		local lanes = {}
-		for _, lane in LANES do
+		for _, lane in plan.lanes do
 			if lane.way == way then
 				table.insert(lanes, lane)
 			end

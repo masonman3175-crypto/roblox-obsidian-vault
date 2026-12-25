@@ -527,7 +527,7 @@ From Cade's ride on version 111. He likes the bridge, the trees and the signs.
 - Tested: ride past the bridge, no errors or warnings, no blinkers, 16.7 ms, worst 1% 17.5. Photos 5 and 6 in `Photos/Bridge and road round 5/`. To undo: version 111. Old concrete: `ServerStorage.OldBridgeConcrete`.
 - **Next, Cade picks a scene:** his ideas are a pitch black snowy night with headlights, or a sunset over hilly wheat farms. Astra's plan: [[Astra Answer 4]].
 
-### Next scene: Sunset Wheat Hills (Cade picked it 2026-12-24, nothing built yet)
+### Sunset Wheat Hills, the plan and pictures (Cade picked it 2026-12-24, built, see below)
 Golden wheat farms, low sun, rolling hills beside the same flat road. Plan: [[Astra Wheat Hills Answer]]. The gray map stays as Outskirts.
 - Order: 1. one picture from the seat in Blender, 2. a short rideable stretch, 3. speed and repeat test, then farms, dust and the combine.
 - **First picture done (2026-12-24):** `Sunset Wheat Hills/1 First look.jpg`, waiting for Cade's opinion. It is a Blender render, not the game. The bike is a real in-game photo laid on top. Nothing in Studio changed.
@@ -539,3 +539,14 @@ Golden wheat farms, low sun, rolling hills beside the same flat road. Plan: [[As
 - **Files:** `shot2.py` (scene), `make_sky.py` (repaints a real cloud photo to golden hour, can feed the game's sky), `add_bike2.py` (color, glow, flare, bike). Sky photo Poly Haven Citrus Orchard Road (Pure Sky), tree Poly Haven Jacaranda Tree, both CC0, not in the repo.
 - **Open question:** yellow middle lines mean oncoming traffic in the US. One way would need a white dashed line.
 - **Hard part in the game:** the grass. The picture uses far more blades than Roblox can draw at 60 fps, so it needs grass cards near the road and a painted field further out. Test that first.
+
+### Sunset Wheat Hills in the game (2026-12-24, version 123, waiting for Cade's ride)
+A second map. The **Map** button on the title screen switches between Outskirts and Wheat Hills. Saved, not published. To undo: version 113. Photos: `Photos/Sunset Wheat Hills in the game/`.
+- **What's there:** two lane road with oncoming traffic, shoulder, tall grass that sways in gusts, a fence, hills, far trees (more on the left), sun glare, a new sky with thick orange and pink clouds. Going into the grass or an oncoming car is a crash.
+- **Code:** `Moto.WheatHills` is the whole map (road, land, grass, blur, glare, title camera, traffic plan). `RideBike` has the MAPS list and `switch()`. Numbers are in `BikeConfig.Config.Wheat`, light in `LightLooks.Wheat`. Copies of the changed scripts are in `Sunset Wheat Hills/`, `Speed/`, `Traffic/` and `Lighting/`.
+- **How it works:** land comes in 270 m pieces, 3 per side, in a shuffled order. Grass near you is 384 clumps that move. Above walking speed they fade into smeared pictures. The sun glare goes out when a car covers the sun.
+- **Made by** (in `Sunset Wheat Hills/`): `clouds.py` and `sky_faces.py` (sky), `cards.py` (grass and tree pictures), `land.py` (hills, grass models), `smear.py` (blur pictures). What got uploaded is in `game/`.
+- **Asset ids:** land model 74778658935451, grass 108170933225667, land pictures R0 94393921876117, R1 138813819256964, R2 77002348535418, L0 87888011105382, L1 134266197878961, L2 73763851305401, blur 136962846742868, 123867403925706, 116218548619070. Trees and sky ids are in the scripts.
+- **Learned:** imported models arrive turned around (TURN in the code) and need RenderFidelity Precise. A Beam runs up its picture and puts the top at the bottom. Hills must stay 8 m away from the road or they cover the grass. A roughness map made the grass white.
+- **Tested on Cade's laptop:** both maps, switching both ways, pause to title, oncoming crash, respawn, up to 207 mph. No script errors. 16.7 ms, worst 1% between 17.4 and 18.5. Not tested: phone, controller, a long ride.
+- **Later:** farms, dust, a combine. The snowy night scene.

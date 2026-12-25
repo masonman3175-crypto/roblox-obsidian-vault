@@ -50,9 +50,9 @@ local function fade(thing, seconds, values, direction)
 end
 
 -- changed(mode): called every time a menu opens or closes. restart(rolling): puts the bike back at the start.
--- choices: { { name, get(), next() } }, settings you click through.
-function Menus.new(playerGui, changed, restart, choices)
-	local self = setmetatable({ changed = changed, restart = restart, choices = {}, first = {}, pages = {}, cards = {}, sounds = {}, rides = 0 }, Menus)
+-- choices: { { name, get(), next() } }, settings you click through. map: the same, for the button on the title.
+function Menus.new(playerGui, changed, restart, choices, map)
+	local self = setmetatable({ changed = changed, restart = restart, choices = {}, first = {}, pages = {}, cards = {}, sounds = {}, rides = 0, night = true }, Menus)
 	self.gui = make("ScreenGui", playerGui, { Name = "Menus", ResetOnSpawn = false, DisplayOrder = 10, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, ScreenInsets = Enum.ScreenInsets.None })
 	self.title = make("CanvasGroup", self.gui, { Name = "Title", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false })
 	self.board = make("Part", nil, { Name = "MenuBoard", Anchored = true, CanCollide = false, CanTouch = false, Transparency = 1 }) -- CanQuery stays on, clicks need it
@@ -120,18 +120,27 @@ function Menus.new(playerGui, changed, restart, choices)
 		end)
 	end
 
-	-- Title screen: two by two, one below, and snow
+	-- Title screen: two by three, and snow
 	local start = make("Frame", self.title, { Name = "Start", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.fromOffset(510, 200), BackgroundTransparency = 1 })
 	self.scale = make("UIScale", start, {})
 	self.pages.Start = start
 	local head = text("TextLabel", start, Config.Title, Enum.TextXAlignment.Center)
 	head.Size, head.TextColor3, head.TextSize, head.FontFace = UDim2.new(1, 0, 0, 56), PALE, 58, SIGN
+	local place = button(start, "Map", "Open", function()
+		self:cut(function()
+			map.next()
+			self:refresh()
+			self.changed(self.mode) -- saves it
+		end)
+	end)
+	table.insert(self.choices, { value = place, label = "Map: ", get = map.get, next = map.next, name = map.name })
 	for i, row in {
 		button(start, "Ride", "Close", function()
 			self:cut(function()
 				self:set(nil)
 			end)
 		end),
+		place,
 		link(start, "Shop"),
 		link(start, "Settings"),
 		link(start, "Controls"),
@@ -139,10 +148,11 @@ function Menus.new(playerGui, changed, restart, choices)
 	} do
 		row.AnchorPoint, row.TextXAlignment = Vector2.new(0.5, 0), Enum.TextXAlignment.Center
 		row.Size = UDim2.fromOffset(249, TALL + 4)
-		row.Position = UDim2.new(0.5, if i == 5 then 0 elseif i % 2 == 1 then -131 else 131, 0, 72 + (i - 1) // 2 * 50)
+		row.Position = UDim2.new(0.5, if i % 2 == 1 then -131 else 131, 0, 72 + (i - 1) // 2 * 50)
 		row.Dash:SetAttribute("Off", true) -- would end up on the button next to it
 		row.UIPadding:Destroy()
 	end
+	self.first.Start = start.Ride
 	self.name = strip(text("TextLabel", self.title, ""))
 	self.name.AnchorPoint, self.name.Position, self.name.Size = Vector2.new(0, 1), UDim2.new(0, 14, 1, -14), UDim2.fromOffset(0, 26)
 	self.name.AutomaticSize, self.name.TextSize, self.name.RichText = Enum.AutomaticSize.X, 15, true
@@ -354,8 +364,14 @@ end
 
 function Menus:refresh()
 	for _, choice in self.choices do -- the keys may have changed them
-		choice.value.Text = choice.get()
+		choice.value.Text = (choice.label or "") .. choice.get()
 	end
+end
+
+-- night: snow on the title screen. Other maps have none.
+function Menus:setNight(on)
+	self.night = on
+	self.snow:show(on)
 end
 
 -- Everything worth remembering, and putting it back
@@ -457,7 +473,7 @@ function Menus:update(dt)
 	local camera = workspace.CurrentCamera
 	local view = camera.ViewportSize
 	self.scale.Scale = view.Y / MADE_FOR
-	if self.title.Visible then
+	if self.title.Visible and self.night then
 		self.snow:update(dt)
 	end
 	self.board.Parent = if self.sheet.Visible then workspace else nil
@@ -465,7 +481,7 @@ function Menus:update(dt)
 		local away = 0.6 -- studs, so close that the bike can't be in front of it
 		local pixel = 2 * away * math.tan(math.rad(camera.FieldOfView / 2)) / view.Y
 		local size = BOARD * pixel * view.Y / MADE_FOR
-		self.surface.Brightness = if self.mode == "start" then 4 else 1.3 -- the night darkens it too
+		self.surface.Brightness = if self.mode == "start" and self.night then 4 else 1.3 -- the night darkens it too
 		self.board.Size = Vector3.new(size.X, size.Y, 0.01)
 		self.board.CFrame = camera.CFrame:Orthonormalize() * CFrame.new(-0.47 * view.X * pixel, 0, -away) * CFrame.Angles(0, math.rad(TILT), 0) * CFrame.new(size.X / 2, 0, 0)
 	end
