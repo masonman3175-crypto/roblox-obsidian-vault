@@ -526,3 +526,7 @@ From Cade's ride on version 111. He likes the bridge, the trees and the signs.
 - **Less often:** bridges and big signs every 8 to 12 repeats of the road (was 5 to 8), small signs every 4 to 5 (was 2 to 3).
 - Tested: ride past the bridge, no errors or warnings, no blinkers, 16.7 ms, worst 1% 17.5. Photos 5 and 6 in `Photos/Bridge and road round 5/`. To undo: version 111. Old concrete: `ServerStorage.OldBridgeConcrete`.
 - **Next, Cade picks a scene:** his ideas are a pitch black snowy night with headlights, or a sunset over hilly wheat farms. Astra's plan: [[Astra Answer 4]].
+
+### Next scene: Sunset Wheat Hills (Cade picked it 2026-12-24, nothing built yet)
+Golden wheat farms, low sun, rolling hills beside the same flat road. Plan: [[Astra Wheat Hills Answer]]. The gray map stays as Outskirts.
+- Order: 1. one picture from the seat in Blender, 2. a short rideable stretch, 3. speed and repeat test, then farms, dust and the combine.
