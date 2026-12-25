@@ -181,8 +181,12 @@ def material(name, color, normal=None, rough=None, factor=1.0):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 struct = lambda n, normal=True: (f"{MAPS}/struct_{n}.png", f"{MAPS}/struct_{n}_normal.png" if normal else None, f"{MAPS}/struct_{n}_rough.png")
 M = {
-    "wall": material("Wall", *struct("wall")), "concrete": material("Concrete", *struct("concrete")), "barrier": material("Edge", *struct("barrier")),
-    "steel": material("Steel", *struct("steel", False)), "paving": material("Paving", *struct("concrete")),
+    # clean_maps.py makes these. Real bridges are mostly clean concrete (Cade, 2026-12-24)
+    "wall": material("Wall", f"{MAPS}/struct_wall_clean.png", f"{MAPS}/struct_wall_normal.png", f"{MAPS}/struct_flat_rough.png"),
+    "concrete": material("Concrete", f"{MAPS}/struct_concrete_clean.png", f"{MAPS}/struct_concrete_normal.png", f"{MAPS}/struct_flat_rough.png"),
+    "barrier": material("Edge", f"{MAPS}/struct_edge.png", f"{MAPS}/struct_edge_normal.png", f"{MAPS}/struct_flat_rough.png"),
+    "steel": material("Steel", *struct("steel", False)),
+    "paving": material("Paving", f"{MAPS}/struct_concrete_clean.png", f"{MAPS}/struct_concrete_normal.png", f"{MAPS}/struct_flat_rough.png"),
     "asphalt": material("Road", f"{ROADMAPS}/asphalt_color.png", f"{ROADMAPS}/asphalt_normal.png"),
     "rubber": material("Rubber", *struct("steel", False)),
 }
@@ -223,6 +227,84 @@ for name, parts in groups.items():
     obs[0].select_set(False)
     keep.append(obs[0])
 
+# ---------- soft shade in the corners and underneath, saved in the corner colors of the triangles ----------
+import bmesh
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+
+def shade(solids, targets, cell=.8, rays=128):
+    points, faces = [], []
+    for o in solids:
+        start = len(points)
+        points += [v.co.copy() for v in o.data.vertices]
+        faces += [[start + i for i in p.vertices] for p in o.data.polygons]
+    tree = BVHTree.FromPolygons(points, faces)
+    r = np.random.default_rng(3)
+    a, b = r.random(rays), r.random(rays) * 2 * math.pi
+    local = np.stack([np.sqrt(a) * np.cos(b), np.sqrt(a) * np.sin(b), np.sqrt(1 - a)], 1)
+    half = L.BRIDGE_WIDTH / 2
+    for o in targets:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for axis in range(3):  # more corners, so the shade can change along a long beam
+            at = [v.co[axis] for v in bm.verts]
+            step = 1.3 if axis == 0 and o.name == "Bridge_Concrete" else cell
+            for k in np.arange(math.ceil(min(at) / step) * step, max(at), step):
+                n = [0, 0, 0]
+                n[axis] = 1
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=[float(k) * q for q in n], plane_no=n, dist=.004)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        layer = bm.loops.layers.color.new("Col")
+        known = {}
+        for f in bm.faces:
+            n = f.normal
+            if n.length < .5:
+                continue
+            side = n.orthogonal().normalized()
+            up = n.cross(side)
+            middle = f.calc_center_median()
+            for loop in f.loops:
+                p = loop.vert.co
+                key = tuple(round(q, 2) for q in (*p, *n))
+                if key not in known:
+                    start = p + n * .015 + (middle - p).normalized() * .03
+                    light = 0
+                    for q in local:
+                        d = side * float(q[0]) + up * float(q[1]) + n * float(q[2])
+                        hit, _, _, far = tree.ray_cast(start, d)
+                        if hit is None and d.z < -.02:  # the road or the grass: a bit of light comes back up, less from under the bridge
+                            y = start.y + d.y * (start.z / -d.z)
+                            light += .10 + .32 * min(max((abs(y) - half + 3) / 6, 0), 1)
+                        elif hit is None:
+                            light += .55 + .45 * max(d.z, 0) ** .5
+                        else:
+                            light += .10 + .25 * min(far / 8, 1)
+                    known[key] = min(light / rays / .6, 1) ** .8  # .6 = a wall in the open
+                v = known[key]
+                loop[layer] = (v, v, v, 1)
+        values = np.array(list(known.values()))
+        print("SHADE", o.name, len(bm.faces), values.min().round(2), np.median(values).round(2), values.max().round(2))
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.color_attributes.active_color_index = o.data.color_attributes.render_color_index = 0  # or the file leaves it out
+
+
+def edge_uv(o):
+    """Edge beam: 13.16 m pieces. The two in the middle use the row with drips, which are by the middle joint."""
+    uv, me = o.data.uv_layers.active.data, o.data
+    for p in me.polygons:
+        inner = abs(p.center.x) < 13.16
+        for i in p.loop_indices:
+            q = me.vertices[me.loops[i].vertex_index].co
+            v = min(max((q.z - 5.98) / .7, 0), 1) if abs(p.normal.z) < .7 else min(max((abs(q.y) - 4.1) / 1.5, 0), 1)
+            uv[i].uv = ((abs(q.x) - (0 if inner else 13.16)) / 13.16, v * .47 + (.515 if inner else .015))
+
+
+concrete = [o for o in keep if o.name in ("Bridge_Wall", "Bridge_Paving", "Bridge_Concrete", "Bridge_Edge")]
+edge_uv(next(o for o in concrete if o.name == "Bridge_Edge"))
+shade([o for o in keep if o.name != "Bridge_Steel"], concrete)
+
 # The small road carries on over the bank
 xs = line(-0.3, 128, 2.0)
 v = [(x, y, float(bank(np.array(max(x, .4)), np.array(0.0))) + 0.09 - 0.012 * abs(y)) for x in xs for y in (-3.7, 0, 3.7)]
@@ -254,6 +336,10 @@ for o in keep:
     o.select_set(True)
     print("PACK", o.name, info[o.name])
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "Bridge.glb"), use_selection=True, export_yup=True, export_animations=False, export_image_format="JPEG", export_image_quality=90)
+bpy.ops.object.select_all(action="DESELECT")
+for o in concrete:
+    o.select_set(True)
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "BridgeConcrete.glb"), use_selection=True, export_yup=True, export_animations=False, export_image_format="JPEG", export_image_quality=92, export_vertex_color="ACTIVE", export_all_vertex_colors=False)
 json.dump(info, open(os.path.join(OUT, "bridge.json"), "w"), indent=1)
 print("PLANTS", len(plants), "GLB MB", os.path.getsize(os.path.join(OUT, "Bridge.glb")) / 1e6)
 

@@ -18,8 +18,7 @@ local V = Vector3.new
 local WHITE, STEEL, DARK = Color3.fromRGB(196, 198, 200), Color3.fromRGB(92, 94, 97), Color3.fromRGB(34, 35, 37)
 
 local LANES = { -23.25, -19.5, -16, -3.5, 0, 3.75 }
-local DASH, DASH_WIDTH, DASH_EVERY = 3, 0.15, 12 -- m. American: 3 painted, 9 empty
-local PAINT = Color3.fromRGB(190, 192, 190)
+local DASH, DASH_WIDTH, DASH_EVERY = 6, 0.15, 18
 local DASH_AHEAD, DASH_HALF = 350, 396 -- m. Dashes cover this far past the rider's middle point, plus HALF each way.
 
 -- Upright things in rows along the road. strips: { middle height, height, color }
@@ -58,10 +57,10 @@ local BARRIER = { 106626356384150, 87952837436926, 92619133898414, 7675345237295
 local BLADES = { 71005242408338, 133416578950762, 120949073167094, 82910477452344 } -- 12 m long, short grass with bare spots
 -- Ragged edge of the asphalt: dirt, gravel and grass seen from above. 10 m long.
 local EDGE = { 125335729432545, 132795992724737, 122490481085129, 77111088799690 }
-local EDGE_ROWS = { { 10.1, 3.2 } } -- { x of the middle, width }. Wider = more ragged
+local EDGE_ROWS = { { 10.1, 3.2 }, { -7.65, 2.4 } } -- { x of the middle, width }. Wider = more ragged
 -- Standing grass: { x, height, height of the ground there }. Short by the rail, taller further out.
 local BLADE_ROWS = {
-	{ 11.3, 0.16, -0.03 }, { 12.4, 0.24, -0.08 }, { 14.4, 0.38, -0.13 }, { 16.8, 0.52, -0.22 }, { 19.4, 0.62, -0.31 }, { 22, 0.7, -0.4 },
+	{ 11.3, 0.16, -0.03 }, { 12.4, 0.24, -0.08 }, { 14.4, 0.38, -0.13 }, { 16.8, 0.52, -0.22 }, { 19.4, 0.62, -0.31 }, { 22, 0.7, -0.4 }, { -9.35, 0.16, -0.02 },
 }
 local BLADE_LONG = 560
 
@@ -152,7 +151,7 @@ function MotionBlur.new(stage)
 	self.dashHolder = holder("Dashes")
 	for z = -DASH_HALF, DASH_HALF - DASH_EVERY, DASH_EVERY do
 		for _, x in LANES do
-			local item = strip(self.dashHolder, DASH_WIDTH, PAINT, 24)
+			local item = strip(self.dashHolder, DASH_WIDTH, WHITE, 40)
 			item.middle = V(x, 0.012, z + DASH_EVERY / 2)
 			table.insert(self.dashes, item)
 		end

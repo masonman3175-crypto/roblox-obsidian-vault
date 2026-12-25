@@ -172,16 +172,17 @@ local function shade(kind, folder)
 	return { part = part, look = "Shade", offset = CFrame.new(0, 0.02 * S, 0) }
 end
 
--- An amber dot with a glow around it. At least a few pixels big, so you can see it from far away.
+-- A small dim amber dot. Only seen from close by, a far one pulled your eyes away (Cade).
 local function blinker(kind, side, folder)
 	local part = Instance.new("Part")
 	part.Name, part.Size, part.Transparency, part.Anchored = "Blinker", Vector3.one * 0.1, 1, true
 	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
 	local gui = Instance.new("BillboardGui")
-	gui.Size, gui.StudsOffset, gui.LightInfluence, gui.MaxDistance = UDim2.new(0.55 * S, 14, 0.55 * S, 14), V(0, 0, 0.2), 0, 300 * S
-	gui.Brightness, gui.Enabled = 1.6, false
+	gui.Size, gui.StudsOffset, gui.LightInfluence, gui.MaxDistance = UDim2.new(0.34 * S, 0, 0.34 * S, 0), V(0, 0, 0.2), 0, 90 * S
+	gui.Brightness, gui.Enabled = 0.8, false
 	local dot = Instance.new("ImageLabel")
 	dot.Size, dot.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	dot.ImageTransparency = 0.3
 	dot.Image, dot.ImageColor3 = "rbxassetid://78654479314482", LOOK.BlinkColor -- Traffic/exports/blinker_glow.png
 	dot.Parent = gui
 	gui.Parent = part

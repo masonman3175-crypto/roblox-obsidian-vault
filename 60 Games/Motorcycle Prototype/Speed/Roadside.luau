@@ -14,6 +14,7 @@ local rgb = Color3.fromRGB
 local REACH = 2 -- repeats you can see each way
 local BRIDGE_Z, SIGN_Z, GANTRY_Z = -90, 150, 60 -- m, where in a repeat they stand. The bridge is between two pylons
 local MIDDLE, HALF = -9.75, 26 -- m. The bridge goes this far to both sides of the middle wall
+local SHADE = 10 -- m. How far the shade on the road reaches from the middle of the bridge
 local TOP, WIDE = 6.5, 11 -- m: height of the road on the bridge, how wide it is
 local FONT = Font.new("rbxasset://fonts/families/HighwayGothic.json")
 local GREEN, WHITE, STEEL = rgb(0, 95, 67), rgb(226, 228, 226), rgb(150, 154, 157)
@@ -129,6 +130,28 @@ local function build()
 			put(source, center * back).CastShadow = source.Name ~= "Bridge_Steel"
 		end
 	end
+	-- Soft shade on the road. The real shadow stays, this takes the sky's shine off the asphalt too
+	local floor = part(model, V(0.1, 0.1, 0.1), CFrame.new(MIDDLE, 0, 0), INK, Enum.Material.SmoothPlastic)
+	floor.Transparency = 1
+	local shade, a, b = Instance.new("Beam"), Instance.new("Attachment"), Instance.new("Attachment")
+	local flat = CFrame.fromMatrix(Vector3.zero, Vector3.zAxis, -Vector3.xAxis)
+	a.CFrame, b.CFrame = flat + V(0, 0.03, -SHADE) * S, flat + V(0, 0.03, SHADE) * S
+	a.Parent, b.Parent = floor, floor
+	shade.Attachment0, shade.Attachment1 = a, b
+	shade.Width0, shade.Width1 = 2 * (HALF - 2.2) * S, 2 * (HALF - 2.2) * S
+	shade.FaceCamera, shade.LightInfluence, shade.Segments = false, 1, 24
+	shade.CurveSize0, shade.CurveSize1 = 0, 0
+	shade.Color = ColorSequence.new(Color3.new())
+	shade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.18, 0.88),
+		NumberSequenceKeypoint.new(0.36, 0.58),
+		NumberSequenceKeypoint.new(0.5, 0.5),
+		NumberSequenceKeypoint.new(0.64, 0.58),
+		NumberSequenceKeypoint.new(0.82, 0.88),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	shade.Parent = floor
 	for _, turn in { 0, math.pi } do -- the same bank on both sides, turned around, so you never see its twin at once
 		local wall = center * CFrame.Angles(0, turn, 0) * CFrame.new(HALF * S, 0, 0)
 		for _, name in { "Bank_Near", "Bank_Far", "Bank_Road" } do

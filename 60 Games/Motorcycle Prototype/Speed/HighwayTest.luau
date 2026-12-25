@@ -10,12 +10,11 @@ local Roadside = require(script.Parent.Roadside)
 local HighwayTest = {}
 
 local S = Config.StudsPerMeter
-local LOOP = 540 -- m. Dashes (12), rails (20) and asphalt (2) all fit in it evenly.
+local LOOP = 540 -- m. Dashes (18), rails (20) and asphalt (2) all fit in it evenly.
 local PIECE = 20
 local V = Vector3.new
 local GRASS = Config.Ground[Enum.Material.Ground].color
-local WHITE, YELLOW = Color3.fromRGB(190, 192, 190), Color3.fromRGB(204, 166, 55) -- American: yellow beside the middle wall
-local LINE = "rbxassetid://86959530248300" -- worn paint, 36 m long. Speed/build_wall.py
+local PAINT = Color3.fromRGB(196, 198, 200) -- all white. Cade tried yellow by the wall and worn paint, and liked this better
 local PANELS = { 1, 0.96, 1.03, 0.98, 1.02, 0.95, 1.01, 0.99, 1 } -- brightness of each 20 m of wall. 27 pieces per LOOP, so 9 fits
 local ROAD = Color3.fromRGB(142, 136, 128) -- darkens the asphalt photo. Dry was 156, 149, 139
 local DIRT = Config.MotionBlur.Dirt
@@ -140,23 +139,13 @@ function HighwayTest.build()
 		local z = i * LOOP
 		road(-7.75, 10.5, z)
 		road(-30, -11.75, z)
-		-- Paved up to the wall. Its own piece, so the damp spots on the lanes stay where they are
-		local shoulder = add(V(4, 1, LOOP), CFrame.new(-9.75, -0.5, z), ROAD, Enum.Material.Asphalt)
-		shoulder.MaterialVariant = "MotoAsphalt"
-		table.insert(stage.asphalt, shoulder)
+		slope({ -11.75, -0.02 }, { -7.75, -0.02 }, z)
 		wash(10.5, 9.1, z)
-		wash(-9.55, -8.9, z) -- dirt collects along the wall
-		wash(-9.95, -10.6, z)
+		wash(-7.75, -7.2, z)
 		slope(RIGHT[1], RIGHT[2], z)
 		slope(LEFT[1], LEFT[2], z)
-		for x, color in { [-27] = WHITE, [-12.5] = YELLOW, [-7] = YELLOW, [7.5] = WHITE } do
-			local p = add(V(0.15, 0.01, LOOP), CFrame.new(x, 0.003, z), color, Enum.Material.SmoothPlastic)
-			p.Transparency = 1
-			local paint = Instance.new("Texture")
-			paint.Face, paint.Texture, paint.Color3 = Enum.NormalId.Top, LINE, color
-			paint.Rotation = 90 -- the picture lies along the road
-			paint.StudsPerTileU, paint.StudsPerTileV = 0.15 * S, 36 * S -- across, along
-			paint.Parent = p
+		for _, x in { -27, -12.5, -7, 7.5 } do
+			add(V(0.3, 0.01, LOOP), CFrame.new(x, 0.003, z), PAINT, Enum.Material.SmoothPlastic)
 		end
 	end
 	for z = -LOOP * 2.5 + PIECE / 2, LOOP * 2.5, PIECE do -- long enough that the end is never seen

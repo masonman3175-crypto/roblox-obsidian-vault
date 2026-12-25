@@ -516,3 +516,13 @@ Cade: the hill was "like a trapezoid". Astra round 5, both answers: [[Astra Answ
 - Tested: two rides past the bridge, no script errors or warnings, 16.7 ms average, worst 1% 17.5, same as before (capped at 60 fps). Laptop only, not a phone.
 - Photos: `Photos/Bridge and road round 5/`. Before: `Astra Round 5/` 03, 08, 09, 11. **To undo: version 106.**
 - **Open, from Astra:** softer contrast and lighter shadows (Cade picks from pictures), more tree shapes, road repairs, more mixed traffic speeds. New scenes on hold (Cade).
+
+### Clean bridge, old road back, no lane changes (2026-12-24, saved right after version 111)
+From Cade's ride on version 111. He likes the bridge, the trees and the signs.
+- **Bridge:** clean concrete, a few dirt marks only by the middle joint. Shade (ambient occlusion) is baked into the corners of the model by `Highway/export_bridge.py`. Model 105890365507663. Pictures: `Highway/clean_maps.py`.
+- **Careful:** Roblox ignores baked corner colors on a part with a SurfaceAppearance. So the wall, beams and edge use the plain `TextureID`, and the slope uses the material `MotoConcrete`.
+- **Road:** the old one is back, all white lines and grass by the wall. Cade did not like yellow. The gray wall and zinc rail stayed.
+- **Lane changes are off** (`LaneChanges = false`): he wants to swerve without cars moving over. If they ever come back, the blinkers are smaller, dimmer and only seen within 90 m.
+- **Less often:** bridges and big signs every 8 to 12 repeats of the road (was 5 to 8), small signs every 4 to 5 (was 2 to 3).
+- Tested: ride past the bridge, no errors or warnings, no blinkers, 16.7 ms, worst 1% 17.5. Photos 5 and 6 in `Photos/Bridge and road round 5/`. To undo: version 111. Old concrete: `ServerStorage.OldBridgeConcrete`.
+- **Next, Cade picks a scene:** his ideas are a pitch black snowy night with headlights, or a sunset over hilly wheat farms. Astra's plan: [[Astra Answer 4]].
