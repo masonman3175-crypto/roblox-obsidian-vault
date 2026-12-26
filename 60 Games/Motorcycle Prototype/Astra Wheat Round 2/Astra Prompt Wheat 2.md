@@ -1,6 +1,6 @@
 # Astra Prompt Wheat 2 - road, wheat, sky and land
 
-Written by Claude for Cade on 2026-12-25. Not sent yet, waiting for Cade's references. Start page: [[START HERE - Motorcycle Prototype]]. Your last review: [[Astra Wheat Hills Audit]].
+Sent by Claude for Cade on 2026-12-25 through the Codex app, with 16 pictures and Cade's 9 references (not in the repo, it's public). Answer: [[Astra Answer Wheat 2]]. Start page: [[START HERE - Motorcycle Prototype]]. Your last review: [[Astra Wheat Hills Audit]].
 
 ---
 
@@ -18,7 +18,7 @@ The goal has not changed: a clip should pass for real helmet cam footage. This r
 ## Before you answer
 
 - Open every picture in `Astra Wheat Round 2/Pictures/` and in `Astra Wheat Round 2/References/`. If you can't open one, say which. Don't guess from file names.
-- **Cade's references decide what "good" means.** For each one, say in a line what it shows us about the road, the wheat, the sky or the land. If the folder is empty, say so, and use 15 and 16 as the target.
+- **Cade's references decide what "good" means.** Where they disagree with our own target pictures 15 and 16, the references win.
 - Read these files. Don't change anything:
   - `Sunset Wheat Hills/WheatHills.luau` (the whole map)
   - `Sunset Wheat Hills/land.py` and `fields.py` (land and wheat models)
@@ -37,6 +37,23 @@ The goal has not changed: a clip should pass for real helmet cam footage. This r
 - 08: the road, cut out of 02. 09: where the road meets the land, from 02. 10: the wheat, from 02. 11: the clouds, from 06. 12: hill and field, from 05. These are enlarged, so don't count softness as a flaw.
 - 13: the raw wheat pictures, on blue so you can see the cutouts. 14: the raw sky straight ahead, and the painted color of one piece of land from above (the road side is on the left).
 - 15 and 16: our own Blender target pictures. Cade liked these. The bike in 15 is pasted in.
+
+## Cade's references (R1 to R9)
+
+What I see in them. Correct me where I'm wrong. Some look edited or AI made, so tell me which details you wouldn't trust.
+
+- R1: sunset sky. Long flat cloud banks, dark purple-gray in the middle, thin burning orange edges underneath. Black tree shapes on the horizon.
+- R2: a wall of real wheat from the side. Hundreds of single upright stems, dark between them, light heads on top, then a flat field to the horizon. Sky half orange, half pink and purple.
+- R3: a real looking farm road by day. Gray, grainy asphalt with a paler worn edge, double yellow line, no hard border: asphalt, dirt, weeds, wild grass, then wheat. The road curves and drops through the hills. Blue hills far away.
+- R4: low view down a road between two wheat walls. Coarse stones in the asphalt, wheat about as high as the camera, a thin green and straw strip at the bottom. Blue in the sky, not only orange.
+- R5: a game, city at sunset. Only for the road: a bright strip of sun on it, every bump catches the light, the rest falls into dark shade. Long car shadow.
+- R6 and R7: Full Throttle, one of our two reference games. Sunset from the seat, at speed. The land and the road are very dark and the sky carries the picture. Clouds are orange with gray sides.
+- R8: a road winding through hills. Fields with tractor lines following the slope, a tree group, layers of hazy hills behind. Worn tire tracks.
+- R9: wheat heads up close with long beards, dry leaves and weeds. Heavy purple clouds with orange light in the gaps.
+
+Three things nearly all of them share, and we have none of them: **clouds with dark bodies and bright edges, a dense wall of single stalks, and roads that curve and follow the land.**
+
+They don't agree on the mood: R1, R6, R7 and R9 are dark and heavy, R4 and R8 are bright and soft. Pick one direction for this map, say why, and describe it in one line Cade can say yes or no to.
 
 ## How it is built now
 
@@ -106,9 +123,9 @@ Check these. Tell me which matter and what I missed.
 - What makes the hills look like real wheat hills: shape, field edges, tractor tracks, stubble next to standing wheat, dirt roads, tree lines, dips? Name the three that matter most from the seat.
 - How do I fill the gap between 38 m and the far hills?
 - Which three landmarks or changes along the road would make it feel like a place? No farms with buildings and no combine yet, unless you think that's wrong.
-- Is straight and level still OK, or is it now the main problem? If it is, what is the cheapest slope or curve that works with a road that repeats every 540 m?
+- R3, R4 and R8 all have a curving road that follows the land. Ours is straight and level, and the bike physics and traffic only know a straight road that repeats every 540 m. Is that now the main problem? What is the cheapest way to get soft curves or slopes: really bend everything, only look bent (move the far road and land sideways and up as you ride), or something else? What breaks, and should it come before or after the wheat, road and sky?
 
-**6. Compare.** Put 01 next to 16, and 05 next to 15. What are the five biggest differences? Our target pictures are renders, so say which parts Roblox can't reach.
+**6. Compare.** Put 01 next to R4, 05 next to R6, and 11 next to R1 and R9. What are the five biggest differences? Say which parts Roblox can't reach.
 
 **7. What is good now?** Name it, so nobody ruins it.
 
