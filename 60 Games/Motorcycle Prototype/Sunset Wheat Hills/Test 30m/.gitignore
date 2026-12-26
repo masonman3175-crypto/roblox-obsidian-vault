@@ -1,0 +1,4 @@
+__pycache__/
+# can be made again with road.py and sky.py
+maps/wheat_asphalt[1-4]_*
+sky/heavy/
