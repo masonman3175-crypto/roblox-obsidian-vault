@@ -560,4 +560,5 @@ Her review: [[Astra Wheat Hills Audit]]. Her three jobs are done: roadside, whea
 - **Tested on Cade's laptop:** 0 to 232 mph, crash, respawn, switching maps, a short Outskirts ride. No script errors. 16.7 ms, worst 1% 17.5 (measured just before the last small blur fix). Not tested: phone, controller, a long ride.
 - **Left out of her list on purpose:** windscreen (Cade picked it), menu layout, road wear and paint aging, car glass, traffic blur, farms and combine.
 - **Still weak:** the soil next to the road is dark and plain at high speed.
+- **Cade's ride (2026-12-25):** he doesn't like the road textures, the wheat (flat pictures, he wants real wheat), the sky and clouds, the land, and how the road meets the land. Package for Astra: [[Astra Prompt Wheat 2]] in `Astra Wheat Round 2/`. Not sent, waiting for his references.
 - **Later:** farms, dust, a combine. The snowy night scene.
