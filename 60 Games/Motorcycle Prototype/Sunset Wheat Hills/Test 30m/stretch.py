@@ -23,6 +23,18 @@ lin = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
 srgb = lambda a: np.where(a <= .0031308, a * 12.92, 1.055 * np.maximum(a, 1e-6) ** (1 / 2.4) - .055)
 
 
+# The 13 wheat plants from pale to dark: bleached straw, plain gold, still a bit green, ripe brown, old and gray.
+TONES = ((1.30, 1.36, 1.62), (1.20, 1.24, 1.42), (1.16, 1.14, 1.12), (1.06, 1.05, 1.0), (1.0, 1.0, 1.0), (.92, .95, .80), (.98, .93, .84),
+         (.92, .84, .70), (.82, .82, .62), (.86, .72, .56), (.74, .60, .46), (.72, .69, .72), (.60, .47, .36))
+PATCH = rng.uniform(0, 6.283, 4)
+
+
+def tone(x, y):
+    """Which of them grows here. Neighbors look alike, with strangers in between."""
+    p = .62 * math.sin(x * 2.1 + PATCH[0] + 1.3 * math.sin(y * 1.1)) + .62 * math.sin(y * 2.5133 + PATCH[1] + math.sin(x * 1.7))
+    return int(min(max(round(5.4 + 3.4 * p + rng.normal(0, 2.6)), 0), 12))
+
+
 def palette():
     q = np.random.default_rng(3)
     a = np.zeros((N, N, 3))
@@ -30,12 +42,12 @@ def palette():
     t = (np.arange(half) + .5) / half
     ramp = lambda stops: np.stack([np.interp(t, [s[0] for s in stops], [s[1][i] for s in stops]) for i in range(3)], -1)
     # Dark at the root: there the plants stand in each other's shade.
-    stem = lin(ramp([(0, (128, 98, 54)), (.25, (156, 121, 65)), (.55, (188, 150, 78)), (.8, (208, 171, 92)), (1, (218, 183, 102))]) / 255)
-    head = lin(ramp([(0, (196, 155, 80)), (.2, (220, 180, 98)), (.55, (234, 198, 115)), (.62, (238, 208, 132)), (1, (246, 222, 156))]) / 255)
+    stem = lin(ramp([(0, (104, 78, 42)), (.25, (142, 109, 58)), (.55, (184, 146, 76)), (.8, (207, 170, 92)), (1, (218, 183, 102))]) / 255)
+    head = lin(ramp([(0, (190, 148, 76)), (.2, (218, 177, 96)), (.55, (232, 195, 113)), (.62, (232, 198, 122)), (1, (236, 206, 138))]) / 255)
     weed = lin(ramp([(0, (84, 72, 44)), (.4, (122, 112, 62)), (.8, (150, 138, 80)), (1, (172, 154, 94))]) / 255)
     for c in range(COLS):
         x = slice(c * wide, (c + 1) * wide)
-        tint = q.normal(1, .10) * (1 + q.normal(0, .035, 3))
+        tint = q.normal(1, .07) * (1 + q.normal(0, .035, 3)) * (1 if c in GREEN else np.array(TONES[min(c, 12)]))
         lo = weed if c in GREEN else stem
         fibre = 1 + .09 * q.standard_normal((1, wide, 1)) + .05 * q.standard_normal((half, wide, 1))
         a[:half, x] = lo[:, None] * tint * fibre
@@ -106,12 +118,13 @@ SUNNY = np.array((-.10, .30, .95))  # plants are lit mostly from above, or every
 def stalk(b, x, y, z, h, detail, wild=0.0, lean_to=None):
     """One wheat plant: thin stem, slim grain head, long beard that goes on in the same direction.
     detail 3 = about 32 triangles, 2 = 10, 1 = 7, 0 = 2 (only the tip)."""
-    col = int(rng.integers(0, 13)) if wild == 0 else GREEN[int(rng.integers(0, 2))]
+    col = tone(x, y) if wild == 0 else GREEN[int(rng.integers(0, 2))]
     u = lambda s: (col + .12 + .76 * s) / COLS
-    a = (.6 if lean_to is None else lean_to) + rng.normal(0, .8)  # neighbors lean about the same way: the wind did that
+    a = (.6 if lean_to is None else lean_to) + .7 * math.sin(y * 1.9 + x * 1.3 + PATCH[2]) + rng.normal(0, .9)  # neighbors lean about the same way: the wind did that
     kind = rng.random()
-    lean = math.radians(rng.uniform(1, 6) if kind < .7 else rng.uniform(5, 11) if kind < .97 else rng.uniform(16, 30))
-    droop = math.radians(rng.uniform(8, 26) if kind < .75 else rng.uniform(30, 62))
+    lean = math.radians(rng.uniform(0, 7) if kind < .56 else rng.uniform(6, 16) if kind < .90 else rng.uniform(18, 38))
+    kind = rng.random()  # upright, bowed, or snapped and hanging
+    droop = math.radians(rng.uniform(2, 24) if kind < .52 else rng.uniform(26, 70) if kind < .93 else rng.uniform(95, 140))
     to = np.array((math.cos(a), math.sin(a), 0))
     side = np.array((-to[1], to[0], 0))
     root = np.array((x, y, z - .02))
@@ -149,8 +162,9 @@ def stalk(b, x, y, z, h, detail, wild=0.0, lean_to=None):
         e = q + o * ln * .38 - np.array((0, 0, ln * rng.uniform(.1, .5)))
         b.add([p, q + c, q - c, e], [(u(.5), v), (u(.9), v + .08), (u(.1), v + .08), (u(.5), v + .04)], [(0, 1, 2), (1, 3, 2)], [out(o * .2)] * 4)
     grow = (2.0, 1.35, 1.12, 1.0)[detail]  # the few far ones stand for more
-    long, fat = rng.uniform(.085, .125) * grow, rng.uniform(.0125, .0175) / 2 * grow
-    awn = rng.uniform(.085, .13) * grow
+    big = min(max(rng.normal(1, .22), .55), 1.5)  # a thin young head up to a fat ripe one
+    long, fat = .102 * big * rng.uniform(.85, 1.15) * grow, .0148 * big ** .7 * rng.uniform(.8, 1.2) / 2 * grow
+    awn = (rng.uniform(.015, .035) if rng.random() < .16 else rng.uniform(.05, .15)) * grow  # some lost their beard
     p0, tip = top - way * .004, top + way * long
     bend = lambda t: to * long * .10 * t * t - np.array((0, 0, long * .10 * t * t)) * math.sin(droop)  # the head itself bows a little too
     if detail == 3:
@@ -193,7 +207,7 @@ def blade(b, x, y, z, h, wide=.006, col=None, bow=.5):
 
 def height(x, y):
     """How tall the crop is here: slow waves, so no two places look the same."""
-    return 1.17 + .07 * wave(y, 50, 5) + .05 * math.sin(x * 1.9 + 2.1 * wave(y, 51, 4))
+    return 1.16 + .11 * wave(y, 50, 7) + .07 * math.sin(x * 1.9 + 2.1 * wave(y, 51, 4))
 
 
 # ---- the wheat right beside you. Pieces of 2.5 x 1 m that sway. Same pieces left and right (turned around).
@@ -211,7 +225,8 @@ for k in range(6):
         if rng.random() > thick:
             continue
         inside = st(start - .1, start + .55, x)
-        h = (rng.normal(1.13, .075) + (.14 if rng.random() < .05 else 0)) * (.66 + .34 * inside if rng.random() < .8 else 1)
+        clump = .09 * math.sin(y * 5.03 + fringe[1]) * math.sin(x * 3.7 + fringe[0])
+        h = min(max(rng.normal(1.11, .115) + clump, .72), 1.42) * (rng.uniform(.5, .8) if rng.random() < .13 else 1) * (.66 + .34 * inside if rng.random() < .8 else 1)
         stalk(b, x, y, slope(FRONT + x), h, 3 if x < start + .12 else 2)
         made += 1
     for i in range(26):  # weeds and broken stems between the first plants
@@ -242,7 +257,7 @@ for side, letter in ((1, "R"), (-1, "L")):
             for i in range(count):
                 d, y = rng.uniform(lo, hi), y0 + (i + rng.random()) / count * 5
                 if d < 15:
-                    stalk(b, side * (PAVED + d), y, float(ground(d, y, side)), (height(d, y) - .04) * rng.uniform(.88, 1.1), detail)
+                    stalk(b, side * (PAVED + d), y, float(ground(d, y, side)), (height(d, y) - .04) * min(max(rng.normal(1, .10), .72), 1.24), detail)
                 else:
                     t = top(d, y, side)
                     h = rng.uniform(.95, 1.28)

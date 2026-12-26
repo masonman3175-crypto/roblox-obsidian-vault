@@ -31,7 +31,6 @@ local CREDITS = {
 	{ "Models: CC BY 4.0, edited", "" },
 }
 local FONT = "rbxasset://fonts/families/Inconsolata.json"
-local SIGN = Font.new("rbxasset://fonts/families/HighwayGothic.json") -- the letters on American road signs
 local PLAIN, BOLD = Font.new(FONT), Font.new(FONT, Enum.FontWeight.SemiBold)
 
 local function make(class, parent, values)
@@ -50,7 +49,8 @@ local function fade(thing, seconds, values, direction)
 end
 
 -- changed(mode): called every time a menu opens or closes. restart(rolling): puts the bike back at the start.
--- choices: { { name, get(), next() } }, settings you click through. map: the same, for the button on the title.
+-- choices: { { name, get(), next() } }, settings you click through.
+-- map: the same, plus list = every map { name, words, picture } and pick(name).
 function Menus.new(playerGui, changed, restart, choices, map)
 	local self = setmetatable({ changed = changed, restart = restart, choices = {}, first = {}, pages = {}, cards = {}, sounds = {}, rides = 0, night = true }, Menus)
 	self.gui = make("ScreenGui", playerGui, { Name = "Menus", ResetOnSpawn = false, DisplayOrder = 10, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, ScreenInsets = Enum.ScreenInsets.None })
@@ -124,14 +124,9 @@ function Menus.new(playerGui, changed, restart, choices, map)
 	local start = make("Frame", self.title, { Name = "Start", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.fromOffset(510, 200), BackgroundTransparency = 1 })
 	self.scale = make("UIScale", start, {})
 	self.pages.Start = start
-	local head = text("TextLabel", start, Config.Title, Enum.TextXAlignment.Center)
-	head.Size, head.TextColor3, head.TextSize, head.FontFace = UDim2.new(1, 0, 0, 56), PALE, 58, SIGN
+	make("ImageLabel", start, { Name = "Logo", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.fromOffset(460, 114), BackgroundTransparency = 1, Image = Config.Logo })
 	local place = button(start, "Map", "Open", function()
-		self:cut(function()
-			map.next()
-			self:refresh()
-			self.changed(self.mode) -- saves it
-		end)
+		self:show("Maps")
 	end)
 	table.insert(self.choices, { value = place, label = "Map: ", get = map.get, next = map.next, name = map.name })
 	for i, row in {
@@ -157,6 +152,65 @@ function Menus.new(playerGui, changed, restart, choices, map)
 	self.name.AnchorPoint, self.name.Position, self.name.Size = Vector2.new(0, 1), UDim2.new(0, 14, 1, -14), UDim2.fromOffset(0, 26)
 	self.name.AutomaticSize, self.name.TextSize, self.name.RichText = Enum.AutomaticSize.X, 15, true
 	self.snow = Snow.new(self.title)
+
+	-- Pick a map: a card with a picture for each one
+	self.atlas = make("CanvasGroup", self.gui, { Name = "Maps", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.45, BorderSizePixel = 0, GroupTransparency = 1, Visible = false })
+	local maps = make("Frame", self.atlas, { Name = "Maps", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1140, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 })
+	self.atlasScale = make("UIScale", maps, {})
+	make("UIListLayout", maps, { SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 26) })
+	self.pages.Maps = maps
+	local ask = text("TextLabel", maps, "Select a map", Enum.TextXAlignment.Center)
+	ask.Size, ask.TextColor3, ask.TextSize, ask.FontFace = UDim2.new(1, 0, 0, 40), PALE, 34, BOLD
+	local row = make("Frame", maps, { Name = "Cards", Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 })
+	make("UIListLayout", row, { SortOrder = Enum.SortOrder.LayoutOrder, FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 20), Wraps = true })
+	for _, one in map.list do
+		local tile = make("TextButton", row, { Name = one.name, Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(364, 268), BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.45, BorderSizePixel = 0 })
+		tile.SelectionImageObject = make("Frame", nil, { BackgroundTransparency = 1 })
+		local picture = make("ImageLabel", tile, { Name = "Picture", Size = UDim2.new(1, 0, 0, 205), BackgroundColor3 = Color3.fromRGB(20, 21, 23), BorderSizePixel = 0, Image = one.picture, ImageColor3 = GRAY, ScaleType = Enum.ScaleType.Crop })
+		local name = text("TextLabel", tile, one.name)
+		name.Position, name.Size, name.TextSize, name.FontFace = UDim2.fromOffset(14, 211), UDim2.new(1, -28, 0, 28), 21, BOLD
+		local words = text("TextLabel", tile, one.words)
+		words.Position, words.Size, words.TextSize = UDim2.fromOffset(14, 236), UDim2.new(1, -28, 0, 22), 15
+		local here = text("TextLabel", tile, "", Enum.TextXAlignment.Right)
+		here.Position, here.Size, here.TextSize, here.TextColor3 = name.Position, name.Size, 15, PALE
+		table.insert(self.choices, { value = here, get = function()
+			return if map.get() == one.name then "Selected" else ""
+		end })
+		local frame = make("UIStroke", tile, { Color = PALE, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Enabled = false })
+		local lit = false
+		local function light(on)
+			return function()
+				if on and not lit then
+					self:play("Hover")
+				end
+				lit, frame.Enabled = on, on
+				name.TextColor3, picture.ImageColor3 = if on then PALE else GRAY, if on then Color3.new(1, 1, 1) else GRAY
+			end
+		end
+		tile.MouseEnter:Connect(light(true))
+		tile.MouseLeave:Connect(light(false))
+		tile.SelectionGained:Connect(light(true))
+		tile.SelectionLost:Connect(light(false))
+		tile.Activated:Connect(function()
+			self:play("Open")
+			if map.get() == one.name then
+				self:show("Start")
+				return
+			end
+			self:cut(function()
+				map.pick(one.name)
+				self:show("Start")
+				self.changed(self.mode) -- saves it
+			end)
+		end)
+		self.first.Maps = self.first.Maps or tile
+	end
+	local leave = button(maps, "Back", "Close", function()
+		self:show("Start")
+	end)
+	leave.Size, leave.TextXAlignment = UDim2.fromOffset(249, TALL + 4), Enum.TextXAlignment.Center
+	leave.Dash:SetAttribute("Off", true)
+	leave.UIPadding:Destroy()
 
 	-- Shop: pick a section and what it sells pops up next to it
 	local shop = page("Shop")
@@ -435,7 +489,7 @@ end
 -- title: which page. nil = none
 function Menus:show(title)
 	for name, frame in self.pages do
-		frame.Visible = name == title or name == "Start"
+		frame.Visible = name == title or name == "Start" or name == "Maps" -- these two fade out by themselves
 	end
 	for _, card in self.cards do
 		card.Visible = false
@@ -443,7 +497,8 @@ function Menus:show(title)
 	self.stopAsking()
 	self:refresh()
 	layer(self.title, title == "Start")
-	layer(self.sheet, title ~= nil and title ~= "Start")
+	layer(self.atlas, title == "Maps")
+	layer(self.sheet, title ~= nil and title ~= "Start" and title ~= "Maps")
 	self:select(title and self.first[title])
 end
 
@@ -473,6 +528,7 @@ function Menus:update(dt)
 	local camera = workspace.CurrentCamera
 	local view = camera.ViewportSize
 	self.scale.Scale = view.Y / MADE_FOR
+	self.atlasScale.Scale = math.min(view.Y / MADE_FOR, view.X / 1200) -- all three cards have to fit next to each other
 	if self.title.Visible and self.night then
 		self.snow:update(dt)
 	end

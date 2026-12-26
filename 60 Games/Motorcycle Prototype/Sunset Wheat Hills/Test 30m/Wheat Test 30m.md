@@ -1,6 +1,6 @@
 # Wheat Test 30m
 
-First build after [[Astra Answer Wheat 2]]. **In the game since version 133 (2026-12-26), saved, not published.** To ride it: press Play in Studio, click the map button until it says **Wheat Test**, Ride. It only shows up in Studio. The real Wheat Hills is unchanged. To undo: version 128. Game photos: `Photos/Wheat Test in the game/`. The pictures in `previews/` are Blender.
+First build after [[Astra Answer Wheat 2]]. **In the game since version 133 (2026-12-26), saved, not published.** To ride it: press Play in Studio, Map, pick **Wheat Test**, Ride. It only shows up in Studio. The real Wheat Hills is unchanged. To undo: version 128. Game photos: `Photos/Wheat Test in the game/`. The pictures in `previews/` are Blender.
 
 - **Road stripes:** most likely cause found, not yet checked in Studio. The old asphalt scan is tilted a little, so every 2 m repeat gives a dark band (calculated: 21% brightness swing under a low sun, now 5%). New scan: Poly Haven Asphalt 02, stones visible, cracks removed because they repeated. `road.py`
 - **Blur:** the road got blurry from 7.5 mph. New steps for this map: 0, 0.035, 0.10, 0.25, 0.50 m. Planned: sharp up to 20 mph, then 50, 100, 170.
@@ -21,3 +21,16 @@ First build after [[Astra Answer Wheat 2]]. **In the game since version 133 (202
 - Still the old hills, trees and traffic. The 30 m repeat.
 
 Next: Cade rides it. Only after his OK the whole map changes.
+
+## Second pass after Cade's ride (2026-12-26, version 139, saved, not published)
+To undo: version 133. Photos: `Photos/Wheat Test second pass/`. Astra package: [[Astra Prompt Wheat 3]].
+- **Traffic:** both lanes go the same way, on both wheat maps. 13 cars (`Config.Wheat.Cars`).
+- **Dirt:** three layers (sharp, a bit smeared, very smeared) that fade into each other. All pictures load up front, or the dirt flashes white the first time.
+- **Wheat:** 13 colors in patches, different heights, leans, heads, snapped stalks. Every piece is shuffled and tinted (`Patchy`, `Uneven`). A little darker at the ground.
+- **Land:** 5 kinds instead of 3, more trees. Road duller, with polished spots.
+- **Fence:** posts turn into dark streaks (`PostLeast`). Ones right beside you thin out, or they look like a dark slab.
+- **Flares:** `flares.py`. Rays, streak, ring, ghosts.
+- **Sides:** hitting the fence only slows you (`Crash.SoftSlow`, `Crash.SoftDrag`). Cars still kill. Outskirts unchanged.
+- **Camera:** shake turns the view only 30% (`Effects.ShakeTurn`), on every map, so the sky is steadier.
+- **Measured:** 60 fps up to 183 mph on Cade's laptop (middle 16.7 ms, worst 1% 17.6), before the last fence fix. No script errors. Not tested on a phone or weak PC.
+- **Models:** stretch 123916016976720, hills 114907892002842.

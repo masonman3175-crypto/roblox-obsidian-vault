@@ -48,8 +48,11 @@ local function walls(s, sides, dt)
 			continue
 		end
 		s.x += deep * wall.away
+		if wall.soft and s.speed > 25 then
+			s.speed *= math.exp(-c.SoftDrag * dt)
+		end
 		local into = math.max(0, math.sin(s.heading) * wall.away * s.speed) * MPH
-		if into > (if s.speed * MPH > c.ClipMph then c.WallMphFast else c.WallMph) then
+		if not wall.soft and into > (if s.speed * MPH > c.ClipMph then c.WallMphFast else c.WallMph) then
 			return "dead", 1, wall.away
 		end
 		local strength = math.clamp(into / c.WallMph, 0, 1)
@@ -61,6 +64,9 @@ local function walls(s, sides, dt)
 		if (s.touched or 0) <= 0 and into > 1.5 then
 			s.touched = AGAIN
 			shove(s, wall.away, strength)
+			if wall.soft then
+				s.speed *= 1 - c.SoftSlow * strength
+			end
 			return "wall", strength, wall.away
 		end
 		s.touched = math.max(s.touched or 0, 0.1)

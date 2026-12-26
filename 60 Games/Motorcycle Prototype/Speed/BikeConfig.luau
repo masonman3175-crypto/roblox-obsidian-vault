@@ -5,7 +5,7 @@
 
 local Config = {}
 
-Config.Title = "CRUISE" -- shows on the start screen
+Config.Logo = "rbxassetid://92242216973375" -- Full Velo, shows on the start screen. LoadingScreen has it too
 Config.HintRides = 3 -- the "P to pause" reminder shows on this many first rides
 Config.StudsPerMeter = 1 / 0.28
 Config.Gravity = 9.81 -- m/s^2. Real gravity. Roblox's own gravity is not used by the bike.
@@ -169,6 +169,7 @@ Config.Effects = {
 	Flutter = 0.016, -- m
 	EngineShake = 0.0011, -- m of bike vibration
 	EngineShakeToHead = 0.2, -- share that reaches the head
+	ShakeTurn = 0.3, -- How much bumps and wind also turn your view. That is what makes the sky shake. 1 = as it was, 0 = never
 }
 
 -- [FEEL] Motion blur. Lane dashes and posts smear along the road. B turns it off to compare.
@@ -202,9 +203,10 @@ Config.MotionBlur = {
 
 -- [LOOK] The Sunset Wheat Hills map. The light itself is LightLooks.Wheat.
 Config.Wheat = {
-	Mph = { 52, 62 }, -- how fast the other cars drive
-	Cars = 8, -- going your way. Higher = busier
-	Oncoming = 10, -- coming at you
+	Slow = { 50, 57 }, -- mph, how fast the cars in the right lane drive
+	Quick = { 62, 72 }, -- mph, the left lane
+	Cars = 13, -- in both lanes together, all going your way. Higher = busier
+	Oncoming = 0, -- nobody comes at you (Cade)
 	Lean = 0.05, -- how far the grass always leans, radians
 	Gust = 0.3, -- how much further the wind pushes it. Higher = stormier
 	Glare = 1, -- lens glare around the sun. 0 = none
@@ -250,6 +252,8 @@ Config.Crash = {
 	SquareMph = 45, -- Same for hitting the back of one, counted as how much faster than the car you are
 	WallMph = 35, -- Same for the wall and the rail, counted as how fast you go sideways into them
 	WallMphFast = 7, -- That limit when you ride faster than ClipMph
+	SoftSlow = 0.3, -- The wheat and its fence never end the ride, a hard hit costs this share of your speed instead
+	SoftDrag = 0.6, -- How much scraping along it slows you down. 0 = not at all
 	Clip = 0.35, -- m. Overlapping less than this with a car's corner is a clip, not a straight hit.
 	HalfWide = 0.3, -- m, the bike from the middle to the side. Lower = squeeze through smaller gaps.
 	HalfLong = 1.0, -- m, from the middle to the front

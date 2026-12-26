@@ -32,12 +32,13 @@ local Land = require(Moto:WaitForChild("Land"))
 local WheatHills = require(Moto:WaitForChild("WheatHills"))
 
 -- The maps you can pick on the title screen. look: its own light, nothing = the ones L goes through.
-local MAPS = { { name = "Outskirts", ground = TestGround, blur = Blur, mist = highway } }
+-- words and picture: what the card says and shows.
+local MAPS = { { name = "Outskirts", words = "Gray highway, four lanes", picture = "rbxassetid://72428647023669", ground = TestGround, blur = Blur, mist = highway } }
 if highway then
-	table.insert(MAPS, { name = "Wheat Hills", ground = WheatHills, blur = WheatHills.Blur, look = LightLooks.Wheat })
+	table.insert(MAPS, { name = "Wheat Hills", words = "Golden hour, two lanes", picture = "rbxassetid://140292297944656", ground = WheatHills, blur = WheatHills.Blur, look = LightLooks.Wheat })
 	if RunService:IsStudio() then -- not for players yet
 		local WheatTest = require(Moto:WaitForChild("WheatTest"))
-		table.insert(MAPS, { name = "Wheat Test", ground = WheatTest, blur = WheatTest.Blur, look = LightLooks.WheatTest })
+		table.insert(MAPS, { name = "Wheat Test", words = "The new Wheat Hills, only in Studio", picture = "rbxassetid://114918576964986", ground = WheatTest, blur = WheatTest.Blur, look = LightLooks.WheatTest })
 	end
 end
 local map, wanted = MAPS[1], 1
@@ -203,8 +204,19 @@ end, reset, {
 	},
 }, {
 	name = "Map",
+	list = MAPS,
 	get = function()
 		return MAPS[wanted].name
+	end,
+	pick = function(name)
+		for i, one in MAPS do
+			if one.name == name then
+				wanted = i
+			end
+		end
+		if ready then
+			switch()
+		end
 	end,
 	next = function()
 		wanted = wanted % #MAPS + 1

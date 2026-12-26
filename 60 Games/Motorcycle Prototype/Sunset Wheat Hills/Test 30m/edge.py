@@ -77,20 +77,27 @@ for side, letter in ((1, "R"), (-1, "L")):
     dark = (dark.mean(-1, keepdims=True) * .4 + dark * .6) * np.array((1.15, 1.12, 1.08)) + .008
     k = st(.75, 1.7, out + .22 * big + .07 * mid)[..., None]
     a = a * (1 - k) + dark * k
+    shade = st(.80, 1.55, d + .10 * big + .05 * mid)  # the wheat keeps the light out
+    a = a * (1 - .42 * shade)[..., None]
     damp = np.exp(-((d - .88) / .22) ** 2)  # the bottom of the ditch
     a = a * (1 - .22 * damp)[..., None] * (1 + .10 * np.clip(mid, -2, 2) * st(0, .2, out))[..., None]
     na, nr = tiled(asphn, 3.0, d + 6.3, y) * 2 - 1, tiled(rockn, 1.5, d, y, .37) * 2 - 1
     n = na * (1 - crumb) + nr * crumb
     n[..., :2] *= (1 - .45 * st(.75, 1.7, out))[..., None]
     n /= np.linalg.norm(n, axis=2, keepdims=True)
-    rough = .72 * (1 - crumb[..., 0]) + .90 * crumb[..., 0] + .12 * old * (1 - crumb[..., 0])
+    rough = np.clip(.82 + .05 * mid, .6, .95) * (1 - crumb[..., 0]) + .90 * crumb[..., 0] + .12 * old * (1 - crumb[..., 0])
     f = np.abs(np.fft.fftfreq(H, LONG / H))[:, None, None]  # the same, smeared 1.2 m along the road, for speed
     gone = np.fft.ifft(np.fft.fft(a, axis=0) * np.sinc(f * 1.2) * np.exp(-(f * .35) ** 2 * 6), axis=0).real
+    fx = np.fft.fftfreq(WD, (D1 - D0) / WD)[None, :, None]
+    soft_ = np.fft.ifft(np.fft.fft(gone, axis=1) * np.exp(-(fx * .06) ** 2 * 6), axis=1).real
+    gone = np.maximum(soft_ + (gone - soft_) * 3 + soft_ * (.10 * noise(.012, s + 5, 160))[..., None], .004)  # single stones leave thin lines
+    half = np.fft.ifft(np.fft.fft(a, axis=0) * np.sinc(f * .3) * np.exp(-(f * .09) ** 2 * 6), axis=0).real  # and 0.3 m, for in between
     for part in range(4):  # row 0 of a picture = its far end
         cut = slice(part * H // 4, (part + 1) * H // 4)
         flip = lambda q: q[cut][::-1]
         write(f"edge_{letter}{part}_color", srgb(flip(a)))
         write(f"edge_{letter}{part}_fast", srgb(flip(gone))[::4, ::2])
+        write(f"edge_{letter}{part}_mid", srgb(flip(half))[::2])
         write(f"edge_{letter}{part}_normal", flip(n) / 2 + .5)
         write(f"edge_{letter}{part}_rough", flip(rough))
 

@@ -26,14 +26,14 @@ WheatHills.start = 5 -- m from the middle: the right shoulder
 WheatHills.title = { eye = CFrame.new(V(6.15, 0.78, 2.7) * S) * CFrame.Angles(math.rad(3), math.rad(11), 0), zoom = 70 }
 WheatHills.open = true -- no wall in the middle
 WheatHills.walls = { -- where the grass starts
-	{ x = -6.9, away = 1, tall = 0.4 },
-	{ x = 6.9, away = -1, tall = 0.4 },
+	{ x = -6.9, away = 1, tall = 0.4, soft = true },
+	{ x = 6.9, away = -1, tall = 0.4, soft = true },
 }
 local KINDS = { "Suv", "Sedan", "Semi", "Wagon", "Van", "Hatchback", "Truck", "Coupe", "Minivan", "Compact" }
 WheatHills.traffic = {
 	lanes = {
-		{ x = 1.85, way = 1, mph = Look.Mph, kinds = KINDS },
-		{ x = -1.85, way = -1, mph = Look.Mph, kinds = KINDS },
+		{ x = 1.85, way = 1, mph = Look.Slow, kinds = KINDS },
+		{ x = -1.85, way = 1, mph = Look.Quick, kinds = KINDS },
 	},
 	cars = Look.Cars,
 	oncoming = Look.Oncoming,
@@ -126,7 +126,7 @@ function WheatHills.build()
 				table.insert(stage.soil, { part = soil, sharp = SOIL[k][3], smeared = SOIL[k][3]:Lerp(rgb(48, 46, 46), 0.45) })
 			end
 		end
-		for _, line in { { -LANE, Look.White }, { LANE, Look.White }, { -0.14, Look.Yellow } } do
+		for _, line in { { -LANE, Look.Yellow }, { LANE, Look.White } } do
 			part(folder, "Line", V(0.13, 0.01, LOOP), CFrame.new(line[1], 0.003, z), line[2])
 		end
 	end
@@ -263,7 +263,7 @@ function Blur.new(stage)
 	self.sheen.beam.Texture, self.sheen.beam.TextureMode, self.sheen.beam.TextureLength, self.sheen.beam.TextureSpeed = GLOW, Enum.TextureMode.Stretch, 1, 0
 	self.sheen.beam.LightEmission, self.sheen.beam.LightInfluence = 1, 0
 	for i = 0, DASHES - 1 do
-		local item = strip(self.holder, 0.13, Look.Yellow, 20)
+		local item = strip(self.holder, 0.13, Look.White, 20)
 		item.i = i
 		table.insert(self.dashes, item)
 	end
@@ -528,7 +528,7 @@ function Blur:lines(s, eye, forward)
 		self.first, self.dashSmear = first, smear
 		local fade = tools.look(DASH, smear, 1)
 		for _, item in self.dashes do
-			tools.place(item, V(0.14, 0.012, (first - item.i) * DASH_EVERY), Vector3.zAxis, Vector3.xAxis, DASH + smear)
+			tools.place(item, V(0, 0.012, (first - item.i) * DASH_EVERY), Vector3.zAxis, Vector3.xAxis, DASH + smear)
 			item.beam.Transparency = fade
 		end
 	end

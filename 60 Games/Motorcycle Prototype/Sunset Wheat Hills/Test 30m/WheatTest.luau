@@ -17,8 +17,13 @@ local Look = setmetatable({
 	WheatTint = Color3.new(1, 0.92, 0.8), -- lower = darker
 	CropTint = Color3.new(1, 0.92, 0.8),
 	EdgeTint = Color3.new(0.85, 0.83, 0.8), -- dirt and stones beside the road
-	FastTint = Color3.new(1.25, 1.12, 0.98), -- the same, smeared at speed. It has no little stones that catch the sun, so brighter
+	MidTint = Color3.new(1.05, 0.98, 0.89), -- the same, a little smeared
+	FastTint = Color3.new(1.15, 1.05, 0.94), -- and at speed. It has no little stones that catch the sun, so brighter
+	Patchy = 0.3, -- how much the color of the wheat changes along the road. 0 = the same everywhere
+	Uneven = 0.13, -- same for how tall it is
 	Wire = rgb(48, 41, 36),
+	Rushed = rgb(24, 18, 14), -- the fence posts, smeared
+	PostLeast = 0.55, -- how solid the fence posts stay at top speed. 0 = they vanish
 	StreakTint = Color3.new(1, 0.9, 0.72), -- the smeared wheat at speed
 }, { __index = Config.Wheat })
 local LOOP = 540 -- m. The bike is moved back this far, like on the highway. The land isn't, it just moves along.
@@ -34,14 +39,14 @@ WheatTest.start = 5 -- m from the middle: the right shoulder
 WheatTest.title = { eye = CFrame.new(V(6.15, 0.78, 2.7) * S) * CFrame.Angles(math.rad(3), math.rad(11), 0), zoom = 70 }
 WheatTest.open = true -- no wall in the middle
 WheatTest.walls = { -- where the grass starts
-	{ x = -6.9, away = 1, tall = 0.4 },
-	{ x = 6.9, away = -1, tall = 0.4 },
+	{ x = -6.9, away = 1, tall = 0.4, soft = true }, -- soft = it never kills you
+	{ x = 6.9, away = -1, tall = 0.4, soft = true },
 }
 local KINDS = { "Suv", "Sedan", "Semi", "Wagon", "Van", "Hatchback", "Truck", "Coupe", "Minivan", "Compact" }
 WheatTest.traffic = {
 	lanes = {
-		{ x = 1.85, way = 1, mph = Look.Mph, kinds = KINDS },
-		{ x = -1.85, way = -1, mph = Look.Mph, kinds = KINDS },
+		{ x = 1.85, way = 1, mph = Look.Slow, kinds = KINDS },
+		{ x = -1.85, way = 1, mph = Look.Quick, kinds = KINDS },
 	},
 	cars = Look.Cars,
 	oncoming = Look.Oncoming,
@@ -60,8 +65,14 @@ end
 
 -- Trees: { x, m into the piece, height of the ground for each kind of piece }
 local SPOTS = {
-	L = { { -40, 132, 0.4, 0.4, 0.4 }, { -250, 70, 2.48, 3.47, 7.07 }, { -330, 200, 13.38, 3.23, 14.97 }, { -105, 35, 2.87, 2.07, 2.58 } },
-	R = { { 70, 190, 7.36, 4, 3.36 }, { 250, 60, 28.12, 13.85, 14.6 }, { 330, 200, 16.9, 26.88, 23.06 }, { 125, 90, 21.91, 13.88, 3.79 } },
+	L = {
+		{ -40, 132, 0.4, 0.4, 0.4, 0.4, 0.4 }, { -250, 70, 4.17, 3.47, 9, 7.49, 13.09 }, { -330, 200, 19.71, 3.23, 16.24, 4.63, 10.82 },
+		{ -105, 35, 2.87, 2.07, 2.59, 1.74, 0.33 }, { -75, 215, 1.64, 1.49, 1.77, 1.57, 1.7 }, { -160, 120, 2.37, 4.27, 1.61, 4.42, -0.24 }, { -62, 60, 1.94, 1.78, 1.85, 1.73, 1.69 },
+	},
+	R = {
+		{ 70, 190, 7.36, 4, 3.36, 5.84, 3.37 }, { 250, 60, 28.12, 13.85, 15.38, 22.99, 11.74 }, { 330, 200, 16.9, 26.88, 26.84, 13.91, 42.67 },
+		{ 125, 90, 21.91, 13.88, 3.79, 15.4, 3.01 }, { 88, 40, 10.23, 8.25, 2.91, 6.92, 3.74 }, { 175, 225, 16.33, 11.51, 4.76, 10.56, 2.84 }, { 62, 120, 5.79, 4.21, 3.24, 4.1, 3.24 },
+	},
 }
 local TREES = { "rbxassetid://107748698652564", "rbxassetid://121727992900275" }
 local WOODS = "rbxassetid://95968348101900"
@@ -72,19 +83,20 @@ local function chance(n, seed)
 	return Random.new(n * 7919 + seed * 104729):NextNumber()
 end
 
--- Which of the 3 pieces comes at place n. Every 3 in a row are all different, and never twice the same.
+-- Which of the 5 pieces comes at place n. All 5 come once before any comes again, and never twice in a row.
+local KINDS_OF_LAND = 5
 local function kindAt(n, side)
 	local function order(block)
-		local first = math.floor(chance(block, side) * 3)
-		local step = if chance(block, side + 50) < 0.5 then 1 else 2
-		return { first, (first + step) % 3, (first + step * 2) % 3 }
+		local list = { 0, 1, 2, 3, 4 }
+		Random.new(block * 7919 + side * 104729):Shuffle(list)
+		return list
 	end
-	local block = n // 3
+	local block = n // KINDS_OF_LAND
 	local list = order(block)
-	if list[1] == order(block - 1)[3] then
+	if list[1] == order(block - 1)[KINDS_OF_LAND] then
 		list[1], list[2] = list[2], list[1]
 	end
-	return list[n % 3 + 1]
+	return list[n % KINDS_OF_LAND + 1]
 end
 
 local function part(parent, name, size, cframe, color, material)
@@ -120,7 +132,7 @@ function WheatTest.build()
 		road.MaterialVariant = ROADS[1]
 		picture(road, "rbxassetid://118788433171071", 12.6, 30).OffsetStudsU = 0.24 * S -- repairs, cracks, oil, dust
 		table.insert(stage.asphalt, road)
-		for _, line in { { -LANE, Look.White }, { LANE, Look.White }, { -0.14, Look.Yellow } } do
+		for _, line in { { -LANE, Look.Yellow }, { LANE, Look.White } } do
 			local paint = part(folder, "Line", V(0.17, 0.01, LOOP), CFrame.new(line[1], 0.003, z), line[2])
 			paint.Transparency = 1
 			picture(paint, PAINT, 0.17, 15, line[2])
@@ -140,6 +152,7 @@ local TILE, NEAR, FAR = 30, 3, 9 -- m, how many with every plant, and how many s
 local SMEARED = { "rbxassetid://126645057916481", "rbxassetid://116349533373836", "rbxassetid://114980643317086" } -- the wheat from the side, 10 m long. Turned 90 degrees: a Beam runs along the picture's height
 local SMEARS = { 0.35, 1, 2.4 } -- m, how far each is smeared
 local LONG_AS, TALL_AS = 10, 1.6 -- m, the size of those pictures
+local RISE = { edge = -0.006, mid = 0, fast = 0.006 } -- m. The dirt lies in three layers: sharp, a bit smeared on top, very smeared on top of that
 local STREAKS = { { 1.4, -0.31, 0.8 }, { 2.4, -0.23, 0.6 }, { 4, -0.14, 0.5 }, { 7, -0.04, 0.4 } } -- m from the asphalt, height of the ground, how solid
 local SWAY = 45 -- m. Wheat closer than this moves in the wind
 local FRONT, DEEP = 1.25, 0.8 -- m from the asphalt to the first plants, and to the middle of a piece
@@ -185,7 +198,7 @@ function Blur.new(stage)
 		local kind = mesh.Name:match("^(%a+)_[LR]%d$")
 		if kind == "land" then
 			local list = {}
-			for i = 1, 3 do
+			for i = 1, 2 do
 				local m = mesh:Clone()
 				m.Size *= S -- the file is in meters
 				m.SurfaceAppearance.Color = Look.LandTint
@@ -221,7 +234,7 @@ function Blur.new(stage)
 	end
 	for side = -1, 1, 2 do
 		for _, y in { 0.62, 1.02 } do
-			table.insert(self.wires, part(self.folder, "Wire", V(0.011, 0.011, LOOP), CFrame.new(side * POST_X, y, 0), Look.Wire))
+			table.insert(self.wires, part(self.folder, "Wire", V(0.014, 0.014, LOOP), CFrame.new(side * POST_X, y, 0), Look.Wire))
 		end
 	end
 	-- And it shines off the asphalt in front of you.
@@ -229,13 +242,14 @@ function Blur.new(stage)
 	self.sheen.beam.Texture, self.sheen.beam.TextureMode, self.sheen.beam.TextureLength, self.sheen.beam.TextureSpeed = GLOW, Enum.TextureMode.Stretch, 1, 0
 	self.sheen.beam.LightEmission, self.sheen.beam.LightInfluence = 1, 0
 	for i = 0, DASHES - 1 do
-		local item = strip(self.holder, 0.13, Look.Yellow, 20)
+		local item = strip(self.holder, 0.13, Look.White, 20)
 		item.i = i
 		table.insert(self.dashes, item)
 	end
 	for i = 0, POSTS - 1 do
 		for side = -1, 1, 2 do
-			local item = strip(self.holder, 1.4, Look.Wood, 12)
+			local item = strip(self.holder, 1.4, Look.Rushed, 12)
+			item.beam.LightInfluence = 0 -- or the sun makes them as bright as the wheat
 			item.i, item.x = i, side * POST_X
 			table.insert(self.posts, item)
 		end
@@ -255,6 +269,14 @@ function Blur.new(stage)
 		p.MaterialVariant = name
 		table.insert(self.warmRoad, p)
 	end
+	for _, mesh in Meshes:GetChildren() do
+		if mesh.Name:match("^mid_") or mesh.Name:match("^fast_") then
+			local m = mesh:Clone()
+			m.Size = V(0.3, 0.3, 0.3)
+			m.Parent = self.folder
+			table.insert(self.warmRoad, m)
+		end
+	end
 	self:lens()
 	self.folder.Parent = workspace
 	return self
@@ -262,7 +284,7 @@ end
 
 -- Everything that stands along 30 m of road. frames: where each part is when the stretch starts at 0.
 function Blur:tile(near)
-	local tile = { parts = {}, frames = {}, wheat = {}, posts = {}, sharp = {}, fast = {} }
+	local tile = { parts = {}, frames = {}, wheat = {}, posts = {}, skins = {}, layers = { edge = {}, mid = {}, fast = {}, weeds = {}, stones = {} } }
 	local function add(mesh, frame, tint)
 		local m = mesh:Clone()
 		m.Size *= S -- the file is in meters
@@ -278,18 +300,19 @@ function Blur:tile(near)
 	end
 	local wheat, crop, dirt = Look.WheatTint, Look.CropTint, Look.EdgeTint
 	local tints = if near
-		then { back = wheat, weeds = wheat, crop = crop, edge = dirt, fast = Look.FastTint, stones = Color3.new(1, 1, 1) }
+		then { back = wheat, weeds = wheat, crop = crop, edge = dirt, mid = Look.MidTint, fast = Look.FastTint, stones = Color3.new(1, 1, 1) }
 		else { farback = wheat, farwall = wheat, farcrop = crop, fast = Look.FastTint }
 	for _, mesh in Meshes:GetChildren() do
 		local kind = mesh.Name:match("^(%a+)_[LR]%d$")
 		if tints[kind] then
-			local ground = kind == "edge" or kind == "fast"
-			local m = add(mesh, CFrame.new(0, if ground then -0.006 * S else 0, 0), tints[kind]) -- the asphalt covers the first bit of it
-			if near and kind == "fast" then
-				m.Transparency = 1
-				table.insert(tile.fast, m)
-			elseif kind == "edge" or kind == "weeds" or kind == "stones" then
-				table.insert(tile.sharp, m)
+			local m = add(mesh, CFrame.new(0, (if near then RISE[kind] or 0 elseif kind == "fast" then RISE.edge else 0) * S, 0), tints[kind])
+			if near and tile.layers[kind] then
+				table.insert(tile.layers[kind], m)
+				m.Transparency = if kind == "mid" or kind == "fast" then 1 else 0
+			end
+			if tints[kind] == wheat or tints[kind] == crop then
+				local offset = m:GetAttribute("Offset")
+				table.insert(tile.skins, { skin = m:FindFirstChildOfClass("SurfaceAppearance"), z = offset.Z, side = math.sign(offset.X), tint = tints[kind] })
 			end
 		end
 	end
@@ -300,8 +323,10 @@ function Blur:tile(near)
 			local z = -(1.25 + 2.5 * i)
 			local m = add(Meshes[`front_{kind}`], CFrame.new(side * (PAVED + FRONT) * S, 0, z * S) * turn, Look.WheatTint)
 			m.CastShadow = true
-			local middle = CFrame.new(side * (PAVED + FRONT + DEEP) * S, 0, z * S)
-			table.insert(tile.wheat, { part = m, x = side * (PAVED + FRONT + DEEP), z = z, rest = middle:Inverse() * tile.frames[#tile.frames] })
+			table.insert(tile.wheat, {
+				part = m, side = side, turn = turn, index = #tile.frames, x = side * (PAVED + FRONT + DEEP), z = z,
+				size = m.Size, offset = m:GetAttribute("Offset"), skin = m:FindFirstChildOfClass("SurfaceAppearance"),
+			})
 		end
 		for i = 0, 4 do
 			local feet = POST_FEET[if side == 1 then "R" else "L"][i + 1]
@@ -311,6 +336,44 @@ function Blur:tile(near)
 		end
 	end
 	return tile
+end
+
+-- The color of the wheat at one spot: pale here, brown there. Only a few steps, so Roblox can draw equal ones together.
+local function shade(tint, along, side)
+	local n = math.noise(along / 23, side * 3.7) + 0.6 * math.noise(along / 7.3, side * 9.1)
+	local v = math.clamp(math.round(n * 4), -3, 3) / 3 * Look.Patchy
+	return Color3.new(tint.R * (1 + v), tint.G * (1 + v * 1.12), tint.B * (1 + v * 1.4))
+end
+
+-- Every stretch gets the same plants in another order, height and color, or you see it repeat.
+-- n: which stretch it is, counted from the start of the ride, so it looks the same when the bike is moved back.
+function Blur:mix(tile, n)
+	local random = Random.new(n * 7919 + 13)
+	for _, one in tile.skins do
+		one.skin.Color = shade(one.tint, n * TILE - one.z, one.side)
+	end
+	for side = -1, 1, 2 do
+		local spots = {}
+		for _, w in tile.wheat do
+			if w.side == side then
+				table.insert(spots, #spots)
+			end
+		end
+		random:Shuffle(spots)
+		local i = 0
+		for _, w in tile.wheat do
+			if w.side == side then
+				i += 1
+				w.z = -(1.25 + 2.5 * spots[i])
+				local tall = V(1, 1 + Look.Uneven * (random:NextNumber() * 2 - 1), 1)
+				w.part.Size = w.size * tall
+				w.skin.Color = shade(Look.WheatTint, n * TILE - w.z, side)
+				local frame = CFrame.new(side * (PAVED + FRONT) * S, 0, w.z * S) * w.turn * CFrame.new(w.offset * tall * S) * TURN
+				tile.frames[w.index] = frame
+				w.rest = CFrame.new(w.x * S, 0, w.z * S):Inverse() * frame
+			end
+		end
+	end
 end
 
 -- Puts the stretches around the bike. Only the ones that have to move do.
@@ -326,6 +389,7 @@ function Blur:roll(s)
 			local tile = tiles[k % count]
 			if tile.k ~= k then
 				tile.k = k
+				self:mix(tile, k + (s.lap or 0) * LOOP / TILE)
 				local at = CFrame.new(0, 0, -TILE * k * S)
 				for i, p in tile.parts do
 					table.insert(parts, p)
@@ -339,22 +403,32 @@ function Blur:roll(s)
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
--- Lens glare: a soft glow over the sun, and faint spots on the line from the sun through the middle of the view.
-local GHOSTS = { { 0.45, 0.05, rgb(255, 190, 110) }, { 0.8, 0.1, rgb(255, 150, 120) }, { 1.25, 0.06, rgb(190, 220, 200) }, { 1.5, 0.17, rgb(255, 170, 110) }, { 1.9, 0.09, rgb(255, 130, 140) } }
+-- Lens flare: a glow, rays, a ring and a long streak on the sun, and ghosts on the line from the sun through the middle of the view.
+local RAYS, STREAK = "rbxassetid://86952512081453", "rbxassetid://104407975947630"
+local GHOST, RING = "rbxassetid://81724761490101", "rbxassetid://103437505899485"
+local GHOSTS = { -- how far along that line, size, color, how clear, picture
+	{ 0.35, 0.035, rgb(255, 196, 120), 0.72, GLOW }, { 0.52, 0.075, rgb(255, 160, 96), 0.88, GHOST }, { 0.74, 0.03, rgb(170, 225, 210), 0.8, GHOST },
+	{ 0.86, 0.12, rgb(255, 128, 96), 0.92, GHOST }, { 1.22, 0.05, rgb(160, 215, 235), 0.84, GHOST }, { 1.36, 0.022, rgb(255, 226, 170), 0.65, GLOW },
+	{ 1.55, 0.2, rgb(255, 150, 110), 0.93, GHOST }, { 1.72, 0.09, rgb(200, 150, 255), 0.91, GHOST }, { 2.05, 0.42, rgb(255, 170, 140), 0.93, RING },
+}
 function Blur:lens()
 	self.gui = Instance.new("ScreenGui")
 	self.gui.Name, self.gui.DisplayOrder, self.gui.ScreenInsets, self.gui.ResetOnSpawn = "SunGlare", -11, Enum.ScreenInsets.None, false
-	local function dot(size, color, clear)
+	local function dot(size, color, clear, id, wide)
 		local i = Instance.new("ImageLabel")
 		i.AnchorPoint, i.BackgroundTransparency, i.SizeConstraint = Vector2.new(0.5, 0.5), 1, Enum.SizeConstraint.RelativeYY
-		i.Size, i.Image, i.ImageColor3, i.ImageTransparency = UDim2.fromScale(size, size), GLOW, color, 1
+		i.Size, i.Image, i.ImageColor3, i.ImageTransparency = UDim2.fromScale(size * (wide or 1), size), id or GLOW, color, 1
 		i.Parent = self.gui
 		return { image = i, clear = clear }
 	end
 	self.glows = { dot(1.7, rgb(255, 170, 80), 0.72), dot(0.55, rgb(255, 214, 150), 0.5), dot(0.09, rgb(255, 250, 232), 0) }
+	self.rays = dot(1.1, rgb(255, 226, 180), 0.55, RAYS)
+	table.insert(self.glows, self.rays)
+	table.insert(self.glows, dot(0.62, rgb(255, 210, 180), 0.93, RING))
+	table.insert(self.glows, dot(0.2, rgb(255, 186, 130), 0.42, STREAK, 14))
 	self.ghosts = {}
 	for _, g in GHOSTS do
-		local one = dot(g[2], g[3], 0.9)
+		local one = dot(g[2], g[3], g[4], g[5])
 		one.along = g[1]
 		table.insert(self.ghosts, one)
 	end
@@ -400,6 +474,7 @@ function Blur:glare(dt)
 	if shown <= 0.01 then
 		return
 	end
+	self.rays.image.Rotation = (x - 0.5) * 50 -- the rays turn a little when you look around, like in a real lens
 	for _, one in self.glows do
 		one.image.Position, one.image.ImageTransparency = UDim2.fromScale(x, y), 1 - (1 - one.clear) * shown
 	end
@@ -445,13 +520,15 @@ function Blur:lay(n, lap)
 			local kind = kindAt(p, side)
 			put(`land_{letter}{kind}`, z)
 			for i, spot in SPOTS[letter] do
-				local luck, size = chance(p, side * 10 + i), 0.8 + 0.5 * chance(p, side * 10 + i + 5)
+				local luck, size = chance(p, side * 10 + i), 0.8 + 0.5 * chance(p, side * 10 + i + 20)
 				local at = V(spot[1], spot[3 + kind], z - spot[2])
 				local opening = p == 0 and side == 1 -- the first view of a ride always has a tree on the left, and woods behind it
 				if i == 1 and (opening or luck < (if side == 1 then 0.55 else 0.3)) then
 					tree(TREES[1 + math.floor(luck * 100) % 2], 13 * size, 13 * size, at)
 				elseif i == 4 and luck < 0.4 then
 					tree(TREES[1 + math.floor(luck * 100) % 2], 11 * size, 11 * size, at)
+				elseif i >= 5 and luck < 0.42 then -- smaller ones, alone in the fields
+					tree(TREES[1 + math.floor(luck * 100) % 2], 7.5 * size, (5.5 + 3 * luck) * size, at)
 				elseif (i == 2 or i == 3) and (opening or luck < (if side == 1 then 0.75 else 0.35)) then
 					if at.Y < 4 then -- the row of trees is long and flat, on a hill its end would float
 						tree(WOODS, 110, 13.75 * size, at - V(0, 1.5, 0), (if side == 1 then -1 else 1) * (math.pi / 2 - 0.6 + 0.5 * luck))
@@ -536,15 +613,20 @@ end
 
 -- When the wheat rushes past, a smeared picture of the same wheat lies over it, and the ground beside the road smears too.
 function Blur:rushing(s, ground, plants)
-	local fast = ground > (if self.fast then 0.4 else 0.5)
-	if fast ~= self.fast then
-		self.fast = fast
-		for _, tile in self.near do
-			for _, m in tile.sharp do
-				m.Transparency = if fast then 1 else 0
-			end
-			for _, m in tile.fast do
-				m.Transparency = if fast then 0 else 1
+	-- The dirt never switches: each layer fades in over the one below, which only goes once it is covered.
+	local function part(from, to)
+		return math.round(math.clamp((ground - from) / (to - from), 0, 1) * 25) / 25
+	end
+	local mid, fast = part(0.05, 0.3), part(0.34, 0.95)
+	local clear = { edge = if mid == 1 then 1 else 0, mid = if fast == 1 then 1 else 1 - mid, fast = 1 - fast, stones = part(0.06, 0.4), weeds = part(0.2, 0.8) }
+	self.clear = self.clear or {}
+	for kind, value in clear do
+		if value ~= self.clear[kind] then
+			self.clear[kind] = value
+			for _, tile in self.near do
+				for _, m in tile.layers[kind] do
+					m.Transparency = value
+				end
 			end
 		end
 	end
@@ -579,26 +661,27 @@ function Blur:lines(s, eye, forward)
 		self.first, self.dashSmear = first, smear
 		local fade = tools.look(DASH, smear, 1)
 		for _, item in self.dashes do
-			tools.place(item, V(0.14, 0.012, (first - item.i) * DASH_EVERY), Vector3.zAxis, Vector3.xAxis, DASH + smear)
+			tools.place(item, V(0, 0.012, (first - item.i) * DASH_EVERY), Vector3.zAxis, Vector3.xAxis, DASH + smear)
 			item.beam.Transparency = fade
 		end
 	end
 	smear = forward * self:shutter("posts")
-	local rush = smear > (if self.rush then 0.06 else 0.08) -- real posts when slow, streaks when fast
-	if rush ~= self.rush then
-		self.rush = rush
+	-- The real posts slowly turn into streaks. The streaks never get fainter than PostLeast, or the fence is gone.
+	local gone = math.round(math.clamp((smear - 0.12) / 0.4, 0, 1) * 25) / 25
+	if gone ~= self.gone then
+		self.gone = gone
 		for _, tiles in { self.near, self.far } do
 			for _, tile in tiles do
 				for _, m in tile.posts do
-					m.Transparency = if rush then 1 else 0
+					m.Transparency = gone
 				end
 			end
 		end
 		for _, item in self.posts do
-			item.beam.Enabled = rush
+			item.beam.Enabled = gone > 0
 		end
 	end
-	if not rush then
+	if gone == 0 then
 		return
 	end
 	local start = math.floor((s.z + 12) / POST)
@@ -612,7 +695,11 @@ function Blur:lines(s, eye, forward)
 		local tilt = 0.05 * math.sin(own * 7.3)
 		at += V(0, 0.07 * math.sin(own * 4.1), 0)
 		tools.place(item, at, (across - Vector3.yAxis * tilt).Unit, (Vector3.yAxis + across * tilt).Unit, 0.11 + slide)
-		item.beam.Transparency = tools.look(0.11, slide, 1)
+		local least = Look.PostLeast * math.clamp(0.35 / math.max(slide, 0.01), 0.2, 1) -- one flying past right beside you thins out, or it's a dark slab
+		local solid = math.max(0.11 / (0.11 + slide), least) * math.min(gone * 1.6, 1)
+		item.beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 1 - solid), NumberSequenceKeypoint.new(0.7, 1 - solid), NumberSequenceKeypoint.new(1, 1),
+		})
 	end
 end
 

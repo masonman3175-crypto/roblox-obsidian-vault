@@ -61,7 +61,9 @@ xy = n[..., :2] / np.maximum(n[..., 2:], .2)
 xy = xy - low(xy, .45)  # this tilt was the dark stripe
 r = load("Rough")[..., 0]
 r = r - low(r, .45)
-r = .60 + r / r.std() * .06
+q = np.random.default_rng(8).standard_normal((N, N))
+blot = low(q, .16) - low(q, .5)  # polished and dull spots, or the sun lies on it like on plastic
+r = .80 + r / r.std() * .06 + blot / blot.std() * .055
 for i, d in enumerate(BLUR):
     save(f"wheat_asphalt{i}_color", srgb(smear(c, d)))
     s = smear(xy, d)
@@ -69,5 +71,5 @@ for i, d in enumerate(BLUR):
     q = np.dstack([s, np.ones((N, N))])
     q /= np.linalg.norm(q, axis=2, keepdims=True)
     save(f"wheat_asphalt{i}_normal", q / 2 + .5)
-    save(f"wheat_asphalt{i}_rough", np.clip(smear(r, d), .38, .85))
+    save(f"wheat_asphalt{i}_rough", np.clip(smear(r, d), .52, .97))
     print(i, d, "color std", (srgb(smear(c, d)).mean(2).std() * 255).round(2), "normal std", (q[..., 1].std() * 127).round(2))
