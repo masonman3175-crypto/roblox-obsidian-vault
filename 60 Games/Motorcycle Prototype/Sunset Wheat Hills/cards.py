@@ -1,5 +1,5 @@
 """Flat see-through pictures of the grass and the trees, for the game. Same grass as in shot2.py.
-blender -b --factory-startup -P cards.py -- <grass|rows|trees|woods> <tree.blend> <out folder>"""
+blender -b --factory-startup -P cards.py -- <wheat|trees|woods> <tree.blend> <out folder>"""
 import math, os, sys
 import bpy, numpy as np
 from mathutils import Matrix, Vector
@@ -92,20 +92,76 @@ def save(out, name):
     o.save()
 
 
-if WHAT in ("grass", "rows"):
-    sun((-.45, .85, .55), 5, (1, .78, .50))
-    sun((.5, -.8, .7), 1.6, (1, .70, .50))
-    WIND = np.array((1.0, 0.0))
-    gold = straw("gold", (.055, .026, .008), (.62, .33, .085), .5, 1.0)
-    ochre = straw("ochre", (.045, .024, .008), (.50, .24, .055), .5, 1.0)
-    olive = straw("olive", (.035, .03, .010), (.30, .21, .060), .45, 1.0)
-    fluff = straw("plume", (.55, .33, .15), (.92, .66, .36), .68, 1.0)
+def ears(name, blades, heads, height, spread, bend, mats, wide=1.0):
+    """Wheat: leaves low down, straight stems, each with one slim head and long bristles."""
+    v, f, which = [], [], []
+    for i in range(blades + heads):
+        head = i >= blades
+        base = np.array((*rng.normal(0, spread, 2), 0.0))
+        h, a, q = height * (rng.uniform(.84, 1.08) if head else rng.uniform(.35, .85)), rng.uniform(0, 6.283), bend * rng.uniform(.5, 1.5)
+        own = np.array((math.cos(a), math.sin(a), 0)) * (.07 if head else .26) * h
+        blow = np.array((*WIND, 0)) * h * q
+        path = lambda t: base + own * t + blow * t ** 2.4 + np.array((0, 0, h * (t - .3 * q * t ** 2.6)))
+        s = np.array((-math.sin(a), math.cos(a), 0))
+        n = len(f)
+        ribbon(v, f, [path(t) for t in (0, .35, .7, 1.0)], np.array((.0035, .003, .0026, .0022) if head else (.005, .0055, .004, .0005)) * wide, s)
+        which += [0] * (len(f) - n)
+        if head:
+            n, tip = len(f), path(1.0)
+            way = path(1.0) - path(.93)
+            way = way / np.linalg.norm(way)
+            long = .10 * rng.uniform(.8, 1.25)
+            for k in range(9):  # grains, left and right in turn, each with a bristle
+                p0, out = tip + way * long * k / 9, s * (1 if k % 2 else -1)
+                p1 = p0 + way * long * .22 + out * .008
+                ribbon(v, f, [p0, p1, p1 + way * long * .12], np.array((.004, .0065, .002)) * wide, s)
+                ribbon(v, f, [p1, p1 + (way + out * .22) * .085], np.array((.0013, .0004)) * wide, s)
+            which += [1] * (len(f) - n)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(map(float, p)) for p in v], [], f)
+    for m in mats:
+        me.materials.append(m)
+    me.polygons.foreach_set("material_index", np.array(which, np.int32))
+    return bpy.data.objects.new(name, me)
 
-    def row(wide, count, kinds, size):
+
+def shade(a, tall=1.6, root=.30, top=1.05):
+    """Darker toward the ground: plants stand in each other's shade."""
+    z = (np.arange(a.shape[0]) + .5)[:, None, None] / a.shape[0] * tall
+    t = np.clip((z - .08) / (top - .08), 0, 1)
+    a[..., :3] *= root + (1 - root) * t ** 1.3
+    return a
+
+
+if WHAT == "wheat":
+    sun((-.45, .85, .40), 5, (1, .80, .54))
+    sun((.5, -.8, .7), 1.2, (1, .80, .66))
+    b.inputs[0].default_value, b.inputs[1].default_value = (.85, .80, .82, 1), .8
+    WIND = np.array((1.0, 0.0))
+    gold = straw("gold", (.05, .026, .010), (.60, .36, .115), .45, 1.0)
+    pale = straw("pale", (.06, .036, .016), (.66, .47, .21), .45, 1.0)
+    ochre = straw("ochre", (.035, .020, .009), (.38, .205, .07), .4, 1.0)
+    olive = straw("olive", (.026, .025, .010), (.21, .18, .07), .4, 1.0)
+    brown = straw("brown", (.022, .014, .008), (.21, .125, .06), .35, 1.0)
+    grain = straw("grain", (.50, .33, .12), (.80, .56, .24), .5, 1.0)
+    husk = straw("husk", (.34, .22, .09), (.56, .37, .16), .45, 1.0)
+    fluff = straw("plume", (.42, .28, .14), (.74, .54, .31), .55, 1.0)
+
+    crop = [ears(f"c{i}", 26, n, 1.0, .15, q, (m, g), 1.5) for i, (n, q, m, g) in enumerate(((22, .16, gold, grain), (26, .10, gold, grain), (18, .24, gold, husk), (24, .14, pale, grain)))]
+    ripe = [ears(f"r{i}", 22, n, .94, .16, q, (m, g), 1.5) for i, (n, q, m, g) in enumerate(((24, .30, pale, grain), (20, .22, pale, husk), (22, .38, ochre, husk)))]
+    thin = [ears(f"t{i}", 44, n, .85, .17, q, (m, g), 1.5) for i, (n, q, m, g) in enumerate(((7, .20, olive, husk), (9, .28, ochre, husk), (5, .15, olive, grain)))]
+    weeds = [tuft(f"w{i}", n, p, 1.0, .11, q, (m, fluff), 1.35) for i, (n, p, q, m) in enumerate(((34, 4, .34, ochre), (40, 2, .42, brown), (30, 6, .28, gold), (36, 1, .5, olive)))]
+    dry = [tuft(f"d{i}", n, 0, 1.0, .13, q, (m, fluff), 1.6) for i, (n, q, m) in enumerate(((46, .35, brown), (40, .55, ochre), (50, .25, olive)))]
+
+    def row(wide, count, kinds, size, deep=.35, gaps=0.0):
         made = []
+        dip = np.convolve(rng.normal(0, 1, count), np.ones(9) / 9 * 2, "same")  # groups that are taller or lower
         for i in range(count):
-            k = kinds[i % len(kinds)]
-            x, y, s, t = (i + rng.uniform(-.4, .4)) / count * wide - wide / 2, rng.uniform(-.35, .35), rng.uniform(*size), rng.uniform(-.4, .4)
+            if rng.random() < gaps:
+                continue
+            k = kinds[rng.integers(len(kinds))]
+            x, y, t = (i + rng.uniform(-.5, .5)) / count * wide - wide / 2, rng.uniform(-deep, deep), rng.uniform(-.4, .4)
+            s = rng.uniform(*size) * (1 + .10 * dip[i])
             for shift in (-wide, 0, wide):  # so the right side fits the left side
                 o = bpy.data.objects.new("t", k.data)
                 o.matrix_world = Matrix.Translation((x + shift, y, -.03)) @ Matrix.Rotation(t, 4, "Z") @ Matrix.Scale(s, 4)
@@ -116,21 +172,33 @@ if WHAT in ("grass", "rows"):
     def clear(made):
         for o in made:
             bpy.data.objects.remove(o)
-    plumy = [tuft(f"a{i}", 60, p, 1.0, .16, q, (m, fluff), 1.35) for i, (p, q, m) in enumerate(((5, .5, gold), (9, .55, gold), (4, .62, ochre), (7, .48, gold), (3, .5, olive)))]
-    plain = [tuft(f"b{i}", 85, p, 1.0, .18, q, (m, fluff), 1.35) for i, (p, q, m) in enumerate(((1, .6, gold), (0, .7, ochre), (2, .55, gold), (1, .5, olive)))]
-    if WHAT == "grass":
-      r = row(3.2, 22, plumy, (.92, 1.12)); top = shoot("top", 3.2, 1.6, 1024); clear(r)
-      r = row(3.2, 24, plain, (.70, .98)); low = shoot("low", 3.2, 1.6, 1024); clear(r)
-      finish(np.concatenate([low, top]), "grass")
-      sys.exit()
-    r = row(12.8, 95, plumy + plain, (.80, 1.12)); long = shoot("long", 12.8, 1.6, 1024); clear(r)
-    pic = finish(long, "row0")
-    for n, meters in enumerate((.35, 1.2), 1):  # smeared sideways for riding fast
-        k = max(1, round(meters / 12.8 * 1024))
-        pre = np.concatenate([pic[..., :3] * pic[..., 3:], pic[..., 3:]], -1)
-        out = sum(np.roll(pre, j - k // 2, 1) for j in range(k)) / k
-        out[..., :3] /= np.maximum(out[..., 3:], 1e-4)
-        save(np.clip(out, 0, 1).astype(np.float32), f"row{n}")
+
+    # 1. the field: 4 rows of 6.4 m, cut in 8 different pictures by land.py
+    rows = []
+    for name, kinds, size, count in (("crop", crop, (.98, 1.16), 52), ("ripe", ripe + crop[:1], (.92, 1.15), 50), ("thin", thin + crop[:1], (.85, 1.12), 48), ("wild", weeds + ripe[:2] + dry[:1], (.75, 1.18), 50)):
+        r = row(6.4, count, kinds, size)
+        rows.append(shade(shoot(name, 6.4, 1.6, 1024)))
+        clear(r)
+    finish(np.concatenate(rows), "field")
+
+    # 2. the roadside: 8 single plants of 0.8 m wide, 4 beside each other. Bottom row tall, top row short.
+    cells = []
+    for i, (k, s) in enumerate(((weeds[0], .98), (crop[0], 1.08), (weeds[2], .92), (ripe[0], 1.05), (dry[0], .50), (dry[1], .58), (thin[0], .72), (dry[2], .42))):
+        o = bpy.data.objects.new("t", k.data)
+        o.matrix_world = Matrix.Translation((-.13, 0, -.02)) @ Matrix.Scale(s, 4)
+        sc.collection.objects.link(o)
+        cells.append(shade(shoot(f"plant{i}", .8, 1.6, 256), top=.95 * s, root=.34))
+        bpy.data.objects.remove(o)
+    finish(np.concatenate([np.concatenate(cells[:4], 1), np.concatenate(cells[4:], 1)]), "verge")
+
+    # 3. the same plants in rows of 27 m, smeared along the road for riding fast, and the shadow they throw on the road
+    LONG = 27.0
+    for name, kinds, size, count, gaps in (("tall", crop + ripe + thin[:1] + weeds, (.82, 1.2), 185, .07), ("low", dry + dry + thin + weeds[:1], (.32, .72), 150, .25)):
+        r = row(LONG, count, kinds, size, .3, gaps)
+        a = shade(shoot(name, LONG, 1.6, 4320))
+        clear(r)
+        h = a.shape[0]
+        np.save(os.path.join(OUT, name + ".npy"), a)
 else:
     with bpy.data.libraries.load(TREE) as (a, b_):
         b_.objects = a.objects

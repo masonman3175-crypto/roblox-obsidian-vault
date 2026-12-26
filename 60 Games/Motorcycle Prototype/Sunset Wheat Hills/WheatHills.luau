@@ -37,6 +37,7 @@ WheatHills.traffic = {
 	},
 	cars = Look.Cars,
 	oncoming = Look.Oncoming,
+	sun = { left = math.rad(17), up = math.rad(6.5), dark = Look.CarShadow }, -- where it stands, for the long shadows
 }
 
 function WheatHills.wrap(s)
@@ -51,13 +52,18 @@ end
 
 -- Trees: { x, m into the piece, height of the ground for each kind of piece }
 local SPOTS = {
-	L = { { -46, 150, 0.82, 0.62, 0.77 }, { -250, 70, 1.78, 2.77, 6.37 }, { -330, 200, 12.68, 2.53, 14.27 } },
-	R = { { 70, 190, 11.37, 3.62, 2.11 }, { 250, 60, 27.42, 13.15, 13.9 }, { 330, 200, 16.2, 26.18, 22.36 } },
+	L = { { -40, 132, 0.55, 0.49, 0.51 }, { -250, 70, 1.78, 2.77, 6.37 }, { -330, 200, 12.68, 2.53, 14.27 }, { -105, 35, 2.87, 1.73, 2.44 } },
+	R = { { 70, 190, 11.37, 3.62, 2.11 }, { 250, 60, 27.42, 13.15, 13.9 }, { 330, 200, 16.2, 26.18, 22.36 }, { 125, 90, 21.1, 13.14, 3.32 } },
 }
 local TREES = { "rbxassetid://107748698652564", "rbxassetid://121727992900275" }
 local WOODS = "rbxassetid://95968348101900"
--- The grass smeared along the road (smear.py): its side, looking over it, and plumes sticking out
-local EDGE, TOP, WISP = "rbxassetid://136962846742868", "rbxassetid://123867403925706", "rbxassetid://116218548619070"
+-- The plants beside the road as a camera sees them at speed, and the shadow they throw over the shoulder (smear.py)
+local SMEARED = {
+	low = { "rbxassetid://73412801419859", "rbxassetid://109861807138622", "rbxassetid://71602466649599", "rbxassetid://120717931236698" },
+	tall = { "rbxassetid://115698817646918", "rbxassetid://128727956793453", "rbxassetid://119440099854295", "rbxassetid://99347665822907" },
+	shadow = { "rbxassetid://118046606864930", "rbxassetid://99317471056687", "rbxassetid://75121822443716" },
+}
+local SMEARS = { low = { 0.25, 0.6, 1.1, 1.8 }, tall = { 0.25, 0.6, 1.1, 1.8 }, shadow = { 0.08, 0.5, 1.6 } } -- m, how far each picture is smeared
 local GLOW = "rbxassetid://78654479314482" -- a soft round glow
 
 -- Always the same random number for the same spot on the road
@@ -90,10 +96,17 @@ local function part(parent, name, size, cframe, color, material)
 	return p
 end
 
+-- The soil beside the asphalt follows the ditch: { m from the asphalt, height }, and the color from there to the next. Darker between the stalks.
+local SOIL = {
+	{ 0, -0.035, rgb(126, 110, 97) }, { 0.7, -0.05, rgb(118, 100, 84) }, { 1.8, -0.145, rgb(84, 68, 54) }, { 2.8, -0.2, rgb(70, 56, 44) },
+	{ 3.8, -0.145, rgb(70, 56, 44) }, { 5.3, -0.04, rgb(80, 64, 48) }, { 8, -0.03 },
+}
+local SOILS = { "MotoGrass", "MotoGrass", "MotoGrass2", "MotoGrass3" } -- sharp, then smeared like the asphalt
+
 function WheatHills.build()
 	local folder = Instance.new("Folder")
 	folder.Name = "WheatHills"
-	local stage = { folder = folder, asphalt = {}, loop = LOOP, land = 1 }
+	local stage = { folder = folder, asphalt = {}, soil = {}, loop = LOOP, land = 1 }
 	for i = -2, 2 do
 		local z = i * LOOP
 		local road = part(folder, "Road", V(PAVED * 2, 1, LOOP), CFrame.new(0, -0.5, z), Look.Road, Enum.Material.Asphalt)
@@ -103,8 +116,15 @@ function WheatHills.build()
 		wear.StudsPerTileU, wear.StudsPerTileV = 108 * S, 108 * S
 		wear.Parent = road
 		table.insert(stage.asphalt, road)
-		for side = -1, 1, 2 do -- dirt under the edge of the asphalt, the land leaves a gap there
-			part(folder, "Shoulder", V(0.4, 0.4, LOOP), CFrame.new(side * (PAVED + 0.1), -0.27, z), Look.Dirt, Enum.Material.Ground)
+		for side = -1, 1, 2 do
+			for k = 1, #SOIL - 1 do
+				local a, b = V(SOIL[k][1], SOIL[k][2] + 0.025, 0), V(SOIL[k + 1][1], SOIL[k + 1][2] + 0.025, 0)
+				local tilt = CFrame.Angles(0, 0, side * math.atan2(b.Y - a.Y, b.X - a.X))
+				local middle = (a + b) / 2
+				local soil = part(folder, "Soil", V((b - a).Magnitude, 0.1, LOOP), CFrame.new(side * (PAVED + middle.X), middle.Y, z) * tilt * CFrame.new(0, -0.05, 0), SOIL[k][3], Enum.Material.Ground)
+				soil.MaterialVariant = SOILS[1]
+				table.insert(stage.soil, { part = soil, sharp = SOIL[k][3], smeared = SOIL[k][3]:Lerp(rgb(48, 46, 46), 0.45) })
+			end
 		end
 		for _, line in { { -LANE, Look.White }, { LANE, Look.White }, { -0.14, Look.Yellow } } do
 			part(folder, "Line", V(0.13, 0.01, LOOP), CFrame.new(line[1], 0.003, z), line[2])
@@ -121,18 +141,21 @@ WheatHills.Blur = Blur
 
 local AHEAD, BEHIND = 4, 1 -- pieces of land you can see
 local GRASS = 2 -- grass stands on this many pieces ahead
-local ROWS = { 7.75, 9.4, 11.1, 12.8 } -- m from the middle: the clumps that move in the wind
+-- The plants that move in the wind: { m from the asphalt, which meshes }. Each stands on the ground at its own row.
+local ROWS = { { 0.65, "verge", 1 }, { 1.25, "verge", 2 }, { 2, "verge", 3 }, { 2.9, "crop", 4 }, { 4.2, "crop", 5 } }
 local CLUMP, CLUMPS = 1.875, 48 -- m between them, how many in a row. Together 90 m, that fits 6 times into LOOP
--- The smeared grass at speed: { from x, y, to x, y, picture }. A slope next to the road, then flat over the tops,
--- and two rows of wisps sticking out of it.
+-- The same plants smeared, for speed: { m from the asphalt, height of the ground, picture, length of one picture, shift along the road, shade }.
+-- None further than 4.1 m: there the pictures of the standing field begin, and those would stick out in front.
+-- The lengths all fit into LOOP and differ, so you never see the same pattern twice.
+local TALL_AS = 1.6 -- m
 local STREAKS = {
-	{ 6.55, -0.08, 7.6, 0.8, EDGE },
-	{ 7.6, 0.8, 9.4, 1.08, TOP },
-	{ 9.4, 1.08, 13.8, 1.2, TOP },
-	{ 8.1, 0.7, 8.3, 1.45, WISP },
-	{ 10.6, 0.9, 10.8, 1.65, WISP },
+	{ 0.8, -0.12, "low", 27, 0, 1 },
+	{ 1.4, -0.17, "low", 22.5, 9, 0.95 },
+	{ 2.1, -0.24, "tall", 30, 4, 0.9 },
+	{ 2.8, -0.27, "tall", 27, 13, 0.94 },
+	{ 3.5, -0.24, "tall", 22.5, 6, 0.97 },
+	{ 4.1, -0.18, "tall", 30, 17, 1 },
 }
-local TILE = 27 -- m, one picture along the road
 local DASH, DASH_EVERY, DASHES = 3, 12, 40
 local POST, POSTS = 6, 36
 
@@ -165,7 +188,7 @@ function Blur.new(stage)
 		profile = Config.MotionBlur.Start,
 		parts = { road = true, lines = true, posts = true, plants = true, bike = true, traffic = true },
 		stage = stage, time = 0, level = 1,
-		pool = {}, slots = {}, trees = {}, clumps = {}, moving = {}, frames = {}, streaks = {}, dashes = {}, posts = {},
+		pool = {}, slots = {}, trees = {}, clumps = {}, moving = {}, frames = {}, streaks = {}, wires = {}, dashes = {}, posts = {},
 	}, Blur)
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "WheatLife"
@@ -187,34 +210,58 @@ function Blur.new(stage)
 	self.holder = part(self.folder, "Lines", V(0.1, 0.1, 0.1), CFrame.identity, Look.Yellow)
 	self.holder.Transparency = 1
 	local random = Random.new(6)
+	-- Roblox draws see-through things in order of how far their middle is. So the first length is centered on you,
+	-- or the grass behind it would be drawn over it. part 1 continues where part 0 ends.
+	local function smeared(from, to, name, tile, shift, piece)
+		local item = strip(self.holder, (to - from).Magnitude, Color3.new(1, 1, 1), 40)
+		item.middle, item.across = (from + to) / 2, (from - to).Unit -- a Beam puts the top of the picture at the bottom
+		item.name, item.tile, item.shift, item.level = name, tile, shift, 1
+		item.long = math.round(300 / tile) * tile
+		item.ahead = piece * item.long
+		local beam = item.beam
+		beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = SMEARED[name][1], Enum.TextureMode.Static, tile * S, 0
+		beam.LightInfluence = 0
+		table.insert(self.streaks, item)
+		return item
+	end
 	for side = -1, 1, 2 do
-		for _, x in ROWS do
+		local letter = if side == 1 then "R" else "L"
+		for _, row in ROWS do
 			for i = 0, CLUMPS - 1 do
-				local size = random:NextNumber(0.85, 1.15)
-				local mesh = Meshes["clump_" .. random:NextInteger(0, 2)]:Clone()
+				local size = random:NextNumber(0.9, 1.12)
+				local mesh = Meshes[`{row[2]}_{letter}{row[3]}_{random:NextInteger(0, 1)}`]:Clone()
 				mesh.Size *= S * size
-				mesh.SurfaceAppearance.Color = Look.GrassTint:Lerp(Color3.new(), random:NextNumber(0, 0.2))
+				mesh.SurfaceAppearance.Color = Look.GrassTint:Lerp(Color3.new(), random:NextInteger(0, 2) * 0.09)
 				mesh.Parent = self.folder
 				table.insert(self.moving, mesh)
 				table.insert(self.clumps, {
-					i = i, x = side * (x + random:NextNumber(-0.35, 0.35)), off = random:NextNumber(-0.6, 0.6), seed = random:NextNumber(0, 50),
-					turn = CFrame.Angles(0, random:NextNumber(-0.35, 0.35), 0), offset = CFrame.new(mesh:GetAttribute("Offset") * S * size) * TURN,
+					i = i, x = side * (PAVED + row[1] + random:NextNumber(-0.08, 0.12)), off = random:NextNumber(-0.5, 0.5), seed = random:NextNumber(0, 50),
+					goes = random:NextNumber(0.45, 1), -- how far the smeared ones have come in when this one goes
+					offset = CFrame.new(mesh:GetAttribute("Offset") * S * size) * TURN,
 				})
 			end
 		end
 		for _, row in STREAKS do
-			local from, to = V(side * row[1], row[2], 0), V(side * row[3], row[4], 0)
-			local item = strip(self.holder, (to - from).Magnitude, Look.StreakTint, 40)
-			item.middle, item.across = (from + to) / 2, (from - to).Unit -- a Beam puts the top of the picture at the bottom
-			local beam = item.beam
-			beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = row[5], Enum.TextureMode.Static, TILE * S, 0
-			beam.LightInfluence, beam.Brightness, beam.Transparency = 0, Look.StreakLight, NumberSequence.new(1)
-			table.insert(self.streaks, item)
+			local x = side * (PAVED + row[1])
+			local tint = Look.StreakTint
+			for piece = 0, 1 do
+				local item = smeared(V(x, row[2], 0), V(x, row[2] + TALL_AS, 0), row[3], row[4], row[5] + side * 3, piece)
+				item.beam.Color, item.beam.Brightness = ColorSequence.new(Color3.new(tint.R * row[6], tint.G * row[6], tint.B * row[6])), Look.StreakLight
+				item.beam.Transparency, item.beam.Enabled = NumberSequence.new(1), false
+				item.beam.ZOffset = 2 -- studs closer to you, for the few that still stick out
+				item.plants = true
+			end
 		end
 		for _, y in { 0.72, 1.12 } do
-			part(self.folder, "Wire", V(0.018, 0.018, LOOP), CFrame.new(side * 10.2, y, 0), Look.Wire)
+			table.insert(self.wires, part(self.folder, "Wire", V(0.011, 0.011, LOOP), CFrame.new(side * 10.2, y, 0), Look.Wire))
 		end
 	end
+	-- The sun is low on the left, so the plants there throw a shadow over the shoulder.
+	smeared(V(-PAVED - 0.6, 0.008, 0), V(-PAVED + 3, 0.008, 0), "shadow", 27, 0, 0).beam.Transparency = NumberSequence.new(1 - Look.ShadowDark)
+	-- And it shines off the asphalt in front of you.
+	self.sheen = strip(self.holder, 6, Look.Sheen, 20)
+	self.sheen.beam.Texture, self.sheen.beam.TextureMode, self.sheen.beam.TextureLength, self.sheen.beam.TextureSpeed = GLOW, Enum.TextureMode.Stretch, 1, 0
+	self.sheen.beam.LightEmission, self.sheen.beam.LightInfluence = 1, 0
 	for i = 0, DASHES - 1 do
 		local item = strip(self.holder, 0.13, Look.Yellow, 20)
 		item.i = i
@@ -229,14 +276,21 @@ function Blur.new(stage)
 	end
 	-- Every picture has to be on screen once, or it only loads when you first need it.
 	self.warm = part(self.folder, "Warm", V(0.1, 0.1, 0.1), CFrame.new(0, -0.7, 0), Look.Yellow)
-	for _, id in { EDGE, TOP, WISP, TREES[1], TREES[2], WOODS } do
-		local d = Instance.new("Decal")
-		d.Face, d.Texture = Enum.NormalId.Top, id
-		d.Parent = self.warm
+	for _, list in { SMEARED.low, SMEARED.tall, SMEARED.shadow, TREES, { WOODS } } do
+		for _, id in list do
+			local d = Instance.new("Decal")
+			d.Face, d.Texture = Enum.NormalId.Top, id
+			d.Parent = self.warm
+		end
 	end
 	self.warmRoad = {}
 	for _, name in tools.asphalt do
 		local p = part(self.folder, "Warm", V(0.1, 0.1, 0.1), CFrame.new(0, -0.7, 0), Look.Road, Enum.Material.Asphalt)
+		p.MaterialVariant = name
+		table.insert(self.warmRoad, p)
+	end
+	for _, name in SOILS do
+		local p = part(self.folder, "Warm", V(0.1, 0.1, 0.1), CFrame.new(0, -0.7, 0), Look.Road, Enum.Material.Ground)
 		p.MaterialVariant = name
 		table.insert(self.warmRoad, p)
 	end
@@ -257,10 +311,10 @@ function Blur:lens()
 		i.Parent = self.gui
 		return { image = i, clear = clear }
 	end
-	self.glows = { dot(1.7, rgb(255, 170, 80), 0.72), dot(0.55, rgb(255, 214, 150), 0.5), dot(0.15, rgb(255, 250, 232), 0) }
+	self.glows = { dot(1.7, rgb(255, 170, 80), 0.72), dot(0.55, rgb(255, 214, 150), 0.5), dot(0.09, rgb(255, 250, 232), 0) }
 	self.ghosts = {}
 	for _, g in GHOSTS do
-		local one = dot(g[2], g[3], 0.84)
+		local one = dot(g[2], g[3], 0.9)
 		one.along = g[1]
 		table.insert(self.ghosts, one)
 	end
@@ -287,6 +341,7 @@ function Blur:covered(eye, sun)
 	return false
 end
 
+-- Called last, when the camera of this frame is where it stays.
 function Blur:glare(dt)
 	local camera = workspace.CurrentCamera
 	local view = camera.ViewportSize
@@ -296,6 +351,10 @@ function Blur:glare(dt)
 	local out = math.max(math.abs(x - 0.5), math.abs(y - 0.5)) - 0.5 -- above 0 = outside the picture
 	local open = if self:covered(camera.CFrame.Position / S, sun) then 0 else 1
 	self.sunny = math.clamp(open, (self.sunny or 1) - dt * 12, (self.sunny or 1) + dt * 12) -- fades in about 0.1 s
+	local eye = camera.CFrame.Position / S
+	local flat = V(sun.X, 0, sun.Z).Unit
+	tools.place(self.sheen, V(eye.X, 0.016, eye.Z) + flat * 17, flat, flat:Cross(Vector3.yAxis), 32)
+	self.sheen.beam.Transparency = NumberSequence.new(1 - Look.SheenOn * self.sunny)
 	local shown = if spot.Z > 0 then math.clamp(1 - out / 0.25, 0, 1) * Look.Glare * self.sunny else 0
 	self.gui.Enabled = shown > 0.01
 	if shown <= 0.01 then
@@ -347,15 +406,21 @@ function Blur:lay(n, lap)
 			put(`land_{letter}{kind}`, z)
 			if p <= n + GRASS then
 				put(`near_{letter}{kind}`, z)
-				put(`mid_{letter}{kind}`, z)
 			end
 			for i, spot in SPOTS[letter] do
 				local luck, size = chance(p, side * 10 + i), 0.8 + 0.5 * chance(p, side * 10 + i + 5)
 				local at = V(spot[1], spot[3 + kind], z - spot[2])
-				if i == 1 and luck < (if side == 1 then 0.4 else 0.2) then
+				local opening = p == 0 and side == 1 -- the first view of a ride always has a tree on the left, and woods behind it
+				if i == 1 and (opening or luck < (if side == 1 then 0.55 else 0.3)) then
 					tree(TREES[1 + math.floor(luck * 100) % 2], 13 * size, 13 * size, at)
-				elseif i > 1 and luck < (if side == 1 then 0.75 else 0.35) then
-					tree(WOODS, 110, 13.75 * size, at - V(0, 1.5, 0), (if side == 1 then -1 else 1) * (math.pi / 2 - 0.6 + 0.5 * luck))
+				elseif i == 4 and luck < 0.4 then
+					tree(TREES[1 + math.floor(luck * 100) % 2], 11 * size, 11 * size, at)
+				elseif (i == 2 or i == 3) and (opening or luck < (if side == 1 then 0.75 else 0.35)) then
+					if at.Y < 4 then -- the row of trees is long and flat, on a hill its end would float
+						tree(WOODS, 110, 13.75 * size, at - V(0, 1.5, 0), (if side == 1 then -1 else 1) * (math.pi / 2 - 0.6 + 0.5 * luck))
+					else
+						tree(TREES[1 + math.floor(luck * 100) % 2], 13 * size, 13 * size, at)
+					end
 				end
 			end
 		end
@@ -396,36 +461,51 @@ function Blur:update(s, eye, dt)
 		for _, road in self.stage.asphalt do
 			road.MaterialVariant = tools.asphalt[level]
 		end
+		for _, soil in self.stage.soil do
+			soil.part.MaterialVariant = SOILS[level]
+			soil.part.Color = if level > 2 then soil.smeared else soil.sharp -- the smeared pictures are redder
+		end
 	end
 	self:wind(s, forward * self:shutter("plants"))
 	self:lines(s, eye, forward)
-	self:glare(dt)
 end
 
--- The clumps beside the road lean with gusts that roll through them. When they rush past, smeared pictures take over.
+-- The plants beside the road lean with gusts that roll through them. When they rush past, one after the other
+-- makes room for smeared pictures of the same plants.
 function Blur:wind(s, smear)
-	local streak = math.clamp((smear - 0.12) / 0.3, 0, 1)
-	if math.abs(streak - (self.streak or -1)) > 0.01 then
+	local streak = math.clamp((smear - 0.1) / 0.2, 0, 1)
+	if streak ~= self.streak and (streak == 0 or streak == 1 or math.abs(streak - (self.streak or -1)) > 0.01) then
 		self.streak = streak
+		local soft = NumberSequence.new(1 - math.min(1, streak * 1.6)) -- they are there before the last real ones go
 		for _, one in self.streaks do
-			one.beam.Transparency = NumberSequence.new(1 - streak)
+			if one.plants then
+				one.beam.Transparency, one.beam.Enabled = soft, streak > 0
+			end
+		end
+		for i, c in self.clumps do
+			local gone = streak >= c.goes
+			if gone ~= c.gone then
+				c.gone = gone
+				self.moving[i].Transparency = if gone then 1 else 0
+			end
 		end
 	end
-	local z = math.round((s.z - 200) / TILE) * TILE -- whole pictures, so they stay where they are
-	if z ~= self.streakZ then
-		self.streakZ = z
-		for _, one in self.streaks do
-			tools.place(one, one.middle + V(0, 0, z), Vector3.zAxis, one.across, LOOP)
+	for _, one in self.streaks do
+		local level = tools.pick(SMEARS[one.name], smear, one.level)
+		if level ~= one.level then
+			one.level = level
+			one.beam.Texture = SMEARED[one.name][level]
+		end
+		local z = math.round(s.z / one.tile) * one.tile + one.shift - one.ahead -- whole pictures, so they stay where they are
+		if z ~= one.z then
+			one.z = z
+			tools.place(one, one.middle + V(0, 0, z), Vector3.zAxis, one.across, one.long)
 		end
 	end
-	local hide = streak == 1
-	if hide ~= self.hidden then
-		self.hidden = hide
-		for _, mesh in self.moving do
-			mesh.Transparency = if hide then 1 else 0
-		end
+	for _, wire in self.wires do
+		wire.Position = V(wire.Position.X / S, wire.Position.Y / S, s.z - 200) * S
 	end
-	if hide then
+	if self.streak == 1 then
 		return
 	end
 	local t, long = self.time, CLUMP * CLUMPS
@@ -436,7 +516,7 @@ function Blur:wind(s, smear)
 		local at = from - (from + c.i * CLUMP) % long
 		local gust = noise((at - lap) * 0.045 + c.x * 0.03, c.x * 0.09 - t * 0.55, t * 0.12)
 		local lean = Look.Lean + Look.Gust * gust + 0.022 * math.sin(t * 5.2 + c.seed)
-		self.frames[i] = CFrame.new(c.x * S, 0.02 * S, (at + c.off) * S) * CFrame.Angles(0, 0, -lean) * c.turn * c.offset
+		self.frames[i] = CFrame.new(c.x * S, 0, (at + c.off) * S) * CFrame.Angles(0, 0, -lean) * c.offset
 	end
 	workspace:BulkMoveTo(self.moving, self.frames, Enum.BulkMoveMode.FireCFrameChanged)
 end
@@ -460,7 +540,10 @@ function Blur:lines(s, eye, forward)
 		local away = math.sqrt(x * x + z * z)
 		local across = V(-z / away, 0, x / away)
 		local slide = smear * math.abs(across.Z)
-		tools.place(item, at, across, Vector3.yAxis, 0.11 + slide)
+		local own = (start - item.i) % (LOOP / POST) + item.x -- every post is a bit different, and stays that way
+		local tilt = 0.05 * math.sin(own * 7.3)
+		at += V(0, 0.07 * math.sin(own * 4.1), 0)
+		tools.place(item, at, (across - Vector3.yAxis * tilt).Unit, (Vector3.yAxis + across * tilt).Unit, 0.11 + slide)
 		item.beam.Transparency = tools.look(0.11, slide, 1)
 	end
 end

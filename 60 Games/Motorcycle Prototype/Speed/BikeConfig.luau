@@ -208,15 +208,18 @@ Config.Wheat = {
 	Lean = 0.05, -- how far the grass always leans, radians
 	Gust = 0.3, -- how much further the wind pushes it. Higher = stormier
 	Glare = 1, -- lens glare around the sun. 0 = none
-	Road = Color3.fromRGB(112, 106, 104),
+	ShadowDark = 0.45, -- the shadow of the plants on the left shoulder. 0 = none
+	CarShadow = 0.4, -- the long shadow behind every car
+	Sheen = Color3.fromRGB(255, 176, 96), -- the sun on the asphalt
+	SheenOn = 0.2, -- how strong. 0 = none
+	Road = Color3.fromRGB(102, 101, 104),
 	White = Color3.fromRGB(205, 200, 190),
 	Yellow = Color3.fromRGB(214, 150, 34),
 	Wood = Color3.fromRGB(74, 56, 42),
-	Wire = Color3.fromRGB(60, 50, 44),
+	Wire = Color3.fromRGB(84, 72, 62),
 	GrassTint = Color3.new(1, 1, 1), -- above 1 = brighter than its picture
-	StreakTint = Color3.new(1, 0.9, 0.78), -- the smeared grass at speed
+	StreakTint = Color3.new(0.95, 0.88, 0.8), -- the smeared grass at speed
 	StreakLight = 1,
-	Dirt = Color3.fromRGB(96, 76, 58),
 	LandTint = Color3.new(1, 1, 1),
 	TreeTint = Color3.new(1, 1, 1),
 }

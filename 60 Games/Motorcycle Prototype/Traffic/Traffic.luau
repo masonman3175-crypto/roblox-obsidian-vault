@@ -177,6 +177,28 @@ local function shade(kind, folder)
 	return { part = part, look = "Shade", offset = CFrame.new(0, 0.02 * S, 0) }
 end
 
+-- The long shadow a car throws when the sun is low. sun: plan.sun of the map. way: which way it drives.
+local HIGH = { Semi = 3.2, Truck = 3, Van = 2.4, Suv = 1.75, Minivan = 1.7 } -- m, the rest is 1.45
+local function longShade(kind, way, sun, folder)
+	local item = shade(kind, folder)
+	local beam = item.part:FindFirstChildOfClass("Beam")
+	local a, b = beam.Attachment0, beam.Attachment1
+	local along = V(math.sin(sun.left), 0, math.cos(sun.left)) -- away from the sun
+	local flat = CFrame.fromMatrix(Vector3.zero, along, along:Cross(Vector3.yAxis))
+	local reach = (HIGH[kind] or 1.45) / math.tan(sun.up)
+	a.CFrame, b.CFrame = flat, flat + along * reach * S
+	local wide = SHADOWS[kind].wide * 0.8 * math.cos(sun.left) + LONG[kind] * math.sin(sun.left)
+	beam.Width0, beam.Width1, beam.Segments = wide * S, wide * S, 10
+	beam.Texture = "rbxassetid://89341157022965"
+	beam.Transparency = NumberSequence.new({ -- it begins under the car, softly
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.2, 1 - sun.dark),
+		NumberSequenceKeypoint.new(1, 1 - sun.dark),
+	})
+	item.offset = (if way == 1 then CFrame.identity else CFrame.Angles(0, math.pi, 0)) + V(0, 0.013, 0) * S
+	return item
+end
+
 -- A small dim amber dot. Only seen from close by, a far one pulled your eyes away (Cade).
 local function blinker(kind, side, folder)
 	local part = Instance.new("Part")
@@ -249,6 +271,9 @@ function Traffic.new(loop, plan)
 				half = math.max(half, math.abs(at.Z) + size.Z / 2)
 			end
 			table.insert(list, shade(kind, self.folder))
+			if plan.sun then
+				table.insert(list, longShade(kind, way, plan.sun, self.folder))
+			end
 			if way == 1 then
 				table.insert(list, blinker(kind, 1, self.folder))
 				table.insert(list, blinker(kind, -1, self.folder))

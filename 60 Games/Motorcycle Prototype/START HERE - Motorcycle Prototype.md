@@ -540,7 +540,7 @@ Golden wheat farms, low sun, rolling hills beside the same flat road. Plan: [[As
 - **Open question:** yellow middle lines mean oncoming traffic in the US. One way would need a white dashed line.
 - **Hard part in the game:** the grass. The picture uses far more blades than Roblox can draw at 60 fps, so it needs grass cards near the road and a painted field further out. Test that first.
 
-### Sunset Wheat Hills in the game (2026-12-24, version 123, waiting for Cade's ride)
+### Sunset Wheat Hills in the game (2026-12-24, version 123, reworked in version 128, see below)
 A second map. The **Map** button on the title screen switches between Outskirts and Wheat Hills. Saved, not published. To undo: version 113. Photos: `Photos/Sunset Wheat Hills in the game/`.
 - **What's there:** two lane road with oncoming traffic, shoulder, tall grass that sways in gusts, a fence, hills, far trees (more on the left), sun glare, a new sky with thick orange and pink clouds. Going into the grass or an oncoming car is a crash.
 - **Code:** `Moto.WheatHills` is the whole map (road, land, grass, blur, glare, title camera, traffic plan). `RideBike` has the MAPS list and `switch()`. Numbers are in `BikeConfig.Config.Wheat`, light in `LightLooks.Wheat`. Copies of the changed scripts are in `Sunset Wheat Hills/`, `Speed/`, `Traffic/` and `Lighting/`.
@@ -549,4 +549,15 @@ A second map. The **Map** button on the title screen switches between Outskirts 
 - **Asset ids:** land model 74778658935451, grass 108170933225667, land pictures R0 94393921876117, R1 138813819256964, R2 77002348535418, L0 87888011105382, L1 134266197878961, L2 73763851305401, blur 136962846742868, 123867403925706, 116218548619070. Trees and sky ids are in the scripts.
 - **Learned:** imported models arrive turned around (TURN in the code) and need RenderFidelity Precise. A Beam runs up its picture and puts the top at the bottom. Hills must stay 8 m away from the road or they cover the grass. A roughness map made the grass white.
 - **Tested on Cade's laptop:** both maps, switching both ways, pause to title, oncoming crash, respawn, up to 207 mph. No script errors. 16.7 ms, worst 1% between 17.4 and 18.5. Not tested: phone, controller, a long ride.
+
+### Wheat Hills after Astra's audit (2026-12-25, version 128, waiting for Cade's ride)
+Her review: [[Astra Wheat Hills Audit]]. Her three jobs are done: roadside, wheat at speed, light. Saved, not published. To undo: version 123. Photos: `Photos/Wheat Hills after Astra's audit/`.
+- **Roadside:** gravel and soil with real texture instead of a flat brown strip, 480 plants in 5 uneven rows with dark roots, nothing growing on the asphalt, crooked fence posts with wire.
+- **Wheat at speed:** no more orange wall. 6 rows of blurred plants with ragged tops and soft feet. Each standing plant disappears at its own speed (about 13 to 40 mph), so there's no moment where everything switches.
+- **Light:** darker grass near the ground, less pink shine on the land, sun shine on the road, long car shadows toward you, clouds with photo detail, a tree left of the road at the start, smaller sun dot that uses the final camera.
+- **Learned:** Beams get hidden behind see-through grass pictures that stick out in front of them. So blur rows stay within 4.1 m of the road edge and get ZOffset 2. The long flat woods picture floats on a hill, so on high ground it's a single tree. EnvironmentSpecularScale made the grass milky pink, .35 is fine.
+- **Old asset ids above are out of date.** The current ones are in `Moto.WheatHills` and `Moto.WheatMeshes`. Land model 130233332210090.
+- **Tested on Cade's laptop:** 0 to 232 mph, crash, respawn, switching maps, a short Outskirts ride. No script errors. 16.7 ms, worst 1% 17.5 (measured just before the last small blur fix). Not tested: phone, controller, a long ride.
+- **Left out of her list on purpose:** windscreen (Cade picked it), menu layout, road wear and paint aging, car glass, traffic blur, farms and combine.
+- **Still weak:** the soil next to the road is dark and plain at high speed.
 - **Later:** farms, dust, a combine. The snowy night scene.

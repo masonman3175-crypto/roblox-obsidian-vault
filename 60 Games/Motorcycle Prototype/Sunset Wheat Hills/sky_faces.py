@@ -1,6 +1,6 @@
 """Paints the open sky behind the 3D clouds and cuts it into Roblox's six sky pictures.
-blender -b --factory-startup -P sky_faces.py -- <clouds.exr> <high cloud photo.hdr> <out folder>
-High thin clouds: Poly Haven Table Mountain 1 (Pure Sky), CC0. The big clouds are ours, see clouds.py."""
+blender -b --factory-startup -P sky_faces.py -- <clouds.npy from sky_photo.py> <high cloud photo.hdr> <out folder>
+(clouds.exr from clouds.py works too, those were the first ones.) High thin clouds: Poly Haven Table Mountain 1 (Pure Sky), CC0. The big clouds are ours, see clouds.py."""
 import os, sys
 import bpy, numpy as np
 
@@ -27,7 +27,7 @@ def ramp(v, stops):
     return np.stack([np.interp(v, p, [s[1][i] for s in stops]) for i in range(3)], -1).astype(np.float32)
 
 
-puffs = load(src)
+puffs = np.load(src) if src.endswith(".npy") else load(src)
 h, w = puffs.shape[:2]
 el = np.broadcast_to(((np.arange(h) + .5) / h * 90)[:, None], (h, w))
 az = np.broadcast_to((((np.arange(w) + .5) / w - .5) * 360)[None], (h, w))
@@ -42,13 +42,13 @@ sky = near * k + away * (1 - k)
 ph = load(photo)
 ph = ph[ph.shape[0] // 2:, :, :3][:h, :w]
 ph = np.roll(ph, round(w * (.5 + SUN[0] / 360 - .637)) + w // 3, 1)
-thin = st(.62, 1.0, ph[..., 0] / np.maximum(ph[..., 2], 1e-4)) * st(9, 26, el) * .5
+thin = st(.62, 1.0, ph[..., 0] / np.maximum(ph[..., 2], 1e-4)) * st(9, 26, el) * .8
 light = ramp(ang, [(0, (1.6, .85, .42)), (35, (1.15, .55, .38)), (75, (.78, .36, .38)), (180, (.42, .25, .34))])
 sky = sky * (1 - thin[..., None]) + light * thin[..., None]
 
 glow = 1.5 * np.exp(-(ang / 7) ** 1.15) + .42 * np.exp(-(ang / 24) ** 1.4)
 sky += glow[..., None] * np.array((1.5, .72, .24), np.float32)
-sky += (np.clip((1.0 - ang) / .5, 0, 1) * 30)[..., None] * np.array((1, .8, .5), np.float32)
+sky += (np.clip((.62 - ang) / .3, 0, 1) * 30)[..., None] * np.array((1, .8, .5), np.float32)
 
 a = puffs[..., 3:]
 body = puffs[..., :3]

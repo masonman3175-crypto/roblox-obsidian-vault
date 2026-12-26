@@ -102,19 +102,19 @@ LightLooks.Title = {
 LightLooks.Wheat = {
 	name = "golden hour",
 	light = {
-		Brightness = 3.2, ClockTime = 16.6, GeographicLatitude = -48, ExposureCompensation = 0,
-		Ambient = rgb(74, 56, 52), OutdoorAmbient = rgb(150, 112, 100),
-		EnvironmentDiffuseScale = 0.6, EnvironmentSpecularScale = 0.8, ShadowSoftness = 0.4,
+		Brightness = 2.8, ClockTime = 16.6, GeographicLatitude = -48, ExposureCompensation = 0,
+		Ambient = rgb(56, 59, 70), OutdoorAmbient = rgb(120, 116, 124),
+		EnvironmentDiffuseScale = 0.55, EnvironmentSpecularScale = 0.35, ShadowSoftness = 0.4,
 	},
 	air = {
 		Density = 0.24, Offset = 0, Haze = 0.6, Glare = 0,
-		Color = rgb(255, 196, 140), Decay = rgb(255, 150, 90),
+		Color = rgb(238, 207, 180), Decay = rgb(203, 158, 135),
 	},
-	grade = { Brightness = 0, Contrast = 0.06, Saturation = 0.06, TintColor = rgb(255, 246, 236) },
+	grade = { Brightness = 0, Contrast = 0.03, Saturation = -0.04, TintColor = rgb(255, 253, 250) },
 	bloom = { Intensity = 0.5, Size = 40, Threshold = 1.6 },
 	sky = {
-		SkyboxBk = "rbxassetid://85048390518644", SkyboxDn = "rbxassetid://78317929800625", SkyboxFt = "rbxassetid://136512615415688",
-		SkyboxLf = "rbxassetid://78904363388059", SkyboxRt = "rbxassetid://70719150093170", SkyboxUp = "rbxassetid://106315785641356",
+		SkyboxBk = "rbxassetid://85231682946150", SkyboxDn = "rbxassetid://134750458871497", SkyboxFt = "rbxassetid://129974458618732",
+		SkyboxLf = "rbxassetid://83723662477157", SkyboxRt = "rbxassetid://92171679296962", SkyboxUp = "rbxassetid://106290084034433",
 	},
 }
 

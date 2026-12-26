@@ -451,6 +451,9 @@ local function frame(dt)
 	if free and free.on then
 		free:update(dt)
 	end
+	if blur.glare then
+		blur:glare(dt) -- needs the camera where it ends up
+	end
 	menus:update(dt)
 end
 
