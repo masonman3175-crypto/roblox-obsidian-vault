@@ -13,7 +13,7 @@ def mat(name, color=None, normal=None, rough=None, flat=.8, scale=None, tint=Non
     t = m.node_tree
     p = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED")
     p.inputs["Roughness"].default_value = flat
-    p.inputs["Specular IOR Level"].default_value = .3
+    p.inputs["Specular IOR Level"].default_value = .5 if name in ("road", "wear") else .3
     where = None
     if scale:
         g, k = t.nodes.new("ShaderNodeTexCoord"), t.nodes.new("ShaderNodeMapping")
@@ -52,6 +52,14 @@ def mat(name, color=None, normal=None, rough=None, flat=.8, scale=None, tint=Non
 
 
 wheat = mat("wheat", "wheat", flat=.75)
+t = wheat.node_tree  # the sun shines through dry stems and heads. In the game the normals that point up do that job
+p, o = (next(n for n in t.nodes if n.type == k) for k in ("BSDF_PRINCIPLED", "OUTPUT_MATERIAL"))
+thin, both = t.nodes.new("ShaderNodeBsdfTranslucent"), t.nodes.new("ShaderNodeMixShader")
+both.inputs[0].default_value = .5
+t.links.new(p.inputs["Base Color"].links[0].from_socket, thin.inputs[0])
+t.links.new(p.outputs[0], both.inputs[1])
+t.links.new(thin.outputs[0], both.inputs[2])
+t.links.new(both.outputs[0], o.inputs[0])
 for o in bpy.data.objects:
     o.data.materials.clear()
     if o.name.split("_")[0] in ("front", "back", "weeds"):
@@ -118,38 +126,19 @@ if not (os.path.exists(os.path.join(MAPS, "crop.png")) and "again" not in args):
     a = a[:, i0] * (1 - fx) + a[:, i1] * fx
     print("CROP average", (a.mean((0, 1)) * 255).round())
     picture("crop", np.clip(a * 1.25, 0, 1))
-if not (os.path.exists(os.path.join(MAPS, "wall.png")) and "again" not in args):  # the same wheat from the side, 4 x 1.15 m
-    floor.location.z = 0
-    bpy.ops.mesh.primitive_plane_add(size=12, location=(2, 5.6, 0), rotation=(math.pi / 2, 0, 0))  # no sky between the stems
-    behind = bpy.context.object
-    behind.data.materials.append(floor.data.materials[0])
-    cam.data.ortho_scale, cam.location, cam.rotation_euler = 4, (2, -3, .575), (math.pi / 2, 0, 0)
-    sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples = 1024, 294, 12
-    p = os.path.join(OUT, "wall_raw.png")
-    sc.render.filepath = p
-    bpy.ops.render.render(write_still=True)
-    im = bpy.data.images.load(p)
-    a = np.empty(im.size[0] * im.size[1] * 4, np.float32)
-    im.pixels.foreach_get(a)
-    a = a.reshape(294, 1024, 4)[..., :3]
-    a = a[np.clip(((np.arange(256) + .5) / 256 * 294).astype(int), 0, 293)]
-    bpy.data.objects.remove(behind)
-    picture("wall", np.clip(a * np.linspace(.60, 1.15, 256)[:, None, None], 0, 1))
 bpy.data.objects.remove(o)
 bpy.data.objects.remove(floor)
 for q in hidden:
     q.hide_render = False
 
 # ---- the whole stretch, put together like in the game
-crop, wall = mat("crop", "crop", flat=.85), mat("wall", "wall", flat=.9)
+crop = mat("crop", "crop", flat=.85)
 stone = mat("stone", tint=(.17, .155, .14), flat=.85)
 wood = mat("wood", tint=(.075, .055, .042), flat=.9)
 for q in hidden:
     kind, *rest = q.name.split("_")
     if kind == "crop":
         q.data.materials.append(crop)
-    elif kind == "wall":
-        q.data.materials.append(wall)
     elif kind == "stones":
         q.data.materials.append(stone)
     elif kind == "post":
@@ -200,7 +189,7 @@ for side in (1, -1):  # dark dirt under the wheat, and something behind the test
     sheet(side * 8.5, side * 47, -.09, mat("d", tint=(.045, .032, .022)))
 
 # the new sky, from its six pictures: here simply the panorama
-sun.data.energy, sun.data.color, sun.data.angle = 3.4, (1, .60, .32), math.radians(1.2)
+sun.data.energy, sun.data.color, sun.data.angle = 3.4, (1, .63, .27), math.radians(1.2)
 sun.rotation_euler = Vector((math.sin(math.radians(-17)) * math.cos(math.radians(6.5)), math.cos(math.radians(-17)) * math.cos(math.radians(6.5)), math.sin(math.radians(6.5)))).to_track_quat("Z", "Y").to_euler()
 t = world.node_tree
 env = t.nodes.new("ShaderNodeTexEnvironment")

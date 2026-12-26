@@ -59,7 +59,7 @@ for side, letter in ((1, "R"), (-1, "L")):
     old = st(-.30, -.02, out + .05 * mid)  # paler and dustier toward the edge
     dust = np.array((.170, .140, .108))
     a = a * (1 + .35 * old[..., None])
-    into = np.clip(.07 + .05 * big + .03 * mid, .015, .30)  # how far dust comes onto the road
+    into = np.clip(.11 + .09 * big + .05 * mid, .015, .34)  # how far dust comes onto the road
     k = (st(-1, 0, out / into + .35 * fine) * .62)[..., None]
     a = a * (1 - k) + dust * (.7 + .6 * lin(tiled(rock, 1.6, d, y)).mean(-1, keepdims=True) / .15) * k
     crumb = st(-.05, .0, out + .012 * fine)[..., None]  # broken, darker, stony lip
@@ -109,8 +109,10 @@ paths = np.zeros((h, w))
 for i, c in enumerate((-2.63, -1.07, 1.07, 2.63)):
     paths = np.maximum(paths, np.exp(-((X - c - .09 * wave(yy, 60 + i, 4)) / .24) ** 2) * (.72 + .28 * wave(yy, 70 + i, 6)))
 blot, small = soft(1.1, 5, 2.5), soft(.12, 6)
-black = .11 * paths + .035 * np.clip(blot, 0, 2) + .02 * np.clip(small, 0, 2)
-white = .035 * np.clip(-blot, 0, 2) + .05 * st(3.9, 6.0, np.abs(X) + .35 * blot)
+grit = soft(.03, 7)
+black = .17 * paths + .07 * np.clip(blot, 0, 2) + .035 * np.clip(small, 0, 2) + .02 * np.clip(grit, 0, 2)
+dusty = st(3.8, 6.3, np.abs(X) + .45 * blot + .12 * small)
+white = .05 * np.clip(-blot, 0, 2) + dusty * (.17 + .05 * small + .05 * grit) + .05 * st(.7, 0, np.abs(X)) * np.clip(1 + small, 0, 2)
 
 
 def box(cx, cy, wide, long, seed):  # a repaired patch with an uneven outline, and the tar around it. m inside its edge
@@ -127,11 +129,11 @@ tar = np.maximum(tar, np.exp(-((X - crack + (yy - 23) * .17) / .017) ** 4) * .66
 cross = 9.2 + .22 * wave(X * 2.4, 83, 7) + .05 * wave(X * 2.4, 84, 60, 2)
 tar = np.maximum(tar, np.exp(-((yy - cross) / .012) ** 2) * .45 * st(-3.7, -3.2, X) * (1 - st(.6, 1.2, X)))
 black = np.maximum(black, tar)
-for i in range(7):  # old oil spots, most of them in the middle of a lane
+for i in range(16):  # old oil spots, most of them in the middle of a lane
     q = np.random.default_rng(90 + i)
     cx, cy, r = q.choice((-1.85, 1.85)) + q.normal(0, .25), q.uniform(1, 29), q.uniform(.05, .2)
     black = np.maximum(black, .15 * np.exp(-(((X - cx) ** 2 + ((yy - cy) / 1.5) ** 2) / r ** 2) ** 1.5))
-net = black - white * (black < .2)
+net = black - white * (tar < .2)
 alpha = np.clip(np.abs(net), 0, .8)
 c = np.where((net >= 0)[..., None], np.array((.055, .052, .055)), np.array((.62, .57, .50)))
 write("wear", np.dstack([c, alpha])[::-1])

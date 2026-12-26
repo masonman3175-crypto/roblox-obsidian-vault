@@ -30,8 +30,8 @@ def palette():
     t = (np.arange(half) + .5) / half
     ramp = lambda stops: np.stack([np.interp(t, [s[0] for s in stops], [s[1][i] for s in stops]) for i in range(3)], -1)
     # Dark at the root: there the plants stand in each other's shade.
-    stem = lin(ramp([(0, (92, 70, 43)), (.25, (132, 100, 58)), (.55, (180, 141, 80)), (.8, (208, 168, 98)), (1, (218, 180, 108))]) / 255)
-    head = lin(ramp([(0, (192, 150, 84)), (.2, (218, 176, 104)), (.55, (232, 194, 122)), (.62, (236, 203, 138)), (1, (244, 218, 164))]) / 255)
+    stem = lin(ramp([(0, (128, 98, 54)), (.25, (156, 121, 65)), (.55, (188, 150, 78)), (.8, (208, 171, 92)), (1, (218, 183, 102))]) / 255)
+    head = lin(ramp([(0, (196, 155, 80)), (.2, (220, 180, 98)), (.55, (234, 198, 115)), (.62, (238, 208, 132)), (1, (246, 222, 156))]) / 255)
     weed = lin(ramp([(0, (84, 72, 44)), (.4, (122, 112, 62)), (.8, (150, 138, 80)), (1, (172, 154, 94))]) / 255)
     for c in range(COLS):
         x = slice(c * wide, (c + 1) * wide)
@@ -104,85 +104,78 @@ SUNNY = np.array((-.10, .30, .95))  # plants are lit mostly from above, or every
 
 
 def stalk(b, x, y, z, h, detail, wild=0.0, lean_to=None):
-    """One wheat plant. detail 3 = 17 triangles, 2 = 8, 1 = 4 (only the top half), 0 = 2 (only the tip)."""
+    """One wheat plant: thin stem, slim grain head, long beard that goes on in the same direction.
+    detail 3 = about 32 triangles, 2 = 10, 1 = 7, 0 = 2 (only the tip)."""
     col = int(rng.integers(0, 13)) if wild == 0 else GREEN[int(rng.integers(0, 2))]
     u = lambda s: (col + .12 + .76 * s) / COLS
-    a = (.6 if lean_to is None else lean_to) + rng.normal(0, .95)  # neighbors lean about the same way: the wind did that
+    a = (.6 if lean_to is None else lean_to) + rng.normal(0, .8)  # neighbors lean about the same way: the wind did that
     kind = rng.random()
-    lean = math.radians(rng.uniform(1, 5) if kind < .65 else rng.uniform(4, 9) if kind < .87 else rng.uniform(5, 10) if kind < .98 else rng.uniform(18, 32))
-    droop = math.radians(rng.uniform(6, 20) if kind < .80 else rng.uniform(28, 55))
+    lean = math.radians(rng.uniform(1, 6) if kind < .7 else rng.uniform(5, 11) if kind < .97 else rng.uniform(16, 30))
+    droop = math.radians(rng.uniform(8, 26) if kind < .75 else rng.uniform(30, 62))
     to = np.array((math.cos(a), math.sin(a), 0))
-    root = np.array((x, y, z - .02))
     side = np.array((-to[1], to[0], 0))
+    root = np.array((x, y, z - .02))
     # straight for the lower half, most of the bend is higher up
     at = lambda t: root + np.array((0, 0, h * t)) + to * h * math.tan(lean) * (.45 * t + .55 * t ** 3)
-    w = rng.uniform(.0055, .0080) / 2
-    top, before = at(1.0), at(.93)
-    way = (top - before) / np.linalg.norm(top - before)
-    way = way * math.cos(droop) + to * math.sin(droop)
+    top = at(1.0)
+    first = (top - at(.93)) / np.linalg.norm(top - at(.93))
+    way = first * math.cos(droop) + to * math.sin(droop)
     way /= np.linalg.norm(way)
-    long, fat = rng.uniform(.095, .135), rng.uniform(.021, .029) / 2
     s2 = np.cross(way, side)
-    s2 /= np.linalg.norm(s2)
-    out = lambda d: SUNNY * .8 + d * .75
-    turn = rng.uniform(0, 6.283)
-    ring = lambda k, n: math.cos(turn + k * 6.283 / n) * side + math.sin(turn + k * 6.283 / n) * to
+    out = lambda d: SUNNY * .85 + d * .6
+    w = rng.uniform(.0045, .0065) / 2 * (1 if detail == 3 else 1.25 if detail == 2 else 1.7)
+    none = to * 0
     if detail == 3:
+        turn = rng.uniform(0, 6.283)
         pts, uvs, nor = [], [], []
-        for t, ww in ((0, w * 1.15), (.62, w), ):
+        for t, ww in ((0, w * 1.2), (.65, w)):
             for k in range(3):
-                pts.append(at(t) + ring(k, 3) * ww)
-                uvs.append((u(k / 2), t * .5 * .98))
-                nor.append(out(ring(k, 3)))
-        pts.append(top)
-        uvs.append((u(.5), .49))
-        nor.append(out(to * 0))
-        b.add(pts, uvs, [(k, (k + 1) % 3, 3 + (k + 1) % 3) for k in range(3)] + [(3 + k, 3 + (k + 1) % 3, 6) for k in range(3)], nor)
-        for _ in range(1):  # a leaf: up, then hanging over
-            t, r = rng.uniform(.12, .62), rng.uniform(0, 6.283)
-            o = np.array((math.cos(r), math.sin(r), 0))
-            c = np.array((-o[1], o[0], 0))
-            ln, wd = rng.uniform(.18, .34), rng.uniform(.009, .018) / 2
-            p, q = at(t), at(t) + o * ln * .55 + np.array((0, 0, ln * rng.uniform(.15, .55)))
-            e = q + o * ln * .5 - np.array((0, 0, ln * rng.uniform(.05, .6)))
-            v = t * .5
-            b.add([p, q + c * wd, q - c * wd, e], [(u(.5), v), (u(.9), v + .06), (u(.1), v + .06), (u(.5), v + .02)], [(0, 1, 2), (1, 3, 2)], [out(o * .3)] * 4)
-    elif detail == 2:
-        for d in (side, to):
-            b.add([at(.12) - d * w, at(.12) + d * w, top], [(u(.1), .06), (u(.9), .06), (u(.5), .49)], [(0, 1, 2)], [out(d * 0)] * 3)
-            # one more bit keeps it from looking like a needle: a leaf
-        r = rng.uniform(0, 6.283)
+                q = math.cos(turn + k * 2.0944) * side + math.sin(turn + k * 2.0944) * to
+                pts.append(at(t) + q * ww)
+                uvs.append((u(k / 2), t * .49))
+                nor.append(out(q))
+        b.add(pts + [top - side * w * .6, top + side * w * .6], uvs + [(u(.3), .49), (u(.7), .49)], [(k, (k + 1) % 3, 3 + (k + 1) % 3) for k in range(3)] + [(k, 3 + (k + 1) % 3, 3 + k) for k in range(3)] + [(3, 4, 7), (4, 5, 6), (5, 3, 7), (4, 6, 7), (5, 7, 6)], nor + [out(none)] * 2)
+    elif detail:
+        for d in ((side + to) * .7071,):
+            t = .0 if detail == 2 else .3
+            b.add([at(t) - d * w, at(t) + d * w, at(.65) + d * w * .8, at(.65) - d * w * .8, top + d * w * .5, top - d * w * .5], [(u(.1), t * .49), (u(.9), t * .49), (u(.8), .32), (u(.2), .32), (u(.7), .49), (u(.3), .49)], [(0, 1, 2), (0, 2, 3), (3, 2, 4), (3, 4, 5)], [out(none)] * 6)
+    if detail == 3 and rng.random() < .75:  # a dry leaf: narrow, up along the stem, then hanging
+        t, r = rng.uniform(.10, .55), rng.uniform(0, 6.283)
         o = np.array((math.cos(r), math.sin(r), 0))
-        c = np.array((-o[1], o[0], 0)) * .007
-        p = at(rng.uniform(.35, .65))
-        b.add([p - c, p + c, p + o * .24 + np.array((0, 0, .06))], [(u(.1), .25), (u(.9), .25), (u(.5), .34)], [(0, 1, 2)], [out(o * .3)] * 3)
-    elif detail == 1:
-        d = side
-        b.add([at(.45) - d * w * 1.2, at(.45) + d * w * 1.2, top], [(u(.1), .22), (u(.9), .22), (u(.5), .49)], [(0, 1, 2)], [out(d * 0)] * 3)
-    grow = 1.0 if detail == 3 else 1.12 if detail == 2 else 1.35 if detail == 1 else 1.7  # the few far ones stand for more
-    long, fat = long * grow, fat * grow
-    p0, p1, p2 = top - way * .004, top + way * long * .42, top + way * long
-    V0, V1, V2 = .505, .60, .765
-    if detail >= 2:
-        n = 4 if detail == 3 else 2
-        if n == 4:
-            r = [side, s2 * .8, -side, -s2 * .8]
-            b.add([p0] + [p1 + q * fat for q in r] + [p2], [(u(.5), V0)] + [(u(k), V1) for k in (0, .5, 1, .5)] + [(u(.5), V2)],
-                  [(0, 1 + (k + 1) % 4, 1 + k) for k in range(4)] + [(5, 1 + k, 1 + (k + 1) % 4) for k in range(4)], [out(way * 0)] + [out(q) for q in r] + [out(way)])
-        else:
-            for d in (side, s2):
-                b.add([p0, p1 + d * fat, p2 + way * .05, p1 - d * fat], [(u(.5), V0), (u(1), V1), (u(.5), .86), (u(0), V1)], [(0, 1, 2), (0, 2, 3)][:2 if d is side else 1], [out(d * 0)] * 4)
-        if detail == 3:
-            for g in (-1, 0, 1):  # the beard: three long thin bristles that fan out
-                ln, d = rng.uniform(.07, .12), side * g + s2 * rng.normal(0, .5)
-                m = p1 + way * long * (.35 if g == 0 else .1)
-                b.add([m - s2 * .0022 + side * g * fat * .5, m + s2 * .0022 + side * g * fat * .5, p2 + way * ln + d * .028], [(u(.2), .80), (u(.8), .80), (u(.5), .99)], [(0, 1, 2)], [out(d * 0)] * 3)
-    else:
-        d = side
-        faces = [(0, 1, 2), (0, 2, 3)]
-        b.add([p0, p1 + d * fat, p2 + way * .05 * grow, p1 - d * fat], [(u(.5), V0), (u(1), V1), (u(.5), .86), (u(0), V1)], faces, [out(d * 0)] * 4)
-        if detail == 1:
-            b.add([p0, p1 + s2 * fat, p2], [(u(.5), V0), (u(1), V1), (u(.5), V2)], [(0, 1, 2)], [out(d * 0)] * 3)
+        c = np.array((-o[1], o[0], 0)) * rng.uniform(.003, .0055)
+        ln = rng.uniform(.14, .28)
+        p, v = at(t), t * .49
+        q = p + o * ln * .28 + np.array((0, 0, ln * .55))
+        e = q + o * ln * .38 - np.array((0, 0, ln * rng.uniform(.1, .5)))
+        b.add([p, q + c, q - c, e], [(u(.5), v), (u(.9), v + .08), (u(.1), v + .08), (u(.5), v + .04)], [(0, 1, 2), (1, 3, 2)], [out(o * .2)] * 4)
+    grow = (2.0, 1.35, 1.12, 1.0)[detail]  # the few far ones stand for more
+    long, fat = rng.uniform(.085, .125) * grow, rng.uniform(.0125, .0175) / 2 * grow
+    awn = rng.uniform(.085, .13) * grow
+    p0, tip = top - way * .004, top + way * long
+    bend = lambda t: to * long * .10 * t * t - np.array((0, 0, long * .10 * t * t)) * math.sin(droop)  # the head itself bows a little too
+    if detail == 3:
+        ring = [side, to * .0 + s2 * .8, -side, -s2 * .8]
+        lo, hi = top + way * long * .20 + bend(.2), top + way * long * .74 + bend(.74)
+        end = tip + bend(1)
+        b.add([p0] + [lo + q * fat for q in ring] + [hi + q * fat * .85 for q in ring] + [end],
+              [(u(.5), .505)] + [(u(k), .56) for k in (0, .5, 1, .5)] + [(u(k), .72) for k in (0, .5, 1, .5)] + [(u(.5), .775)],
+              [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1)] + [(1 + k, 1 + (k + 1) % 4, 5 + (k + 1) % 4) for k in range(4)] + [(1 + k, 5 + (k + 1) % 4, 5 + k) for k in range(4)] + [(5 + k, 5 + (k + 1) % 4, 9) for k in range(4)],
+              [out(none)] + [out(q) for q in ring] * 2 + [out(way)])
+        for g in range(4):  # bristles start all along the head and fan out only a little
+            s0 = .15 + .22 * g
+            d = side * (1 if g % 2 else -1) + s2 * rng.normal(0, .8)
+            m = top + way * long * s0 + bend(s0) + d * fat * .7
+            e = m + way * (awn + long * (1 - s0) * .55) + d * rng.uniform(.010, .026) + bend(1)
+            c = s2 * .0013
+            b.add([m - c, m + c, e], [(u(.3), .82), (u(.7), .82), (u(.5), .99)], [(0, 1, 2)], [out(d * .2)] * 3)
+        return
+    for d in (side, s2)[:2 if detail else 1]:
+        mid = top + way * long * .5 + bend(.5)
+        b.add([p0, mid + d * fat, tip + bend(1) + way * awn * .25, mid - d * fat], [(u(.5), .505), (u(1), .64), (u(.5), .80), (u(0), .64)], [(0, 1, 2), (0, 2, 3)][:2 if detail != 1 or d is side else 1], [out(none)] * 4)
+    if detail == 2:
+        for g in (-1, 1):
+            m = top + way * long * .4 + side * g * fat * .6
+            b.add([m - s2 * .0018, m + s2 * .0018, tip + way * awn + side * g * .018 + bend(1)], [(u(.3), .82), (u(.7), .82), (u(.5), .99)], [(0, 1, 2)], [out(none)] * 3)
 
 
 def blade(b, x, y, z, h, wide=.006, col=None, bow=.5):
@@ -205,19 +198,27 @@ def height(x, y):
 
 # ---- the wheat right beside you. Pieces of 2.5 x 1 m that sway. Same pieces left and right (turned around).
 # In a piece, x = 0 is the side toward the road. Each stands on the ground at its own place, so the heights are in there.
-FRONT, DEEP, EVERY = 1.5, 1.0, 2.5
-slope = lambda d: float(np.interp(d, (1.5, 2.2, 2.5), (-.09, -.03, -.016)))
+FRONT, EVERY = 1.25, 2.5
+slope = lambda d: float(np.interp(d, (1.25, 1.5, 2.2, 3.2), (-.14, -.09, -.03, .02)))
 for k in range(6):
-    b = Build()
-    spots = [(i, j) for i in range(9) for j in range(22)]
-    rng.shuffle(spots)
-    for i, j in spots[:190]:
-        x, y = (i + rng.uniform(.02, .98)) / 9 * DEEP, ((j + rng.uniform(0, 1)) / 22 - .5) * EVERY
-        x += .10 * math.sin(y * 2.5133 * 2 + k) * (1 - x)  # the front isn't a straight line
-        h = rng.normal(1.17, .065) * (1 if rng.random() > .06 else 1.14)
-        if x < .22:
-            h *= rng.uniform(.80, 1)
-        stalk(b, x, y, slope(FRONT + x), min(h, 1.48), 3)
+    b, made = Build(), 0
+    fringe = rng.uniform(0, 6.283, 2)
+    while made < 300:
+        x, y = 1.6 * rng.random(), (rng.random() - .5) * EVERY
+        # No straight border: a few loose plants first, then more and more. The line itself wanders in and out.
+        start = .30 + .16 * math.sin(y * 2.5133 + fringe[0]) + .10 * math.sin(y * 7.54 + fringe[1])
+        thick = .05 * (x > .05) + .95 * st(start - .12, start + .45, x)
+        if rng.random() > thick:
+            continue
+        inside = st(start - .1, start + .55, x)
+        h = (rng.normal(1.13, .075) + (.14 if rng.random() < .05 else 0)) * (.66 + .34 * inside if rng.random() < .8 else 1)
+        stalk(b, x, y, slope(FRONT + x), h, 3 if x < start + .12 else 2)
+        made += 1
+    for i in range(26):  # weeds and broken stems between the first plants
+        x, y = rng.uniform(0, .75), (rng.random() - .5) * EVERY
+        for _ in range(4):
+            q, w = x + rng.normal(0, .03), y + rng.normal(0, .04)
+            blade(b, q, w, slope(FRONT + q), rng.uniform(.12, .42), rng.uniform(.0025, .0045))
     b.make(f"front_{k}")
 
 # ---- behind it, 10 m at a time: simpler plants, then only tops that stick out of the field
@@ -225,7 +226,7 @@ top = lambda d, y, side: float(ground(d, y, side)) + crop_height(d, y, side)
 
 
 def crop_height(d, y, side):
-    up = .90 + .10 * st(2.3, 3.4, d)
+    up = -.10 + .72 * st(3.7, 5.2, d) + .20 * st(4.6, 8, d) + .18 * st(8, 20, d)  # low and hidden between the real plants, only far out it is the field you see
     h = .90 + .055 * wave(y, 55 + side, 14) * math.cos(d * 1.7) + .05 * math.sin(d * 2.3 + 3 * wave(y, 57 + side, 5)) + .05 * wave(y + d * .6, 58, 8)
     for c in (14.0, 16.0, 34.0, 36.0):  # tractor tracks, seen from the side of the field
         h -= .22 * math.exp(-((d - c - .3 * math.sin(y * .2094)) / .30) ** 2)
@@ -233,15 +234,15 @@ def crop_height(d, y, side):
 
 
 for side, letter in ((1, "R"), (-1, "L")):
-    for part in range(3):
+    for part in range(6):  # 5 m each, so no piece passes 20,000 triangles
         b = Build()
-        y0 = part * 10
-        for lo, hi, per, detail in ((2.4, 5, 22, 2), (5, 15, 5, 1), (15, 40, .5, 0)):
-            count = round((hi - lo) * 10 * per)
+        y0 = part * 5
+        for lo, hi, per, detail in ((2.75, 3.6, 62, 2), (3.6, 6, 48, 1), (6, 15, 8, 1), (15, 40, 1.4, 0)):
+            count = round((hi - lo) * 5 * per)
             for i in range(count):
-                d, y = rng.uniform(lo, hi), y0 + (i + rng.random()) / count * 10
-                if detail == 2:
-                    stalk(b, side * (PAVED + d), y, float(ground(d, y, side)), height(d, y) * rng.uniform(.92, 1.1), 2)
+                d, y = rng.uniform(lo, hi), y0 + (i + rng.random()) / count * 5
+                if d < 15:
+                    stalk(b, side * (PAVED + d), y, float(ground(d, y, side)), (height(d, y) - .04) * rng.uniform(.88, 1.1), detail)
                 else:
                     t = top(d, y, side)
                     h = rng.uniform(.95, 1.28)
@@ -251,7 +252,7 @@ for side, letter in ((1, "R"), (-1, "L")):
     # ---- the field itself: an uneven surface at the height of the heads, so you never look through to the dirt
     for part in range(3):
         b = Build()
-        ds = np.array([2.3, 2.5, 2.8, 3.2, 3.8, 4.6, 5.6, 6.8, 8.2, 10, 12, 13.6, 14, 14.4, 15, 15.6, 16, 16.4, 18, 20, 24, 28, 32, 34, 36, 40])
+        ds = np.array([3.7, 4.0, 4.3, 4.6, 5.6, 6.8, 8.2, 10, 12, 13.6, 14, 14.4, 15, 15.6, 16, 16.4, 18, 20, 24, 28, 32, 34, 36, 40])
         ys = np.linspace(part * 10, part * 10 + 10, 17)
         P = np.array([[(side * (PAVED + d), y, top(d, y, side) - (.35 * st(36, 40, d))) for d in ds] for y in ys])
         run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[8], axis=0), axis=1))])  # how far along the surface: no stretching on the steep front
@@ -264,19 +265,6 @@ for side, letter in ((1, "R"), (-1, "L")):
         f = f if side > 0 else [q[::-1] for q in f]
         b.add(P.reshape(-1, 3), [(run[i] / 4 + .13 * part, y / 5) for y in ys for i in range(w)], f, n.reshape(-1, 3))
         b.make(f"crop_{letter}{part}", f"at {part * 10}")
-        # inside the first plants the field gets a front: a wavy wall with the picture of a thousand stems, dark below
-        b = Build()
-        ys, up = np.linspace(part * 10, part * 10 + 10, 26), (0, .35, .75, 1)
-        P = np.empty((26, 4, 3))
-        for j, y in enumerate(ys):
-            for i, t in enumerate(up):
-                d = 2.18 + .10 * float(wave(y, 61 + side, 24)) * (1 - t * .6) + .12 * t * t
-                lo, hi = float(ground(d, y, side)) - .03, top(2.3, y, side)
-                P[j, i] = (side * (PAVED + d), y, lo + (hi - lo) * t)
-        f = [(j * 4 + i, j * 4 + i + 1, j * 4 + i + 5, j * 4 + i + 4) for j in range(25) for i in range(3)]
-        f = f if side > 0 else [q[::-1] for q in f]
-        b.add(P.reshape(-1, 3), [(y / 4, .01 + .98 * t) for y in ys for t in up], f, [(-side * .35, .1, .4 + .5 * t) for y in ys for t in up])
-        b.make(f"wall_{letter}{part}", f"at {part * 10}")
 
     # ---- the crumbled edge of the asphalt, 15 m per piece, and the dirt behind it up to the wheat
     for part in range(2):
@@ -286,7 +274,7 @@ for side, letter in ((1, "R"), (-1, "L")):
         for y in ys:
             e = float(edge(y, side))
             lip = .016 + .016 * abs(float(wave(y, 35 + side, 90)))
-            ds = [-.35, -.22, e, e + .012] + [q for q in (.15, .32, .5, .68, .85, 1.05, 1.25, 1.5, 1.85, 2.25)]
+            ds = [-.35, -.22, e, e + .012] + [q for q in (.15, .32, .5, .68, .85, 1.05, 1.25, 1.5, 1.85, 2.25, 2.8, 3.4, 4.0, 4.6)]
             ds[4] = max(ds[4], e + .06)
             zs = [0, 0, 0, -lip] + [float(ground(q, y, side)) + .010 * float(wave(y, 36 + i, 110)) for i, q in enumerate(ds[4:])]
             zs[4] = min(zs[4], -lip - .008)
@@ -299,7 +287,7 @@ for side, letter in ((1, "R"), (-1, "L")):
         w = P.shape[1]
         f = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(ys) - 1) for i in range(w - 1)]
         f = f if side > 0 else [q[::-1] for q in f]
-        uv = [((d + .35) / 2.6, (y - part * 15) / 15) for r, y in zip(rows, ys) for d, z in r]
+        uv = [(((d if d <= 2.25 else 4.5 - d) + .35) / 2.6, (y - part * 15) / 15) for r, y in zip(rows, ys) for d, z in r]
         b.add(P.reshape(-1, 3), uv, f, n.reshape(-1, 3))
         b.make(f"edge_{letter}{part}", f"at {part * 15}")
 
@@ -320,8 +308,8 @@ for side, letter in ((1, "R"), (-1, "L")):
         for i in range(12):  # wheat that seeded itself in the ditch
             d, y = rng.uniform(.95, 1.5), y0 + rng.uniform(.2, 14.8)
             stalk(b, side * (PAVED + d), y, float(ground(d, y, side)), rng.uniform(.55, .95), 3)
-        for i in range(60):  # dry straw lying about, some of it on the shoulder
-            d, y, a, ln = .05 + 1.2 * rng.random() ** 1.3 - (.3 if rng.random() < .15 else 0), y0 + rng.uniform(.3, 14.7), rng.uniform(0, 6.283), rng.uniform(.08, .30) / 2
+        for i in range(110):  # dry straw lying about, some of it on the shoulder
+            d, y, a, ln = .05 + 1.2 * rng.random() ** 1.3 - (.3 if rng.random() < .28 else 0), y0 + rng.uniform(.3, 14.7), rng.uniform(0, 6.283), rng.uniform(.08, .30) / 2
             z = max(float(ground(d, y, side)), 0 if d < .02 else -9) + .012
             t, c = np.array((math.cos(a), math.sin(a), .04)) * ln, np.array((-math.sin(a), math.cos(a), 0)) * .003
             p = np.array((side * (PAVED + d), y, z))

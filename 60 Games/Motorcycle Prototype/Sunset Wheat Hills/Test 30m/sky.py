@@ -8,7 +8,7 @@ import cv2, numpy as np
 NAME = sys.argv[1]
 # mirror, how much darker the dark parts get, colorfulness, tint, brightness, how far to stretch the sky down over buildings
 MIRROR, PUNCH, RICH, TINT, LIGHT, COVER = {
-    "fire": (True, .62, 1.22, (1.20, .90, .86), .125, True),
+    "fire": (True, .62, 1.22, (1.20, .955, .76), .125, True),
     "heavy": (False, .40, 1.25, (1.34, .93, .80), .150, False),
 }[NAME]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sky", NAME)
