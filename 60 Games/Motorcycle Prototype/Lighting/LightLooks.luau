@@ -118,7 +118,16 @@ LightLooks.Wheat = {
 	},
 }
 
-local usual = { sky = {}, latitude = Lighting.GeographicLatitude } -- what the other looks use
+-- The same for the test of the new Wheat Hills, with a real sunset photo as the sky (sky.py in the vault).
+LightLooks.WheatTest = table.clone(LightLooks.Wheat)
+LightLooks.WheatTest.name = "sky on fire"
+LightLooks.WheatTest.grade = { Brightness = 0, Contrast = 0.03, Saturation = 0, TintColor = rgb(255, 250, 236) } -- a bit more yellow
+LightLooks.WheatTest.sky = {
+	SkyboxBk = "rbxassetid://102076661558259", SkyboxDn = "rbxassetid://74178949507876", SkyboxFt = "rbxassetid://94166159802307",
+	SkyboxLf = "rbxassetid://98648753847108", SkyboxRt = "rbxassetid://132553645005978", SkyboxUp = "rbxassetid://134500193863174",
+}
+
+local usual = { sky = {}, latitude = Lighting.GeographicLatitude, stars = Lighting.Sky.StarCount } -- what the other looks use
 for name in LightLooks.Wheat.sky do
 	usual.sky[name] = Lighting.Sky[name]
 end
@@ -130,6 +139,7 @@ function LightLooks.apply(look)
 			Lighting.Sky[name] = id
 		end
 	end
+	Lighting.Sky.StarCount = if look.sky then 0 else usual.stars -- the wheat skies are photos, stars would show through
 	local bloom = Lighting:FindFirstChild("SunBloom")
 	if look.bloom then
 		bloom = bloom or Instance.new("BloomEffect")

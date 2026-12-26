@@ -1,6 +1,6 @@
 """Pictures of the crumbled road edge and of the wear on the asphalt, for the 30 m test.
 uv run --with pillow --with numpy python edge.py <folder with rocky_trail_*.jpg> <farm_soil_col.jpg>
-Edge: asphalt -> broken stones -> gravel and dust -> dry dirt. 15 m x 2.6 m each. Scans: Poly Haven Rocky Trail and Farm Soil (CC0) and our asphalt."""
+Edge: asphalt -> broken stones -> gravel and dust -> dry dirt. 7.5 m x 2.6 m each (Roblox shrinks anything longer than 1024). Scans: Poly Haven Rocky Trail and Farm Soil (CC0) and our asphalt."""
 import os, sys
 import numpy as np
 from PIL import Image
@@ -84,10 +84,13 @@ for side, letter in ((1, "R"), (-1, "L")):
     n[..., :2] *= (1 - .45 * st(.75, 1.7, out))[..., None]
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     rough = .72 * (1 - crumb[..., 0]) + .90 * crumb[..., 0] + .12 * old * (1 - crumb[..., 0])
-    for part in (0, 1):  # row 0 of a picture = its far end
-        cut = slice(part * H // 2, (part + 1) * H // 2)
+    f = np.abs(np.fft.fftfreq(H, LONG / H))[:, None, None]  # the same, smeared 1.2 m along the road, for speed
+    gone = np.fft.ifft(np.fft.fft(a, axis=0) * np.sinc(f * 1.2) * np.exp(-(f * .35) ** 2 * 6), axis=0).real
+    for part in range(4):  # row 0 of a picture = its far end
+        cut = slice(part * H // 4, (part + 1) * H // 4)
         flip = lambda q: q[cut][::-1]
         write(f"edge_{letter}{part}_color", srgb(flip(a)))
+        write(f"edge_{letter}{part}_fast", srgb(flip(gone))[::4, ::2])
         write(f"edge_{letter}{part}_normal", flip(n) / 2 + .5)
         write(f"edge_{letter}{part}_rough", flip(rough))
 

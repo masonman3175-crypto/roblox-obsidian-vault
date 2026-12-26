@@ -266,10 +266,10 @@ for side, letter in ((1, "R"), (-1, "L")):
         b.add(P.reshape(-1, 3), [(run[i] / 4 + .13 * part, y / 5) for y in ys for i in range(w)], f, n.reshape(-1, 3))
         b.make(f"crop_{letter}{part}", f"at {part * 10}")
 
-    # ---- the crumbled edge of the asphalt, 15 m per piece, and the dirt behind it up to the wheat
-    for part in range(2):
+    # ---- the crumbled edge of the asphalt, 7.5 m per piece, and the dirt behind it up to the wheat
+    for part in range(4):
         b = Build()
-        ys = np.arange(0, 15.001, .25) + part * 15
+        ys = np.arange(0, 7.501, .25) + part * 7.5
         rows = []
         for y in ys:
             e = float(edge(y, side))
@@ -287,9 +287,9 @@ for side, letter in ((1, "R"), (-1, "L")):
         w = P.shape[1]
         f = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(ys) - 1) for i in range(w - 1)]
         f = f if side > 0 else [q[::-1] for q in f]
-        uv = [(((d if d <= 2.25 else 4.5 - d) + .35) / 2.6, (y - part * 15) / 15) for r, y in zip(rows, ys) for d, z in r]
+        uv = [(((d if d <= 2.25 else 4.5 - d) + .35) / 2.6, (y - part * 7.5) / 7.5) for r, y in zip(rows, ys) for d, z in r]
         b.add(P.reshape(-1, 3), uv, f, n.reshape(-1, 3))
-        b.make(f"edge_{letter}{part}", f"at {part * 15}")
+        b.make(f"edge_{letter}{part}", f"at {part * 7.5}")
 
     # ---- weeds, straw and loose stones, 15 m per piece
     for part in range(2):
@@ -343,8 +343,42 @@ for k in range(3):
     b.add([(c[0] * .9 + tilt[0] * 1.2, c[1] * .9 + tilt[1] * 1.2, 1.215) for c in q], [(.5 + c[0] * 3, .5 + c[1] * 3) for c in q], [(0, 1, 2, 3, 4, 5)], [(0, 0, 1)] * 6)
     b.make(f"post_{k}")
 
+# ---- the same field for further than 60 m away. A pixel is 12 cm there, so: a wall with a picture, a closed field, and thick loose plants on top.
+for side, letter in ((1, "R"), (-1, "L")):
+    for part in range(2):
+        y0 = part * 15
+        b = Build()
+        for lo, hi, per, detail in ((1.5, 6, 6, 1), (6, 38, .8, 0)):
+            for i in range(round((hi - lo) * 15 * per)):
+                d, y = rng.uniform(lo, hi), y0 + rng.uniform(0, 15)
+                k = len(b.v)
+                foot = np.array((side * (PAVED + d), y, float(ground(d, y, side))))
+                stalk(b, *foot, height(d, y) * rng.uniform(.92, 1.12), detail)
+                if detail:  # twice as thick, just as tall
+                    mid = np.mean(b.v[k:], axis=0)
+                    b.v[k:] = [(mid[0] + (p[0] - mid[0]) * 2.2, mid[1] + (p[1] - mid[1]) * 2.2, p[2]) for p in b.v[k:]]
+        b.make(f"farback_{letter}{part}", f"at {y0}")
+        b = Build()
+        ys = np.linspace(y0, y0 + 15, 31)
+        out = lambda y: 1.95 + .16 * float(wave(y, 61 + side, 24))
+        P = [(side * (PAVED + out(y) + .25 * t), y, float(ground(out(y), y, side)) - .05 + t * (height(2, y) - .02)) for y in ys for t in (0, .5, 1)]
+        f = [(j * 3 + i, j * 3 + i + 1, j * 3 + i + 4, j * 3 + i + 3) for j in range(30) for i in range(2)]
+        f = f if side > 0 else [q[::-1] for q in f]
+        b.add(P, [(y / 10, .02 + .84 * t) for y in ys for t in (0, .5, 1)], f, [(-side * .45, .15, .75)] * len(P))
+        b.make(f"farwall_{letter}{part}", f"at {y0}")
+        b = Build()
+        ds = np.array([0, .8, 2, 4, 7, 11, 16, 22, 29, 36, 38])
+        P = np.array([[(side * (PAVED + (out(y) + .2 if d == 0 else 2.2 + d)), y, float(ground(2.2 + d, y, side)) + height(2.2 + d, y) - .10 - .35 * st(34, 38, d)) for d in ds] for y in ys])
+        w = len(ds)
+        f = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(30) for i in range(w - 1)]
+        f = f if side > 0 else [q[::-1] for q in f]
+        b.add(P.reshape(-1, 3), [(d / 4, y / 5) for y in ys for d in ds], f, [(0, .45, .85)] * (w * 31))
+        b.make(f"farcrop_{letter}{part}", f"at {y0}")
+
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "stretch.glb"), export_format="GLB", export_yup=True, export_materials="NONE")
 print("EXPORTED")
+if "streaks" in args:
+    exec(open(os.path.join(HERE, "streaks.py")).read())
 if "look" in args:
     exec(open(os.path.join(HERE, "look.py")).read())

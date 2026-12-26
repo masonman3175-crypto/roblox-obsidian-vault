@@ -35,6 +35,10 @@ local WheatHills = require(Moto:WaitForChild("WheatHills"))
 local MAPS = { { name = "Outskirts", ground = TestGround, blur = Blur, mist = highway } }
 if highway then
 	table.insert(MAPS, { name = "Wheat Hills", ground = WheatHills, blur = WheatHills.Blur, look = LightLooks.Wheat })
+	if RunService:IsStudio() then -- not for players yet
+		local WheatTest = require(Moto:WaitForChild("WheatTest"))
+		table.insert(MAPS, { name = "Wheat Test", ground = WheatTest, blur = WheatTest.Blur, look = LightLooks.WheatTest })
+	end
 end
 local map, wanted = MAPS[1], 1
 

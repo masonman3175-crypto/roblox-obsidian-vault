@@ -1,6 +1,6 @@
 # Wheat Test 30m
 
-First build after [[Astra Answer Wheat 2]]. **Not in the game yet**, the game is still version 128. The pictures in `previews/` are Blender, not Roblox.
+First build after [[Astra Answer Wheat 2]]. **In the game since version 133 (2026-12-26), saved, not published.** To ride it: press Play in Studio, click the map button until it says **Wheat Test**, Ride. It only shows up in Studio. The real Wheat Hills is unchanged. To undo: version 128. Game photos: `Photos/Wheat Test in the game/`. The pictures in `previews/` are Blender.
 
 - **Road stripes:** most likely cause found, not yet checked in Studio. The old asphalt scan is tilted a little, so every 2 m repeat gives a dark band (calculated: 21% brightness swing under a low sun, now 5%). New scan: Poly Haven Asphalt 02, stones visible, cracks removed because they repeated. `road.py`
 - **Blur:** the road got blurry from 7.5 mph. New steps for this map: 0, 0.035, 0.10, 0.25, 0.50 m. Planned: sharp up to 20 mph, then 50, 100, 170.
@@ -11,5 +11,13 @@ First build after [[Astra Answer Wheat 2]]. **Not in the game yet**, the game is
 
 **Cade's picks (2026-12-26):** fire sky. Keep "heavy" (rays through dark clouds) for a later map. Everything a tiny bit yellower (done in sky and sun). Glow on the road has to match the sky. Road a bit less clean (more dust, stains, cracks). Go ahead and build it, thing by thing.
 
-Next: import `stretch.glb`, upload the pictures, build the 30 m around the start spot, ride it, measure, show Cade.
-Watch out: the old land, soil strips and wheat pictures must be gone inside the test, or both show. Speed in Roblox is not measured yet.
+## In Roblox (2026-12-26)
+- **Code:** `Moto.WheatTest` (copy: `WheatTest.luau`), meshes in `Moto.StretchMeshes`, light in `LightLooks.WheatTest`, road in MaterialService `WheatRoad0` to `WheatRoad4`. All asset ids are in those. Models: stretch 105092081766403, hills 136535425336066.
+- **Near and far:** 90 m with every plant, then 270 m of simple wheat (about 11 times fewer triangles).
+- **At speed:** the ground beside the road swaps to a smeared picture, streaks of the same wheat slide over the plants. The plants stay visible. `streaks.py`
+- **Learned:** a Beam runs along the picture's height, so streak pictures have to be turned 90 degrees. Roblox shrinks pictures over 1024, so the edge is 4 pieces of 7.5 m. Photo skies need `StarCount = 0`.
+- **Measured on Cade's M5 MacBook Air, in Studio:** 60 fps standing and at 107 and 172 mph (middle 16.7 ms, worst 19.1 ms, graphics chip 11 to 15 ms). Not tested on a phone or a weak PC.
+- **Triangles:** about 1.9 million while riding, and 1.1 million of those are the bike's own speed blur (`BikeSmear`), which every map has. Worth slimming down before phones.
+- Still the old hills, trees and traffic. The 30 m repeat.
+
+Next: Cade rides it. Only after his OK the whole map changes.
