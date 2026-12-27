@@ -194,10 +194,18 @@ Config.MotionBlur = {
 	BikeMost = 0.018, -- m. The longest that streak can get.
 	DashMost = 0.0035, -- m. Same for the numbers on the speedometer. Higher = harder to read.
 	PlantTint = Color3.fromRGB(255, 255, 255), -- darker = darker trees and bushes
-	TuftTint = Color3.fromRGB(190, 165, 120), -- same for the loose clumps of dry grass, or they look frozen
+	TuftTint = Color3.fromRGB(190, 165, 120), -- same for the brown weeds and the grass by the signs, or they look frozen
 	SmearTint = Color3.fromRGB(235, 240, 255), -- the smeared ones, so they match the real ones
 	Dirt = Color3.fromRGB(80, 73, 62), -- thin dirt washed onto the asphalt
-	GrassTint = Color3.new(0.86, 0.87, 0.84), -- lower = darker standing grass
+	TurfTints = { -- the dead grass clumps, from faded straw to dark
+		Color3.fromRGB(235, 226, 196),
+		Color3.fromRGB(208, 203, 176),
+		Color3.fromRGB(186, 188, 150),
+		Color3.fromRGB(164, 154, 128),
+	},
+	TurfSmear = Color3.new(1, 1.06, 1.27), -- the smeared clumps next to the real ones, so they match. Lower = darker
+	PatchTint = Color3.new(1, 1, 1), -- straw, olive and dirt patches on the ground. Lower = darker
+	GroundNear = 28, -- m. The ground behind the rail blurs fully up to here, then less and less. Higher = blurry further away
 	EdgeTint = Color3.new(0.9, 0.9, 0.87), -- dirt and gravel along the asphalt. Lower = darker
 }
 

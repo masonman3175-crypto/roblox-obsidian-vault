@@ -35,6 +35,10 @@ local KINDS = {
 	bare = { wide = 9, tall = 18, ids = { 138021337430295, 74301529196545, 91754459860354, 140064981304892 } },
 	shrub = { wide = 3.2, tall = 3.2, ids = { 94735214807734, 94697848417281, 70686171436354, 114109168954336 } },
 	bramble = { wide = 3.4, tall = 1.7, ids = { 130709234951299, 122663981113164, 74941534979946, 71801500998510 } },
+	-- Dead grass, Speed/build_turf.py. Only ever drawn smeared, so there is no sharp picture. sink = m of the picture that is under the ground
+	turf_mid = { wide = 2.8, tall = 0.7, sink = 0.12, ids = { 84716845820781, 84716845820781, 84716845820781, 109114518780272 } },
+	turf_low = { wide = 2.8, tall = 0.7, sink = 0.12, ids = { 110214130170949, 110214130170949, 110214130170949, 89352019728566 } },
+	turf_tall = { wide = 2.8, tall = 0.7, sink = 0.12, ids = { 82678396789698, 82678396789698, 82678396789698, 90056156751235 } },
 }
 -- The 3D plants: { mesh, which smeared picture, that picture's size next to the mesh }. No picture = never smeared.
 local PLANTS = {
@@ -43,10 +47,14 @@ local PLANTS = {
 	young = { { "fir_young0", "fir", 0.3 }, { "sapling", "bare", 0.42 }, { "fir_young1", "fir", 0.3 }, { "beech", "shrub", 1.2 } },
 	shrub = { { "shrub_0", "shrub", 1 }, { "shrub_1", "shrub", 1 } },
 	bramble = { { "bramble_0", "bramble", 1 }, { "bramble_1", "bramble", 1 } },
-	tuft = { { "grass_a" }, { "grass_b" }, { "weeds_a" }, { "grass_a" } },
+	weeds = { { "weeds_a" } },
+	turf_mid = { { "turf_mid", "turf_mid", 1 } },
+	turf_low = { { "turf_low", "turf_low", 1 } },
+	turf_tall = { { "turf_tall", "turf_tall", 1 } },
 	woods = { { "cluster_fir0" }, { "cluster_bare0" }, { "cluster_fir1" }, { "cluster_fir2" }, { "cluster_bare1" }, { "cluster_fir1" } },
 }
 local PLANTS_REACH = 880 -- m
+local TURF_REACH = 430 -- m. Further away grass is smaller than a dot on the screen
 local NOTICED = 0.02 -- a smear smaller than this, next to how far away it is, can't be seen
 local SMEARED = 3 -- the first of LEVELS that is drawn as a picture. Below it you see the real plant.
 -- Pictures of things that run along the road.
@@ -54,15 +62,12 @@ local ALONG = { 0, 0.1, 0.35, 1.2 }
 local ASPHALT = { "MotoAsphalt", "MotoAsphalt1", "MotoAsphalt2", "MotoAsphalt3" }
 local GRASS = { "MotoDry", "MotoDry", "MotoDry2", "MotoDry3" } -- MotoGrass with the dark blotches evened out, they turned into streaks on low graphics
 local BARRIER = { 106626356384150, 87952837436926, 92619133898414, 76753452372959 } -- 20 m long. Speed/build_wall.py
-local BLADES = { 71005242408338, 133416578950762, 120949073167094, 82910477452344 } -- 12 m long, short grass with bare spots
+-- Straw, olive, dirt and shadow on the ground behind the rail. 36 m long. Speed/build_patches.py
+local PATCHES = { 71061476543329, 71061476543329, 92998860035765, 138179747727738 }
 -- Ragged edge of the asphalt: dirt, gravel and grass seen from above. 10 m long.
 local EDGE = { 125335729432545, 132795992724737, 122490481085129, 77111088799690 }
 local EDGE_ROWS = { { 10.1, 3.2 }, { -7.65, 2.4 } } -- { x of the middle, width }. Wider = more ragged
--- Standing grass: { x, height, height of the ground there }. Short by the rail, taller further out.
-local BLADE_ROWS = {
-	{ 11.3, 0.16, -0.03 }, { 12.4, 0.24, -0.08 }, { 14.4, 0.38, -0.13 }, { 16.8, 0.52, -0.22 }, { 19.4, 0.62, -0.31 }, { 22, 0.7, -0.4 }, { -9.35, 0.16, -0.02 },
-}
-local BLADE_LONG = 560
+local EDGE_LONG = 560
 
 -- The picture whose smear is closest. Sticks to the old one near the border, so it can't flicker between two.
 local function pick(levels, smear, old)
@@ -117,7 +122,6 @@ function MotionBlur.new(stage)
 		dashes = {},
 		rows = {},
 		plants = {},
-		blades = {},
 		edges = {},
 		roadLevel = 1,
 		turn = 0,
@@ -175,6 +179,7 @@ function MotionBlur.new(stage)
 	local plantHolder = holder("Plants")
 	for number, plant in stage.plants do
 		local choice = PLANTS[plant.kind][number % #PLANTS[plant.kind] + 1]
+		local turf = plant.tint ~= nil
 		-- Turned a different way each, and it stays that way.
 		local pose = CFrame.Angles(0, number * 2.4, 0) * CFrame.new(Meshes[choice[1]]:GetAttribute("Offset") * S * plant.size)
 		local shade = 0.15 * (number * 0.618 % 1) -- not all the same. The smeared picture gets the same one
@@ -182,12 +187,20 @@ function MotionBlur.new(stage)
 		local copies = {}
 		for copy = -2, 2 do
 			local z = plant.at.Z + copy * stage.loop
-			if math.abs(z) < PLANTS_REACH then
+			if math.abs(z) < (if turf then TURF_REACH else PLANTS_REACH) then
 				local mesh = Meshes[choice[1]]:Clone()
 				mesh.Size *= S * plant.size -- the file is in meters
-				mesh.SurfaceAppearance.Color = (if plant.kind == "tuft" then Config.MotionBlur.TuftTint else Config.MotionBlur.PlantTint):Lerp(Color3.new(), shade)
-				local foot = V(plant.at.X, stage.ground(plant.at.X, z) - 0.1, z)
-				mesh.CFrame = CFrame.new(foot * S) * pose
+				-- Only a few different colors of grass: Roblox draws equal ones together, that keeps it fast.
+				mesh.SurfaceAppearance.Color = plant.tint or (if plant.kind == "weeds" then Config.MotionBlur.TuftTint else Config.MotionBlur.PlantTint):Lerp(Color3.new(), shade)
+				local x, lie = plant.at.X, CFrame.identity
+				local foot = V(x, stage.ground(x, z) - (if turf then 0 else 0.1), z)
+				if turf then -- lies on the slope
+					local up = V(stage.ground(x - 0.6, z) - stage.ground(x + 0.6, z), 1.2, stage.ground(x, z - 0.6) - stage.ground(x, z + 0.6)).Unit
+					if up.Y > 0.9 then -- steeper means it measured over the edge of the road
+						lie = CFrame.fromMatrix(Vector3.zero, up:Cross(Vector3.zAxis).Unit, up)
+					end
+				end
+				mesh.CFrame = CFrame.new(foot * S) * lie * pose
 				mesh.Parent = self.folder
 				copies[copy] = { mesh = mesh, foot = foot }
 			end
@@ -197,14 +210,20 @@ function MotionBlur.new(stage)
 		end
 		local kind, size = KINDS[choice[2]], plant.size * choice[3]
 		local tall = kind.tall * size
-		local item = strip(plantHolder, tall, (kind.tint or Config.MotionBlur.SmearTint):Lerp(Color3.new(), shade), 1)
+		local tint = (kind.tint or Config.MotionBlur.SmearTint):Lerp(Color3.new(), shade)
+		if turf then
+			local a, b = plant.tint, Config.MotionBlur.TurfSmear
+			tint = Color3.new(a.R * b.R, a.G * b.G, a.B * b.B)
+		end
+		local item = strip(plantHolder, tall, tint, 1)
 		item.beam.Brightness = kind.bright or 1
+		local clear = if turf then 0.08 else 0.32 -- a bit see-through, like the haze on the real ones
 		-- The very top is hidden: the picture wraps around there and drew a line over the tree.
 		item.beam.Segments = 40
 		item.beam.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.025, 0.32), -- a bit see-through, like the haze on the real ones
-			NumberSequenceKeypoint.new(1, 0.32),
+			NumberSequenceKeypoint.new(0.025, clear),
+			NumberSequenceKeypoint.new(1, clear),
 		})
 		item.beam.TextureMode = Enum.TextureMode.Stretch
 		item.beam.TextureLength, item.beam.TextureSpeed = 1, 0
@@ -212,6 +231,7 @@ function MotionBlur.new(stage)
 		item.beam.Enabled = false
 		item.z, item.copies = plant.at.Z, copies
 		item.kind, item.size, item.tall, item.level = kind, size, tall, 1
+		item.middle = tall / 2 - (kind.sink or 0) * size -- above its foot
 		table.insert(self.plants, item)
 	end
 	for _, kind in KINDS do
@@ -219,23 +239,15 @@ function MotionBlur.new(stage)
 			table.insert(ids, asset(id))
 		end
 	end
-	for _, row in BLADE_ROWS do
-		local part = holder("Blades")
-		part.Size = V(0.02, row[2], BLADE_LONG) * S
-		local t = Instance.new("Texture")
-		local right = row[1] > 0
-		t.Face = if right then Enum.NormalId.Left else Enum.NormalId.Right
-		t.StudsPerTileU, t.StudsPerTileV = 12 * S, row[2] * S
-		t.Texture = asset(BLADES[1])
-		t.Color3 = Config.MotionBlur.GrassTint
-		t.OffsetStudsU = #self.blades * 3.7 * S -- so the rows don't line up
-		t.Parent = part
-		table.insert(self.blades, { part = part, texture = t, x = row[1], y = row[3] + row[2] / 2 - 0.02 })
+	for _, piece in stage.verge do
+		piece.level = 1
+		piece.patch.Texture = asset(PATCHES[1])
+		piece.patch.Color3 = Config.MotionBlur.PatchTint
 	end
 	for _, row in EDGE_ROWS do
 		local x, wide = row[1], row[2]
 		local part = holder("Edge")
-		part.Size = V(BLADE_LONG, 0.02, wide) * S
+		part.Size = V(EDGE_LONG, 0.02, wide) * S
 		part.CFrame = CFrame.Angles(0, -math.sign(x) * math.pi / 2, 0) -- grass side of the picture away from the road
 		local t = Instance.new("Texture")
 		t.Face = Enum.NormalId.Top
@@ -245,7 +257,7 @@ function MotionBlur.new(stage)
 		t.Parent = part
 		table.insert(self.edges, { part = part, texture = t, x = x })
 	end
-	for _, list in { BARRIER, BLADES, EDGE } do
+	for _, list in { BARRIER, PATCHES, EDGE } do
 		for _, id in list do
 			table.insert(ids, asset(id))
 		end
@@ -318,7 +330,7 @@ function MotionBlur:update(s, eye, dt)
 		return V(-z / away, 0, x / away)
 	end
 
-	self:updateRoad(s)
+	self:updateRoad(s, eye)
 	self:updateDashes(s)
 	local forward = -math.cos(s.heading)
 
@@ -368,7 +380,15 @@ function MotionBlur:update(s, eye, dt)
 			continue
 		end
 		local plant = item.copies[copy]
-		local shown = plant.foot + Vector3.yAxis * item.tall / 2
+		if not plant then -- grass past TURF_REACH was never made
+			if item.copy then
+				item.copies[item.copy].mesh.Transparency = 0
+				item.beam.Enabled = false
+				item.level, item.copy = 1, nil
+			end
+			continue
+		end
+		local shown = plant.foot + Vector3.yAxis * item.middle
 		local across = facing(shown)
 		local smear = slide(shown, across, shutter)
 		local seen = smear / (shown - eye.Position).Magnitude > NOTICED
@@ -398,22 +418,29 @@ function MotionBlur:update(s, eye, dt)
 	end
 end
 
--- Road, grass and wall slide along themselves, so one number does all of them.
-function MotionBlur:updateRoad(s)
+-- Road and wall slide along themselves, so one number does all of them.
+function MotionBlur:updateRoad(s, eye)
 	local under = V(s.x, -0.6, s.z - math.cos(s.heading) * 12) * S
 	self.warm.Position = under
 	for _, block in self.warmBlocks do
 		block.Position = under
 	end
-	local z = math.round((s.z - math.cos(s.heading) * 230) / 4) * 4
-	for _, row in self.blades do
-		row.part.Position = V(row.x, row.y, z) * S
-	end
-	z = math.round(z / 10) * 10 -- whole pictures, so the gravel stays where it is
+	local z = math.round((s.z - math.cos(s.heading) * 230) / 10) * 10 -- whole pictures, so the gravel stays where it is
 	for _, row in self.edges do
 		row.part.Position = V(row.x, 0, z) * S
 	end
-	local level = pick(ALONG, math.abs(s.speed * math.cos(s.heading)) * self:shutter("road"), self.roadLevel)
+	local smear = math.abs(s.speed * math.cos(s.heading)) * self:shutter("road")
+	-- The ground behind the rail comes in pieces. It rushes past next to you and hardly moves far ahead, so far pieces stay sharp.
+	for _, piece in self.stage.verge do
+		local away = math.max(math.abs(piece.z - eye.Z) - piece.long / 2, 1)
+		local level = pick(ALONG, smear * math.min(1, (Config.MotionBlur.GroundNear / away) ^ 2), piece.level)
+		if level ~= piece.level then
+			piece.level = level
+			piece.part.MaterialVariant = GRASS[level]
+			piece.patch.Texture = asset(PATCHES[level])
+		end
+	end
+	local level = pick(ALONG, smear, self.roadLevel)
 	if level == self.roadLevel then
 		return
 	end
@@ -426,9 +453,6 @@ function MotionBlur:updateRoad(s)
 	end
 	for _, decal in self.stage.barriers do
 		decal.Texture = asset(BARRIER[level])
-	end
-	for _, row in self.blades do
-		row.texture.Texture = asset(BLADES[level])
 	end
 	for _, row in self.edges do
 		row.texture.Texture = asset(EDGE[level])

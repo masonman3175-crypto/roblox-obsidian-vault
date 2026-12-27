@@ -442,7 +442,6 @@ local function ride(dt)
 		* CFrame.Angles(pitch, 0, 0)
 	model:pose(state, bike, road, eye, state.throttle, dt)
 	model:updateDash(state)
-	scene:update(state)
 	shadow:update(state, road)
 
 	blur:update(state, eye, dt)

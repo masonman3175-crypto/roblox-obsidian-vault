@@ -37,7 +37,8 @@ end
 
 -- The strip of grass right beside the asphalt, from corner to corner { x, y }. Its far end dives
 -- under the terrain that Land makes.
-local RIGHT = { { 10.5, 0 }, { 25, -0.5 } } -- MotionBlur's grass rows stand on it
+local RIGHT = { { 10.5, 0 }, { 25, -0.5 } }
+local VERGE = 18 -- m, each piece of it. Half a picture of the patches on it, and 30 fit in LOOP
 function HighwayTest.verge(x) -- height of the right strip
 	return RIGHT[2][2] * (x - RIGHT[1][1]) / (RIGHT[2][1] - RIGHT[1][1])
 end
@@ -52,8 +53,19 @@ local PLANTS = { -- how many per LOOP, where (x), size, how far a group spreads 
 	{ kind = "fir", count = 70, from = -45, to = -115, size = { 0.6, 1.3 }, spread = 16 },
 	{ kind = "bare", count = 38, from = -40, to = -85, size = { 0.5, 1.1 }, spread = 13 },
 	{ kind = "shrub", count = 26, from = -37, to = -60, size = { 0.6, 1.4 }, spread = 6, under = true },
-	{ kind = "tuft", count = 280, from = 20, to = 44, size = { 0.7, 1.5 }, spread = 7 },
-	{ kind = "tuft", count = 60, from = -35, to = -52, size = { 0.8, 1.5 }, spread = 10 },
+	{ kind = "turf", count = 280, from = 20, to = 44, size = { 0.7, 1.5 }, spread = 7 },
+	{ kind = "turf", count = 60, from = -35, to = -52, size = { 0.8, 1.5 }, spread = 10 },
+}
+-- Dead grass. Many random clumps, thick in some spots and thin in others, never in rows.
+-- count = per LOOP, x from and to, size, how even (1 = everywhere, 0 = only in the thick spots), which clumps
+local TURF = {
+	{ 820, 11, 12.2, 0.35, 0.75, 0.5, { "turf_tall", "turf_mid", "turf_tall" } }, -- under the rail, where no mower gets
+	{ 260, 10.6, 11.2, 0.18, 0.38, 0.2, { "turf_mid", "turf_tall" } }, -- a few small ones up to the asphalt
+	{ 560, 12, 17, 0.55, 1, 0.25, { "turf_low", "turf_mid", "turf_low", "turf_mid", "turf_tall" } },
+	{ 470, 16, 25, 0.7, 1.25, 0.15, { "turf_mid", "turf_tall", "turf_low" } },
+	{ 420, 22.5, 32, 0.7, 1.4, 0.1, { "turf_tall", "turf_mid", "turf_mid", "turf_low" } }, -- over the line where the strip meets the field
+	{ 170, -8.75, -9.3, 0.22, 0.42, 0.6, { "turf_low", "turf_mid" } }, -- along the concrete wall
+
 }
 -- Groups of 5 trees that make the deep woods: how many per LOOP, where (x)
 local WOODS = { { 210, 45, 290 }, { 210, -64, -295 } }
@@ -67,7 +79,7 @@ local DAMP = script.Parent.DampRoad
 function HighwayTest.build()
 	local folder = Instance.new("Folder")
 	folder.Name = "HighwayTest"
-	local stage = { folder = folder, asphalt = {}, grass = {}, barriers = {}, posts = {}, plants = {}, ends = {} }
+	local stage = { folder = folder, asphalt = {}, grass = {}, verge = {}, barriers = {}, posts = {}, plants = {}, ends = {} }
 
 	local function add(size, cframe, color, material)
 		local p = Instance.new("Part")
@@ -93,13 +105,13 @@ function HighwayTest.build()
 		table.insert(stage.asphalt, p)
 	end
 	-- A strip of grass between two corners.
-	local function slope(a, b, z)
+	local function slope(a, b, z, long)
 		local from, to = V(a[1], a[2], z), V(b[1], b[2], z)
 		local along = (to - from).Unit * math.sign(b[1] - a[1])
 		local turn = CFrame.fromMatrix((from + to) / 2, along, Vector3.zAxis:Cross(along), Vector3.zAxis)
-		local p = add(V((to - from).Magnitude, 0.4, LOOP), turn * CFrame.new(0, -0.2, 0), GRASS, Enum.Material.Ground)
+		local p = add(V((to - from).Magnitude, 0.4, long or LOOP), turn * CFrame.new(0, -0.2, 0), GRASS, Enum.Material.Ground)
 		p.MaterialVariant = "MotoDry"
-		table.insert(stage.grass, p)
+		return p
 	end
 	-- Thin dirt washed onto the asphalt, gone a little way in. The ragged edge itself is in MotionBlur. One wide Beam per side.
 	local dirt = add(V(0.1, 0.1, 0.1), CFrame.identity, GRASS, Enum.Material.SmoothPlastic)
@@ -139,14 +151,23 @@ function HighwayTest.build()
 		local z = i * LOOP
 		road(-7.75, 10.5, z)
 		road(-30, -11.75, z)
-		slope({ -11.75, -0.02 }, { -7.75, -0.02 }, z)
+		table.insert(stage.grass, slope({ -11.75, -0.02 }, { -7.75, -0.02 }, z))
 		wash(10.5, 9.1, z)
 		wash(-7.75, -7.2, z)
-		slope(RIGHT[1], RIGHT[2], z)
-		slope(LEFT[1], LEFT[2], z)
+		table.insert(stage.grass, slope(LEFT[1], LEFT[2], z))
 		for _, x in { -27, -12.5, -7, 7.5 } do
 			add(V(0.3, 0.01, LOOP), CFrame.new(x, 0.003, z), PAINT, Enum.Material.SmoothPlastic)
 		end
+	end
+	for i = 0, LOOP * 5 / VERGE - 1 do
+		local z = -LOOP * 2.5 + (i + 0.5) * VERGE
+		local p = slope(RIGHT[1], RIGHT[2], z, VERGE)
+		local patch = Instance.new("Texture") -- MotionBlur fills in the picture
+		patch.Face = Enum.NormalId.Top
+		patch.StudsPerTileU, patch.StudsPerTileV = p.Size.X, VERGE * 2 * S
+		patch.OffsetStudsV = i % 2 * VERGE * S
+		patch.Parent = p
+		table.insert(stage.verge, { part = p, patch = patch, z = z, long = VERGE })
 	end
 	for z = -LOOP * 2.5 + PIECE / 2, LOOP * 2.5, PIECE do -- long enough that the end is never seen
 		local concrete = Instance.new("Decal") -- a Decal can be brightened, a mesh's own texture can't
@@ -207,6 +228,12 @@ function HighwayTest.build()
 		return (random:NextNumber() + random:NextNumber() - 1) * spread * 1.5
 	end
 	local trees = {}
+	local own = Random.new(23) -- the grass has its own dice, so the trees stay where they are
+	local tints = Config.MotionBlur.TurfTints
+	local function tint(x, z) -- neighbors look alike, with a stranger here and there
+		local tone = math.noise(x / 4, z / 6, 77) * 1.6 + 0.5 + own:NextNumber(-0.25, 0.25)
+		return tints[math.clamp(math.ceil(tone * #tints), 1, #tints)]
+	end
 	for _, spec in PLANTS do
 		local low, high = math.min(spec.from, spec.to), math.max(spec.from, spec.to)
 		local middle, side, left = 0, 0, 0
@@ -220,7 +247,7 @@ function HighwayTest.build()
 						tree = trees[random:NextInteger(1, #trees)]
 					until tree.X * low > 0
 					middle, side = tree.Z, math.clamp(tree.X, low, high)
-				elseif not spec.under and spec.kind ~= "tuft" then
+				elseif not spec.under and spec.kind ~= "turf" then
 					table.insert(trees, V(side, 0, middle))
 				end
 			end
@@ -228,10 +255,13 @@ function HighwayTest.build()
 			local x = math.clamp(side + around(spec.spread), low, high)
 			local z = (middle + around(spec.spread) + LOOP / 2) % LOOP - LOOP / 2
 			if not Landmarks.near(x) and not Roadside.near(x, z) then
+				local weeds = spec.kind == "turf" and (#stage.plants + 1) % 4 == 2 -- brown weeds, every fourth one
+				local turf = spec.kind == "turf" and not weeds
 				table.insert(stage.plants, {
-					kind = spec.kind,
+					kind = if weeds then "weeds" elseif turf then (if i % 3 == 0 then "turf_mid" else "turf_tall") else spec.kind,
 					size = random:NextNumber(spec.size[1], spec.size[2]),
 					at = V(x, 0, z),
+					tint = if turf then tint(x, z) else nil,
 				})
 			end
 		end
@@ -254,6 +284,24 @@ function HighwayTest.build()
 				left -= 1
 				table.insert(groups, V(x, 0, z))
 				table.insert(stage.plants, { kind = "woods", size = random:NextNumber(0.8, 1.2), at = V(x, 0, z) })
+			end
+		end
+	end
+	-- After the trees: which tree you get depends on its place in the list.
+	for number, spec in TURF do
+		local kinds, tries, left = spec[7], 0, spec[1]
+		while left > 0 and tries < spec[1] * 8 do
+			tries += 1
+			local x, z = own:NextNumber(math.min(spec[2], spec[3]), math.max(spec[2], spec[3])), own:NextNumber(-LOOP / 2, LOOP / 2)
+			local thick = math.noise(x / 3.5, z / 5, number) + 0.6 * math.noise(x / 1.4, z / 2, number + 40)
+			if own:NextNumber() < spec[6] + math.clamp(thick * 2.2 + 0.15, 0, 1) and (x < 24 or not Roadside.near(x, z)) then
+				left -= 1
+				table.insert(stage.plants, {
+					kind = kinds[own:NextInteger(1, #kinds)],
+					size = own:NextNumber(spec[4], spec[5]),
+					at = V(x, 0, z),
+					tint = tint(x, z),
+				})
 			end
 		end
 	end
