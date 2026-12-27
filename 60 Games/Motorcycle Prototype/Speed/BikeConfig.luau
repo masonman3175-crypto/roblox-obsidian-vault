@@ -197,7 +197,7 @@ Config.MotionBlur = {
 	TuftTint = Color3.fromRGB(190, 165, 120), -- same for the loose clumps of dry grass, or they look frozen
 	SmearTint = Color3.fromRGB(235, 240, 255), -- the smeared ones, so they match the real ones
 	Dirt = Color3.fromRGB(80, 73, 62), -- thin dirt washed onto the asphalt
-	GrassTint = Color3.new(0.95, 0.95, 0.92), -- lower = darker standing grass
+	GrassTint = Color3.new(0.86, 0.87, 0.84), -- lower = darker standing grass
 	EdgeTint = Color3.new(0.9, 0.9, 0.87), -- dirt and gravel along the asphalt. Lower = darker
 }
 
@@ -228,8 +228,8 @@ Config.Wheat = {
 
 -- What the land is covered with. variant = a picture in MaterialService, color = tint (lower = darker).
 Config.Ground = {
-	[Enum.Material.Grass] = { variant = "MotoGreen", color = Color3.fromRGB(215, 196, 158) }, -- past the mowed strip
-	[Enum.Material.Ground] = { variant = "MotoGrass", color = Color3.fromRGB(171, 179, 152) }, -- dry patches
+	[Enum.Material.Grass] = { variant = "MotoGreen", color = Color3.fromRGB(222, 205, 168) }, -- past the mowed strip
+	[Enum.Material.Ground] = { variant = "MotoDry", color = Color3.fromRGB(198, 203, 164) }, -- dry patches
 	[Enum.Material.LeafyGrass] = { variant = "MotoField", color = Color3.fromRGB(190, 195, 175) }, -- farm fields
 	[Enum.Material.Mud] = { variant = "MotoForest", color = Color3.fromRGB(255, 250, 220) }, -- under the woods
 }

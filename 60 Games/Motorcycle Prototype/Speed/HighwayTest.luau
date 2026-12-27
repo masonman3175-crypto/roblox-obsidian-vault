@@ -98,7 +98,7 @@ function HighwayTest.build()
 		local along = (to - from).Unit * math.sign(b[1] - a[1])
 		local turn = CFrame.fromMatrix((from + to) / 2, along, Vector3.zAxis:Cross(along), Vector3.zAxis)
 		local p = add(V((to - from).Magnitude, 0.4, LOOP), turn * CFrame.new(0, -0.2, 0), GRASS, Enum.Material.Ground)
-		p.MaterialVariant = "MotoGrass"
+		p.MaterialVariant = "MotoDry"
 		table.insert(stage.grass, p)
 	end
 	-- Thin dirt washed onto the asphalt, gone a little way in. The ragged edge itself is in MotionBlur. One wide Beam per side.
@@ -176,7 +176,7 @@ function HighwayTest.build()
 	-- land just stops and the far trees hang in the air.
 	local function plain(x0, x1, z0, z1)
 		local p = add(V(x1 - x0, 1, z1 - z0), CFrame.new((x0 + x1) / 2, Land.Plain - 0.5, (z0 + z1) / 2), GRASS, Enum.Material.Ground)
-		p.MaterialVariant = "MotoGrass"
+		p.MaterialVariant = "MotoDry"
 	end
 	local BIG, LAND = 570, LOOP * 1.3 -- m. A Part can't be longer than 573
 	for i = -3, 2 do

@@ -52,7 +52,7 @@ local SMEARED = 3 -- the first of LEVELS that is drawn as a picture. Below it yo
 -- Pictures of things that run along the road.
 local ALONG = { 0, 0.1, 0.35, 1.2 }
 local ASPHALT = { "MotoAsphalt", "MotoAsphalt1", "MotoAsphalt2", "MotoAsphalt3" }
-local GRASS = { "MotoGrass", "MotoGrass", "MotoGrass2", "MotoGrass3" }
+local GRASS = { "MotoDry", "MotoDry", "MotoDry2", "MotoDry3" } -- MotoGrass with the dark blotches evened out, they turned into streaks on low graphics
 local BARRIER = { 106626356384150, 87952837436926, 92619133898414, 76753452372959 } -- 20 m long. Speed/build_wall.py
 local BLADES = { 71005242408338, 133416578950762, 120949073167094, 82910477452344 } -- 12 m long, short grass with bare spots
 -- Ragged edge of the asphalt: dirt, gravel and grass seen from above. 10 m long.
